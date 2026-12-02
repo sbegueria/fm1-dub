@@ -16,7 +16,50 @@
 #define PROJ_WAVE_MARK 0xB1u           /* (format 30, the LFO pages' layout B) proj.rsv[0] in a save whose LFOs
                                          * have a Wave (P_CLWAVE, P_NLWAVE: 0..100); a format 30 save without it is
                                          * the step 2 test builds' (zzo, zzp), those slots their Shape (0..4) */
-#define PROJ_FORMAT 37u                  /* 37 (1.5.0, STORAGE-1.5.0.md): the project in the frame store, the WORK object
+#define PROJ_FORMAT 43u                  /* 43 (1.6.0, the user's, 2026-11-29: the reggae study, REGGAE-1.6.0.md):
+                                         * no new parameter, new values of old ones (project.c's new43): the
+                                         * chord's Skank figure (P_STABS 9), the Groove's Steppers and riffs
+                                         * (P_GROOVE 6..9), Tempo over 140 (to 160), the kick's Drop (P_KDENS
+                                         * EN_KDROP, -1: under its 0..100, no saved value moves); 42's count, read
+                                         * as it is. Written as 42 (or older) while no piece in it uses one (wfmt):
+                                         * 1.5.0, the betas and a 42 firmware read those, and refuse a 43 whole
+                                         * ("made for a newer DUB-1");
+                                         * 42 (1.6.0, the user's, 2026-11-26: "the typical dub kick is not snappy"):
+                                         * no new parameter, new values of an old one: the kick's Punch under -50,
+                                         * its Soft zone (-51 .. -90: the attack 1 to 40 ms, amb.h's EN_KSOFT_LO);
+                                         * 41's count, read as it is. Written as 41 (or older) while no piece in it
+                                         * has Punch under -50 (wfmt): 1.5.0, the betas and a 41 firmware read
+                                         * those, and refuse a 42 whole ("made for a newer DUB-1");
+                                         * 41 (1.6.0, the user's, 2026-11-25: Quadrant Dub I's dissolve): the glide
+                                         * pages, the chord's and the noise's (P_CGTGT .. P_NGSPAN: Target, Amount,
+                                         * Direction, Span each; the noise's Width, a Wander and its Period in
+                                         * the same values), eight parameters after 40's (NPAR40); 40's and
+                                         * older read with them 0 (no glide). Written as 40 (or older) while no
+                                         * piece in it has a glide knob off its default (wfmt): 1.5.0, the betas and a 40
+                                         * firmware read those, and refuse a 41 whole ("made for a newer DUB-1");
+                                         * 40 (1.6.0, the user's, 2026-11-24: Quadrant Dub I's needs): no new
+                                         * parameter, new values of old ones (project.c's new40): the Groove's
+                                         * Quadrant (P_GROOVE 5), the chord's figures (P_STABS 7 Quadrant, 8
+                                         * Loop), the Noise LFO's Pan (P_NLDEST 3) and fast rates (P_NLRATE -1
+                                         * 1/2, -2 1/4); 39's count (P_NPARAMS), read as it is. Written as
+                                         * 39 (or 38, 37) while no piece in it uses one (wfmt): 1.5.0 and the 1.5.1
+                                         * betas read those, and refuse a 40 whole ("made for a newer DUB-1",
+                                         * D1C_ENEWER), never a value they don't know half-read;
+                                         * 39 (the user's, 2026-11-24: "on Q-Loop the filter at about 40 suits the
+                                         * piece"): SELECT's DJ filter the piece's own (P_DJF), one parameter after
+                                         * 38's (NPAR38); 37's and 38's read with it 0 (Off, as they played). Written
+                                         * as 38 while no piece in it has the filter set, as 37 while none has the
+                                         * drums' own either (project.c's wfmt): 1.5.0 and 1.5.1-beta1 read those; a
+                                         * 39 they refuse whole ("made for a newer DUB-1", D1C_ENEWER). (38 not
+                                         * reused: 1.5.1-beta1's files are 38 with 226 values, and every reader and
+                                         * twin takes a format's count as fixed);
+                                         * 38 (the user's, 2026-11-24: the Pattern page's steps their own): each drum
+                                         * lane's sound, a kit's (P_DSND), and each step's pitch, chance and sound
+                                         * (P_DSTEP0.., 55 words packed): parameters after 37's (NPAR37), their 0 a
+                                         * step as before; 37's read with them 0 (the lanes the piece's kit, no pitch).
+                                         * Written as 37 while no piece in it has any (project.c's wfmt): 1.5.0 reads
+                                         * those; a 38 it refuses whole ("made for a newer DUB-1", D1C_ENEWER);
+                                         * 37 (1.5.0, STORAGE-1.5.0.md): the project in the frame store, the WORK object
                                          * (storage.c's frames, container.c's chunks), no longer OBJ_PROJ: a new global
                                          * a new chunk, no 44 bytes to squeeze into; each piece's name and the set's
                                          * (up to 12 characters and NAME_PX wide, names.h; empty: the recipe's); each
@@ -174,6 +217,11 @@ typedef struct {
 /* (1.5.0) 1.4's last layout (formats 35 and 36), as OBJ_PROJ holds it: frozen here (project.c reads it once, to migrate),
  * project_t free to grow */
 #define NPAR36 (P_SWEEP + 1)
+#define NPAR37 P_DSND                    /* (format 38) 37's parameters: today's but the drums' own */
+#define NPAR38 P_DJF                     /* (format 39) 38's: today's but the DJ filter */
+#define NPAR39 P_CGTGT                   /* (format 40) 39's (40 only new values of them; format 41: today's but the
+                                          * glides) */
+#define NPAR40 NPAR39                    /* (format 41) 40's: 39's count */
 typedef struct {
     int16_t par[NPAR36];
     uint16_t pool;

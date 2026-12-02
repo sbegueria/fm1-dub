@@ -1,0 +1,183 @@
+# (format 38, the user's) the Pattern page's steps their own: a step's white key held, the four knobs that step's
+# (V_STEP, view 32: Accent, Pitch, Chance, Sound), as a strip's on the Arrangement page; let go, the lane's again
+# (Lane, Accent, Chance, Play). A step toggles on its key's release, and only after a short tap (1.5.1, the user's: let
+# go before the hold, no knob turned; a hold never toggles); a knob turned on a step that is off turns it on. ALGORITHM on the Pattern page the lane's sound (any kit's), on the Drums pages the
+# whole kit (every lane back to it). Q-Loop's tuned kick walk, B.B.|A...|B.B.|A...: steps 1 and 3 at one pitch, step 5
+# two semitones lower, again on 9, 11 and 13. Kept with the piece (a save, a reboot), the engine told.
+# (P_DPAT0 89, P_DACC0 94, P_DCH0 99, P_DMODE 105, P_KIT 35, P_DSND 170)
+listen
+wait 3000
+tap SEQ
+tap SEQ
+tap SEQ
+tap SEQ
+wait 400
+expect view 16
+said Pattern page, Kick sound Tight: Lane Kick, Accent 50, Chance 100%, Play Auto
+# the walk's steps: Auto's four on the floor taken over (1, 5, 9, 13), then 3 and 11 tapped in
+tapkey w2
+tapkey w10
+wait 200
+expect par105 1
+expect par89 5397
+# toggle on release: down, nothing yet; up, the step
+key w6 down
+wait 100
+expect par89 5397
+key w6 up
+wait 100
+said Step 7 on
+expect par89 5461
+# held: its own knobs after a moment
+key w6 down
+wait 600
+expect view 32
+said Kick step 7 page: Accent Off, Pitch 0, Chance Lane, Sound Lane
+shot drumstep_held.png
+key w6 up
+wait 100
+expect view 16
+# (1.5.1, the user's) a hold never toggles, a turn or not (as the Arrangement page's strips): step 7 still on
+expect par89 5461
+# a press of 250 ms is still a tap: off again
+key w6 down
+wait 250
+expect view 16
+key w6 up
+wait 100
+said Step 7 off
+expect par89 5397
+# held past the hold with no turn while another key is tapped: the tap toggles, the hold doesn't
+key w6 down
+wait 400
+expect view 32
+tapkey w14
+wait 100
+expect par89 21781
+key w6 up
+wait 100
+expect par89 21781
+tapkey w14
+wait 100
+expect par89 5397
+# step 5 two semitones down: held, KNOB 2 (the notch at 0: two clicks held back, as the kick's Tune)
+key w4 down
+wait 400
+expect view 32
+spin K2 -4
+wait 200
+said Pitch -2
+shot drumstep_pitch.png
+key w4 up
+wait 100
+expect view 16
+expect par89 5397
+expect dpitch0_4 -2
+# step 13: a knob turned at once opens its page (no wait), and the release toggles nothing
+key w12 down
+spin K2 -4
+wait 100
+expect view 32
+key w12 up
+wait 100
+expect par89 5397
+expect dpitch0_12 -2
+expect dpitch0_0 0
+expect dpitch0_2 0
+expect dpitch0_8 0
+expect dpitch0_10 0
+# the engine has them: -2 in five bits, 30
+expect edstep0_4 30
+expect edstep0_12 30
+wait 1500
+shot drumstep_walk.png
+# a knob turned on a step that is off turns it on (step 15 up a semitone: the notch, then +1)
+key w14 down
+spin K2 3
+wait 100
+key w14 up
+wait 100
+expect dpitch0_14 1
+expect par89 21781
+# back off with a tap; its pitch kept for when it comes back
+tapkey w14
+wait 100
+expect par89 5397
+expect dpitch0_14 1
+# a step's chance and sound: KNOB 3, KNOB 4 (switches: a click a step)
+key w8 down
+spin K3 1
+wait 60
+spin K3 1
+wait 60
+spin K4 1
+wait 60
+spin K4 1
+wait 60
+spin K4 1
+wait 200
+said Sound Punch
+key w8 up
+wait 100
+expect dchance0_8 2
+expect dsound0_8 3
+expect par89 5397
+wait 1500
+shot drumstep_own.png
+# its accent on KNOB 1; the black-key gesture as before (and no toggle at the white's release)
+key w0 down
+spin K1 1
+wait 100
+key w0 up
+wait 100
+expect par94 1
+key b0 down
+tapkey w2
+key b0 up
+wait 200
+said Step 3 accented
+expect par94 5
+expect par89 5397
+# the lane's sound: ALGORITHM on the Pattern page, the shaker Deep (the piece's kit Tight kept)
+spin K1 1
+wait 200
+said Lane Shaker
+spin ALGO 1
+wait 100
+said SHAKER Deep
+expect dkit1 1
+expect dkit0 0
+expect par170 16
+expect par35 0
+# round: back to Tight stores 0 (the piece's own)
+spin ALGO -1
+wait 100
+expect par170 0
+spin ALGO 4
+wait 100
+expect dkit1 4
+said SHAKER Dusty
+# the Drums page's ALGORITHM: the whole kit, every lane with it
+tap SEQ
+wait 300
+expect view 4
+spin ALGO 1
+wait 100
+expect par35 1
+expect par170 0
+expect dkit1 1
+expect dkit0 1
+# kept with the piece: saved, rebooted
+tap PLAY
+wait 6000
+expect store_writes >3
+reboot
+wait 1000
+expect par105 1
+expect par89 5397
+expect dpitch0_4 -2
+expect dpitch0_12 -2
+expect dpitch0_14 1
+expect dchance0_8 2
+expect dsound0_8 3
+expect edstep0_4 30

@@ -1,0 +1,303 @@
+# (format 41, the user's, 2026-11-26) the glide's target knob's ring shows the glide, as the rings show an LFO on
+# its target: a band (a brighter teal, just outside and inside the ring) for where it moves, a dot where it is now
+# (white while playing). A Wander: the piece's value either way by its reach (Amount, no further than the knob's
+# nearer end), anywhere; Rise and Fall: from the piece's value to the end value, in Song and Set alone. Basic's Decay 25
+# (the Chord voice page's KNOB 2): a Wander of 40 shows 0..50; a Rise of 100, 25..100, its dot half way at bar 16 of a
+# 32-bar main, at the end in the outro. A ring without a glide, or with Amount 0, pixel for pixel as before (ringmark,
+# ringsame); the other knobs' rings untouched. With the Chord LFO on the same knob (the Cutoff): the glide's band dimmer,
+# the LFO's reach riding on it from where the glide has it, one dot (what's heard). The noise's Width (the Noise voice
+# page's KNOB 4) a Wander's band
+listen
+wait 600
+tap PLAY
+wait 300
+expect playing 0
+# the Chord voice page (ENV twice): its rings as they are, no glide
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect view 8
+expect par13 25
+expect gringn13 -1
+ringmark
+shot ring_plain.png
+# the Chord glide (ENV four more): Decay (ALGORITHM), Wander, Amount 0 still
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+expect view 33
+spin K3 2
+wait 300
+said Direction Wander
+expect par229 2
+spin ALGO 3
+wait 300
+said TARGET Decay
+expect par227 3
+# back on the Chord voice page: Amount 0, no band: every ring as before
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect view 8
+expect gringn13 -1
+expect ringsame1 1
+expect ringsame2 1
+expect ringsame3 1
+expect ringsame4 1
+# Amount 40: the band 0..50 (Decay 25: no further than its nearer end, 0), the dot on the piece's value (stopped)
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+expect view 33
+spin K2 40
+wait 300
+expect par228 40
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect view 8
+expect gringa13 0
+expect gringb13 500
+expect gringn13 250
+expect ringsame1 1
+expect ringsame2 0
+expect ringsame3 1
+expect ringsame4 1
+shot glidering_wander_stopped.png
+# PLAY (Endless: a Wander plays there too): the dot wanders within the band, where the engine has it
+tap PLAY
+bar 14
+expect gringn13 >-1
+expect gringn13 <501
+expect glidew0 >-1001
+expect glidew0 <1001
+expect ringsame1 1
+expect ringsame3 1
+shot glidering_wander.png
+tap PLAY
+wait 600
+expect playing 0
+# Rise and Fall: in Endless none moves, so no band (Direction Rise, Amount 40)
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+spin K3 -1
+wait 300
+said Direction Rise
+expect par229 1
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect view 8
+expect gringn13 -1
+expect ringsame2 1
+# Song mode (the Set page, GLO twice); the song (HOME twice): no intro, a main of 32 bars, an outro of 8
+tap GLO
+wait 200
+tap GLO
+wait 300
+spin K1 1
+wait 300
+expect par158 1
+tap HOME
+wait 200
+tap HOME
+wait 300
+spin K1 -4
+wait 200
+spin K2 -16
+wait 200
+spin K3 -3
+wait 300
+expect par159 0
+expect par160 4
+expect par161 1
+# the Rise, Amount 100: from 25 to 100
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+expect view 33
+spin K2 60
+wait 300
+expect par228 100
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect view 8
+expect gringa13 250
+expect gringb13 1000
+expect gringn13 250
+expect ringsame2 0
+shot glidering_rise_stopped.png
+# PLAY: the dot climbs the band, half way at bar 16, at its end in the outro
+tap PLAY
+bar 16
+expect gringn13 >600
+expect gringn13 <650
+expect ringsame1 1
+expect ringsame3 1
+shot glidering_rise.png
+# turning the knob (the big ring up): the band from the new value (the end value with it: a share of the room left)
+spin K2 5
+wait 150
+expect bigring 1
+expect par13 30
+expect gringa13 300
+expect gringb13 1000
+shot glidering_turn.png
+spin K2 -5
+wait 300
+expect par13 25
+bar 35
+expect song 3
+expect gringn13 1000
+shot glidering_outro.png
+tap PLAY
+wait 600
+expect playing 0
+# Fall, Amount 100: from 25 down to 0
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+spin K3 -1
+wait 300
+said Direction Fall
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect gringa13 0
+expect gringb13 250
+# Amount 0 again: the ring as it was at the start, pixel for pixel (Song mode, the song played: nothing left of it)
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+spin K2 -100
+wait 300
+expect par228 0
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect view 8
+expect gringn13 -1
+expect ringsame1 1
+expect ringsame2 1
+expect ringsame3 1
+expect ringsame4 1
+# the Cutoff, the Chord LFO's too (Basic's: on the Cutoff): the Chord filter page (ENV once more), no glide on it yet
+tap ENV
+wait 2000
+expect view 31
+expect gringn139 -1
+tap ENV
+wait 200
+tap ENV
+wait 400
+expect view 22
+spin K1 -38
+wait 300
+said Drift -40
+tap ENV
+wait 400
+expect view 33
+spin ALGO -3
+wait 300
+said TARGET Cutoff
+expect par227 0
+spin K3 1
+wait 300
+said Direction Rise
+spin K2 60
+wait 300
+expect par228 60
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 2000
+expect view 31
+tap PLAY
+bar 16
+expect gringn139 >-1
+shot glidering_lfo.png
+tap PLAY
+wait 600
+# the Noise glide on Width, Wander, Amount 30: the Noise voice page's KNOB 4 (SAVE twice); its Air, Tone, Tune
+# untouched
+tap SAVE
+wait 200
+tap SAVE
+wait 2000
+expect view 25
+ringmark
+tap SAVE
+wait 200
+tap SAVE
+wait 400
+expect view 34
+spin ALGO 4
+wait 300
+said TARGET Width
+spin K3 2
+wait 300
+said Direction Wander
+spin K2 30
+wait 300
+expect par232 30
+tap SAVE
+wait 200
+tap SAVE
+wait 2000
+expect view 25
+expect gringa121 200
+expect gringb121 800
+tap PLAY
+bar 20
+expect gringn121 >199
+expect gringn121 <801
+expect ringsame1 1
+expect ringsame2 1
+expect ringsame3 1
+expect ringsame4 0
+shot glidering_noise.png

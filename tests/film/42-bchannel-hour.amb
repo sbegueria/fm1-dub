@@ -1,0 +1,992 @@
+# (1.6.0) "B-Channel", an hour in one take, for a long listening video (the screen alone, tools/film.py --layout
+# center): the ready-made set sets/b-channel.dub1 (build/design/BCSET-1.6.0.md: eight pieces after Basic Channel's
+# records and its sister labels', as the user tuned and stored them) played whole in Set mode with Transition Mix (the
+# tempo glides over each outro's last phrase, the old chord held in the echo, the next pulse on the downbeat), a ghost
+# performer's moves on top. The set file is loaded as the FM-1 loads a set (`setin`: `dub1in` takes a WORK, which a set
+# file isn't) and is never changed. As published it plays about 54 minutes; for the hour each piece's Main is made
+# longer here, off camera before the film, on the Song page (HOME again, KNOB 2, a phrase a click), as anyone could on
+# an FM-1; the downloadable set keeps its own lengths. The mains, as published -> in this take (phrases of 8 bars):
+#   1 Q-Loop        123  B Dorian, A major 7 on Bell stabs     intro 24, main 136 -> 168 (+4), outro 8     Ambient
+#   2 Quadrant Dub  124  E minor 9, the Quadrant figure        intro 32, main 160 -> 184 (+3), outro 32    Pulse
+#   3 Mo7b          124  C#M7 / CM7 every 32 bars              intro 8,  main 208 -> 232 (+3), outro 8     Pulse
+#   4 M05a          127  Em7 held, the stillest                intro 8,  main 224 -> 248 (+3), outro 8     Pulse
+#   5 Inversion     132  Gm7 Cm7 Gm7 Dm7, 16th hats            intro 16, main 240 -> 264 (+3), outro 16    Ambient
+#   6 Radiance III  138  Gm7 / EbM7 every 16 bars              intro 16, main 128 -> 160 (+4), outro 16    Ambient
+#   7 Phylyps Trak  140  Gm7 BbM7 EbM7 AbM7, 64 bars each      intro 16, main 240 -> 248 (+1), outro 16    Ambient
+#   8 Outward       121  F#7 / DM7, half time                  intro 16, main 144 -> 160 (+2), outro 16    Pulse
+# (each piece's DJ filter its own: Quadrant Dub's -2, Mo7b's -1, the rest Off; every ride below comes back to it)
+# The records hold still, so the performer's moves are few and quiet (one every 1-2.5 minutes, on the phrase lines),
+# each piece its own character, none alike:
+#   Q-Loop the DJ filter (opened over the intro, shut and opened again), the hats out for a phrase, a chord throw,
+#     an Echo swell; Quadrant Dub the desk (a Drop, the bass's echo send ridden, a Freeze, the chord strip's low-pass,
+#     the filter in the outro); Mo7b the echo (a chord throw, a hats throw, the bass and the kick soloed, Echo with
+#     Time x2, the filter opened); M05a the stillness touched (the kick out for a phrase, the chord's echo send swelled,
+#     Open, the noise into the plate, a Freeze); Inversion the drums (a Drop, the hats soloed, the filter opened to an
+#     Echo push, a Stutter, the hats' echo send); Radiance III the space (a chord throw into the change, the Wail held
+#     with its Echo ridden: the one siren of the hour, the noise out, a Freeze); Phylyps Trak (Shut, the chord out for a
+#     phrase, a hats throw, the filter shut and opened, Open and Echo together); Outward the close (the kick's echo
+#     send, the chord soloed, an Echo push, the bass out, the filter shut over the outro and a Freeze to the end).
+# The pages as 21-set's: the Arrangement page (SEL) a few bars before a move and a few after it, then the Form page
+# (HOME); the Song page (HOME again) at each intro and outro, the Key page (HOME a third time); the Chords page (EDIT)
+# and the Walk page's wheel (EDIT again) where the chords move; now and then the scope, the spectrum or the tape
+# (ALGORITHM on the Form page). A page changes the picture only: the WAV is the same, sample for sample, as with the
+# Arrangement page throughout (tools/make_longset.sh PAGECHECK=1: no key or knob but SELECT off the Arrangement page,
+# and SELECT is the DJ filter on every page).
+# Each `bar` prints the film's time there (the cue sheet). In a Set the bar count starts again at 0 on each piece's
+# downbeat: each piece's first cue waits for the last bar of the one before (`bar LAST`), then a bar of the new tempo
+# and 0.6 s more (`wait`), so it lands just past the next downbeat (checked: `expect piece`). Rendered by
+# tools/make_longset.sh (TAKE=42-bchannel-hour). The song's state every 50 ms goes to 42-bchannel-hour-tlog.txt.
+# Keys on the Arrangement page (host names): w0-w5 the parts (tap: mute; held: the part's strip, KNOB 1-4 Level, Echo,
+# Plate, Filter), b0-b4 solo (tap) / throw (held) of the chord, pings, bass, hats, kick; w8 Open, w9 Shut, w10 Drop,
+# w11 Echo; w12 Time x2, w13 Freeze, w14 Tape stop, w15 Stutter; b7 Wail, b8 Whoop, b9 Hi-lo, b10 Laser (held: the
+# siren's page, KNOB 1-4 Pitch, Rate, Depth, Echo). Mutes: 1 chord, 2 pings, 4 bass, 8 kick, 16 hats, 32 noise.
+#
+# ======================================================================== the setup, off camera ===
+# Boot: Basic (slot 1) playing, Endless. Stopped first; then the set, as the FM-1 loads it (Set mode, Transition Mix,
+# its first piece chosen)
+wait 1500
+tap PLAY
+wait 1500
+expect playing 0
+setin sets/b-channel.dub1
+wait 500
+expect playing 0
+expect piece 0
+expect trans 2
+expect par158 2
+expectname 0 Q-Loop
+expectname 1 Quadrant Dub
+expectname 2 Mo7b
+expectname 3 M05a
+expectname 4 Inversion
+expectname 5 Radiance III
+expectname 6 Phylyps Trak
+expectname 7 Outward
+# ---------------------------------------------------------------- 1 Q-Loop: Main 17 -> 21 phrases ---
+tap SEL
+wait 300
+tap HOME
+wait 300
+expect view 0
+tap HOME
+wait 300
+expect view 27
+expect par159 3
+expect par160 17
+expect par161 1
+spin K2 4
+wait 300
+expect par160 21
+# ---------------------------------------------------------- 2 Quadrant Dub: Main 20 -> 23 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 1
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 4
+expect par160 20
+expect par161 4
+spin K2 3
+wait 300
+expect par160 23
+# ----------------------------------------------------------------- 3 Mo7b: Main 26 -> 29 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 2
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 1
+expect par160 26
+expect par161 1
+spin K2 3
+wait 300
+expect par160 29
+# ----------------------------------------------------------------- 4 M05a: Main 28 -> 31 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 3
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 1
+expect par160 28
+expect par161 1
+spin K2 3
+wait 300
+expect par160 31
+# ------------------------------------------------------------ 5 Inversion: Main 30 -> 33 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 4
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 2
+expect par160 30
+expect par161 2
+spin K2 3
+wait 300
+expect par160 33
+# --------------------------------------------------------- 6 Radiance III: Main 16 -> 20 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 5
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 2
+expect par160 16
+expect par161 2
+spin K2 4
+wait 300
+expect par160 20
+# --------------------------------------------------------- 7 Phylyps Trak: Main 30 -> 31 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 6
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 2
+expect par160 30
+expect par161 2
+spin K2 1
+wait 300
+expect par160 31
+# -------------------------------------------------------------- 8 Outward: Main 18 -> 20 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 7
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 2
+expect par160 18
+expect par161 2
+spin K2 2
+wait 300
+expect par160 20
+# ------------------------------------------------- back to piece 1, resting, on the Form page; saved ---
+turn PRESET -7 300
+wait 800
+expect piece 0
+expect playing 0
+tap SEL
+wait 300
+tap HOME
+wait 300
+expect view 0
+expect screen 0
+expect filter 0
+expect mutes 0
+expect par160 21
+# saved (GLO held half a second): no unsaved-changes disk in the header on film
+press GLO
+wait 700
+release GLO
+wait 1500
+expect dirty 0
+expect view 0
+#
+# ===================================================================================== the film ===
+splash 0
+wav 42-bchannel-hour.wav
+film 42-bchannel-hour.film
+tlog 42-bchannel-hour-tlog.txt
+bar 0 1 Q-LOOP: the launch screen; the set starts with it, Q-Loop's intro
+splashrun
+expect view 0
+expect screen 0
+expect filter 0
+# The launch screen's run starts the music by itself, as the FM-1 at power-on: Set mode on piece 1, its intro from
+# the top. The DJ filter shut at once, on camera, as the intro's first sounds come (Shut 60: -30), to open over the
+# intro's last 12 bars
+spin SELECT -32
+expect filter -30
+wait 200
+expect playing 1
+expect song 1
+# ------------------------------------------------- 1 Q-Loop (B Dorian, 123, bars 0-199: 24 + 168 + 8) ---
+bar 2 Q-Loop: HOME again, the Song page: the intro under way, 24 bars
+tap HOME
+expect view 27
+bar 12 Q-Loop: the DJ filter opened slowly, Shut 60 to Off over the intro's last 12 bars (SELECT)
+turn SELECT 30 760
+bar 24 Q-Loop: the main, the filter clear
+wait 300
+expect filter 0
+expect song 2
+expect view 27
+bar 26 Q-Loop: HOME, the Key page (B Dorian, 123)
+tap HOME
+expect view 18
+bar 30 Q-Loop: HOME, the Form page
+tap HOME
+expect view 0
+bar 60 Q-Loop: SEL (the Arrangement page)
+tap SEL
+expect view 17
+bar 64 Q-Loop: HATS OUT for a phrase (white 5 tapped): the Bell stabs, the kick and the crack without them
+tapkey w4
+expect mutes 16
+bar 72 Q-Loop: the hats back on the phrase line
+tapkey w4
+expect mutes 0
+bar 76 Q-Loop: HOME (the Form page)
+tap HOME
+expect view 0
+bar 96 Q-Loop: ALGORITHM, the scope
+turn ALGO 1
+expect screen 1
+bar 104 Q-Loop: the DJ filter shut slowly, Off to Shut 44 over 8 bars (the stabs under water)
+turn SELECT -24 640
+expect filter -22
+bar 112 Q-Loop: and opened again over the next 8
+turn SELECT 22 700
+expect filter 0
+bar 124 Q-Loop: ALGORITHM, the ripples again
+spin ALGO -1
+expect screen 0
+bar 136 Q-Loop: SEL
+tap SEL
+expect view 17
+bar 142 Q-Loop: CHORD THROW, 2 bars (black 1 held): the stabs stacking up in the echo
+key b0 down
+bar 144 Q-Loop: let go on the phrase line
+key b0 up
+bar 150 Q-Loop: HOME
+tap HOME
+expect view 0
+bar 168 Q-Loop: SEL
+tap SEL
+expect view 17
+bar 174 Q-Loop: ECHO pushed, 2 bars (white 12 held): every part but the kick into the echo, a swell
+key w11 down
+bar 176 Q-Loop: let go on the phrase line
+key w11 up
+bar 182 Q-Loop: HOME
+tap HOME
+expect view 0
+bar 192 Q-Loop: the outro
+wait 300
+expect song 3
+bar 193 Q-Loop: HOME again, the Song page: the outro, then the Mix into Quadrant Dub
+tap HOME
+expect view 27
+bar 199 Q-Loop: the last bar, the echo held on the A major 7
+wait 2536
+# ------------------------------------------ 2 Quadrant Dub (E minor, 124, bars 0-247: 32 + 184 + 32) ---
+bar 0 2 QUADRANT DUB: the downbeat, its soft kick under the held echo
+expect screen 0
+expect piece 1
+expect song 1
+expect playing 1
+expect filter -2
+expect view 27
+bar 8 Quadrant Dub: HOME, the Key page (E minor, 124)
+tap HOME
+expect view 18
+bar 14 Quadrant Dub: HOME, the Form page
+tap HOME
+expect view 0
+bar 32 Quadrant Dub: the main
+wait 300
+expect song 2
+bar 40 Quadrant Dub: ALGORITHM, the spectrum
+spin ALGO 2
+expect screen 2
+bar 64 Quadrant Dub: SEL
+tap SEL
+expect view 17
+bar 70 Quadrant Dub: DROP, 2 bars before the phrase line (white 11 held): the floor falls away
+key w10 down
+bar 72 Quadrant Dub: the kick and the bass back on the downbeat
+key w10 up
+bar 76 Quadrant Dub: HOME (the spectrum)
+tap HOME
+expect view 0
+expect screen 2
+bar 92 Quadrant Dub: ALGORITHM, the ripples again
+spin ALGO -2
+expect screen 0
+bar 100 Quadrant Dub: SEL
+tap SEL
+expect view 17
+bar 104 Quadrant Dub: the BASS STRIP (white 3 held): its Echo send ridden up, 0 to 60 over 2 bars, the Quadrant bass into the echo as a dark thump
+key w2 down
+wait 400
+turn K2 60 60
+expect par144 60
+bar 110 Quadrant Dub: and down again over the phrase's last 2 bars
+turn K2 -60 60
+expect par144 0
+bar 112 Quadrant Dub: let go of the strip
+key w2 up
+expect mutes 0
+bar 116 Quadrant Dub: HOME
+tap HOME
+expect view 0
+bar 136 Quadrant Dub: EDIT, the Chords page (the E minor 9, held)
+tap EDIT
+expect view 15
+bar 146 Quadrant Dub: SEL (from the Chords page)
+tap SEL
+expect view 17
+bar 150 Quadrant Dub: FREEZE, 2 bars (white 14 held): the echo's cloud held still
+key w13 down
+bar 152 Quadrant Dub: let go on the phrase line
+key w13 up
+bar 156 Quadrant Dub: HOME
+tap HOME
+expect view 0
+bar 172 Quadrant Dub: SEL
+tap SEL
+expect view 17
+bar 176 Quadrant Dub: the CHORD STRIP (white 1 held): its Filter closed slowly, a low-pass, Off to -30 over 4 bars: the chord sinking into the noise
+key w0 down
+wait 400
+turn K4 -32 220
+expect par148 -30
+bar 180 Quadrant Dub: and opened again over 4 bars
+turn K4 30 240
+expect par148 0
+bar 184 Quadrant Dub: let go of the strip
+key w0 up
+expect mutes 0
+bar 188 Quadrant Dub: HOME
+tap HOME
+expect view 0
+bar 216 Quadrant Dub: the outro (32 bars)
+wait 300
+expect song 3
+bar 217 Quadrant Dub: HOME again, the Song page: the outro, the parts leaving
+tap HOME
+expect view 27
+bar 224 Quadrant Dub: the DJ filter shut a while as the parts leave, its -2 to -29 over 4 bars
+turn SELECT -27 280
+expect filter -29
+bar 228 Quadrant Dub: and opened again over 4, to its own -2
+turn SELECT 27 280
+expect filter -2
+bar 236 Quadrant Dub: HOME, the Key page
+tap HOME
+expect view 18
+bar 240 Quadrant Dub: HOME, the Form page: the tempo the same (124), the Mix to come
+tap HOME
+expect view 0
+bar 247 Quadrant Dub: the last bar, the echo held on the E minor 9
+wait 2536
+# --------------------------------------------- 3 Mo7b (C# major 7 / C major 7, 124, bars 0-247: 8 + 232 + 8) ---
+bar 0 3 MO7B: the downbeat, the deep bass and the leaning kick
+expect screen 0
+expect piece 2
+expect song 1
+expect filter -1
+expect view 0
+bar 2 Mo7b: HOME, the Song page: an intro of 8 bars
+tap HOME
+expect view 27
+bar 6 Mo7b: HOME, the Key page (124)
+tap HOME
+expect view 18
+bar 10 Mo7b: HOME, the Form page; the main
+tap HOME
+expect view 0
+expect song 2
+bar 40 Mo7b: SEL
+tap SEL
+expect view 17
+bar 46 Mo7b: CHORD THROW, 2 bars (black 1 held): the single stab a bar into the wide echo
+key b0 down
+bar 48 Mo7b: let go on the phrase line
+key b0 up
+bar 52 Mo7b: HOME
+tap HOME
+expect view 0
+bar 66 Mo7b: EDIT, the Chords page: the two major sevenths in turn
+tap EDIT
+expect view 15
+bar 70 Mo7b: EDIT again, the Walk page's wheel
+tap EDIT
+expect view 29
+bar 76 Mo7b: HOME (from the wheel)
+tap HOME
+expect view 0
+bar 90 Mo7b: SEL
+tap SEL
+expect view 17
+bar 95 Mo7b: HATS THROWN, the phrase's last bar (black 4 held): the closed hats on the "ands" into the echo
+key b3 down
+bar 96 Mo7b: let go on the downbeat
+key b3 up
+bar 100 Mo7b: HOME
+tap HOME
+expect view 0
+bar 112 Mo7b: ALGORITHM, the tape
+spin ALGO 3
+expect screen 5
+bar 124 Mo7b: SEL
+tap SEL
+expect view 17
+bar 128 Mo7b: the BASS and the KICK SOLOED for a phrase (black 3 and black 5 tapped): the floor alone, the stabs' echoes ringing out
+tapkey b2
+tapkey b4
+bar 136 Mo7b: the solos off on the phrase line: all back
+tapkey b2
+tapkey b4
+expect mutes 0
+bar 140 Mo7b: HOME (the tape)
+tap HOME
+expect view 0
+expect screen 5
+bar 160 Mo7b: ALGORITHM, the ripples again
+spin ALGO 1
+expect screen 0
+bar 170 Mo7b: SEL
+tap SEL
+expect view 17
+bar 174 Mo7b: ECHO pushed with TIME x2, 2 bars (white 12 and 13 held): the repeats twice as far apart, stacking
+key w11 down
+key w12 down
+bar 176 Mo7b: let go on the phrase line
+key w12 up
+key w11 up
+bar 180 Mo7b: HOME
+tap HOME
+expect view 0
+bar 200 Mo7b: the DJ filter opened slowly, its -1 to Open 48 over 8 bars (thin, the kick's lean bare)
+turn SELECT 27 570
+expect filter 24
+bar 208 Mo7b: held there a phrase's half
+bar 212 Mo7b: and back to its own -1 over 4 bars
+turn SELECT -27 280
+expect filter -1
+bar 240 Mo7b: the outro
+wait 300
+expect song 3
+bar 241 Mo7b: HOME again, the Song page: the outro, then the Mix into M05a
+tap HOME
+expect view 27
+bar 247 Mo7b: the last bar, the echo held; the tempo at 127 already
+wait 2490
+# ------------------------------------------------------ 4 M05a (E minor, 127, bars 0-263: 8 + 248 + 8) ---
+bar 0 4 M05A: the downbeat at 127, the stillest piece
+expect screen 0
+expect piece 3
+expect song 1
+expect bpm 127
+expect filter 0
+expect view 27
+bar 4 M05a: HOME, the Key page (E minor, 127)
+tap HOME
+expect view 18
+bar 8 M05a: HOME, the Form page; the main
+tap HOME
+expect view 0
+wait 300
+expect song 2
+bar 36 M05a: SEL
+tap SEL
+expect view 17
+bar 40 M05a: the KICK OUT for a phrase (white 4 tapped): the three short stabs a bar, the swung hat and the crackle alone
+tapkey w3
+expect mutes 8
+bar 48 M05a: the kick back on the phrase line
+tapkey w3
+expect mutes 0
+bar 52 M05a: HOME
+tap HOME
+expect view 0
+bar 72 M05a: ALGORITHM, the scope
+spin ALGO 1
+expect screen 1
+bar 92 M05a: SEL
+tap SEL
+expect view 17
+bar 96 M05a: the CHORD STRIP (white 1 held): its Echo send swelled, 50 to 85 over 4 bars, the stabs spreading wide
+key w0 down
+wait 400
+turn K2 35 195
+expect par140 85
+bar 108 M05a: and back to 50 over the phrase's last 4 bars
+turn K2 -35 195
+expect par140 50
+bar 112 M05a: let go of the strip
+key w0 up
+expect mutes 0
+bar 116 M05a: HOME (the scope)
+tap HOME
+expect view 0
+expect screen 1
+bar 132 M05a: ALGORITHM, the ripples again
+spin ALGO -1
+expect screen 0
+bar 144 M05a: SEL
+tap SEL
+expect view 17
+bar 148 M05a: OPEN held 4 bars (white 9 held): the music thin and bright over the kick
+key w8 down
+bar 152 M05a: let go on the phrase line
+key w8 up
+bar 156 M05a: HOME
+tap HOME
+expect view 0
+bar 176 M05a: HOME again, the Song page: the main's middle
+tap HOME
+expect view 27
+bar 184 M05a: HOME, the Key page
+tap HOME
+expect view 18
+bar 188 M05a: HOME, the Form page
+tap HOME
+expect view 0
+bar 196 M05a: SEL
+tap SEL
+expect view 17
+bar 200 M05a: the NOISE STRIP (white 6 held): its Plate send ridden up 40 over 4 bars, the crackle in a room
+key w5 down
+wait 400
+turn K3 40 170
+expect par122 90
+bar 204 M05a: and down again over 4
+turn K3 -40 175
+expect par122 50
+bar 208 M05a: let go of the strip
+key w5 up
+expect mutes 0
+bar 212 M05a: HOME
+tap HOME
+expect view 0
+bar 248 M05a: SEL
+tap SEL
+expect view 17
+bar 254 M05a: FREEZE, 2 bars, the main's last (white 14 held)
+key w13 down
+bar 256 M05a: the outro: let go
+key w13 up
+wait 200
+expect song 3
+bar 257 M05a: HOME, then the Song page: the outro, the Mix into Inversion
+tap HOME
+tap HOME
+expect view 27
+bar 263 M05a: the last bar, the echo held; the tempo at 132 already
+wait 2418
+# ---------------------------------- 5 Inversion (G minor, 132, bars 0-295: 16 + 264 + 16) ---
+bar 0 5 INVERSION: the downbeat at 132, the hats running
+expect screen 0
+expect piece 4
+expect song 1
+expect bpm 132
+expect filter 0
+expect view 27
+bar 6 Inversion: HOME, the Key page (G minor, 132)
+tap HOME
+expect view 18
+bar 12 Inversion: HOME, the Form page
+tap HOME
+expect view 0
+bar 16 Inversion: the main
+wait 300
+expect song 2
+bar 56 Inversion: SEL
+tap SEL
+expect view 17
+bar 62 Inversion: DROP, 2 bars before the phrase line (white 11 held): the kick and the bass out, the semicorcheas (16ths) and the rim left
+key w10 down
+bar 64 Inversion: the floor back on the downbeat
+key w10 up
+bar 68 Inversion: HOME
+tap HOME
+expect view 0
+bar 76 Inversion: EDIT, the Chords page: the minor sevenths, 32 bars each
+tap EDIT
+expect view 15
+bar 84 Inversion: HOME
+tap HOME
+expect view 0
+bar 100 Inversion: ALGORITHM, the spectrum
+spin ALGO 2
+expect screen 2
+bar 120 Inversion: SEL
+tap SEL
+expect view 17
+bar 126 Inversion: the HATS SOLOED, 2 bars (black 4 tapped): the semicorcheas (16ths) and the rim alone
+tapkey b3
+bar 128 Inversion: the solo off on the phrase line
+tapkey b3
+expect mutes 0
+bar 132 Inversion: HOME (the spectrum)
+tap HOME
+expect view 0
+expect screen 2
+bar 152 Inversion: ALGORITHM, the ripples again
+spin ALGO -2
+expect screen 0
+bar 156 Inversion: SEL
+tap SEL
+expect view 17
+bar 160 Inversion: the DJ filter opened slowly, Off to Open 60 over 8 bars (the widest-moving piece, brighter still)
+turn SELECT 32 450
+expect filter 30
+bar 174 Inversion: ECHO pushed, 2 bars, over the open filter (white 12 held)
+key w11 down
+bar 176 Inversion: let go on the phrase line, the filter Off at once
+key w11 up
+spin SELECT -40
+expect filter 0
+bar 180 Inversion: HOME
+tap HOME
+expect view 0
+bar 204 Inversion: EDIT, the Chords page
+tap EDIT
+expect view 15
+bar 210 Inversion: SEL (from the Chords page)
+tap SEL
+expect view 17
+bar 215 Inversion: STUTTER, the phrase's last half bar (white 16 held)
+wait 909
+key w15 down
+bar 216 Inversion: let go on the downbeat
+key w15 up
+bar 220 Inversion: HOME
+tap HOME
+expect view 0
+bar 236 Inversion: SEL
+tap SEL
+expect view 17
+bar 240 Inversion: the HATS STRIP (white 5 held): its Echo send up, 50 to 90 in a bar, the semicorcheas (16ths) and the rim into the echo for a phrase
+key w4 down
+wait 400
+turn K2 40 80
+expect par146 90
+bar 246 Inversion: and down again over 2 bars
+turn K2 -40 80
+expect par146 50
+bar 248 Inversion: let go of the strip
+key w4 up
+expect mutes 0
+bar 252 Inversion: HOME
+tap HOME
+expect view 0
+bar 280 Inversion: the outro (16 bars)
+wait 300
+expect song 3
+bar 281 Inversion: HOME again, the Song page: the outro, then the Mix into Radiance III
+tap HOME
+expect view 27
+bar 295 Inversion: the last bar, the echo held; the tempo at 138 already
+wait 2339
+# ------------------------------------ 6 Radiance III (G minor, 138, bars 0-191: 16 + 160 + 16) ---
+bar 0 6 RADIANCE III: the downbeat at 138, the kick's extra hits, the dark noise bed; its screen the tape (its own)
+expect piece 5
+expect song 1
+expect bpm 138
+expect filter 0
+expect view 27
+expect screen 5
+bar 6 Radiance III: HOME, the Key page (G minor, 138)
+tap HOME
+expect view 18
+bar 12 Radiance III: HOME, the Form page
+tap HOME
+expect view 0
+bar 16 Radiance III: the main
+wait 300
+expect song 2
+bar 30 Radiance III: EDIT, the Chords page: Gm7 and EbM7, 16 bars each
+tap EDIT
+expect view 15
+bar 40 Radiance III: SEL (from the Chords page)
+tap SEL
+expect view 17
+bar 46 Radiance III: CHORD THROW, 2 bars into the chord's change (black 1 held): the clean echo stacked
+key b0 down
+bar 48 Radiance III: let go on the phrase line
+key b0 up
+bar 52 Radiance III: HOME
+tap HOME
+expect view 0
+bar 76 Radiance III: SEL
+tap SEL
+expect view 17
+bar 80 Radiance III: WAIL, held 4 bars (black 8 held): one slow rise and fall; its Echo ridden up, 50 to 75, the repeats stacking
+key b7 down
+wait 500
+turn K4 25 110
+expect sirk3 75
+bar 82 Radiance III: (the siren's page) its Echo back to 50 as it falls
+turn K4 -25 110
+expect sirk3 50
+bar 84 Radiance III: let go: the tail into the echo
+key b7 up
+bar 90 Radiance III: HOME
+tap HOME
+expect view 0
+bar 96 Radiance III: ALGORITHM, the scope (past the ripples)
+spin ALGO 2
+expect screen 1
+bar 108 Radiance III: SEL
+tap SEL
+expect view 17
+bar 112 Radiance III: the NOISE OUT for a phrase (white 6 tapped): the loud dark bed gone, the room clearing
+tapkey w5
+expect mutes 32
+bar 120 Radiance III: the noise back on the phrase line
+tapkey w5
+expect mutes 0
+bar 124 Radiance III: HOME (the scope)
+tap HOME
+expect view 0
+expect screen 1
+bar 140 Radiance III: ALGORITHM, the tape again (its own)
+spin ALGO -2
+expect screen 5
+bar 146 Radiance III: SEL
+tap SEL
+expect view 17
+bar 150 Radiance III: FREEZE, 2 bars (white 14 held)
+key w13 down
+bar 152 Radiance III: let go on the phrase line
+key w13 up
+bar 156 Radiance III: HOME
+tap HOME
+expect view 0
+bar 176 Radiance III: the outro
+wait 300
+expect song 3
+bar 177 Radiance III: HOME again, the Song page: the outro, then the Mix into Phylyps Trak
+tap HOME
+expect view 27
+bar 191 Radiance III: the last bar, the echo held; the tempo at 140 already
+wait 2314
+# ---------------------------------- 7 Phylyps Trak (G minor, 140, bars 0-279: 16 + 248 + 16) ---
+bar 0 7 PHYLYPS TRAK: the downbeat at 140, the fastest piece, the open hats on the "ands"
+expect screen 0
+expect piece 6
+expect song 1
+expect bpm 140
+expect filter 0
+expect view 27
+bar 6 Phylyps Trak: HOME, the Key page (G minor, 140)
+tap HOME
+expect view 18
+bar 12 Phylyps Trak: HOME, the Form page
+tap HOME
+expect view 0
+bar 16 Phylyps Trak: the main
+wait 300
+expect song 2
+bar 48 Phylyps Trak: SEL
+tap SEL
+expect view 17
+bar 52 Phylyps Trak: SHUT held 4 bars (white 10 held): the stabs under water, the kick and the hiss untouched
+key w9 down
+bar 56 Phylyps Trak: let go on the phrase line
+key w9 up
+bar 60 Phylyps Trak: HOME
+tap HOME
+expect view 0
+bar 76 Phylyps Trak: EDIT, the Chords page: four sevenths, 64 bars each (the change at bar 80)
+tap EDIT
+expect view 15
+bar 78 Phylyps Trak: EDIT again, the Walk page's wheel
+tap EDIT
+expect view 29
+bar 90 Phylyps Trak: SEL (from the wheel)
+tap SEL
+expect view 17
+bar 96 Phylyps Trak: the CHORD OUT for a phrase (white 1 tapped): the drums and the hiss alone, the last stabs ringing in the echo
+tapkey w0
+expect mutes 1
+bar 104 Phylyps Trak: the chord back on the phrase line
+tapkey w0
+expect mutes 0
+bar 108 Phylyps Trak: HOME
+tap HOME
+expect view 0
+bar 120 Phylyps Trak: ALGORITHM, the tape
+spin ALGO 3
+expect screen 5
+bar 138 Phylyps Trak: SEL
+tap SEL
+expect view 17
+bar 143 Phylyps Trak: HATS THROWN, the phrase's last bar (black 4 held): the open hats and the rim into the echo
+key b3 down
+bar 144 Phylyps Trak: let go on the downbeat
+key b3 up
+bar 148 Phylyps Trak: HOME (the tape)
+tap HOME
+expect view 0
+expect screen 5
+bar 176 Phylyps Trak: ALGORITHM, the ripples again
+spin ALGO 1
+expect screen 0
+bar 184 Phylyps Trak: the DJ filter shut slowly, Off to Shut 64 over 8 bars
+turn SELECT -34 400
+expect filter -32
+bar 192 Phylyps Trak: and opened again over the next 8
+turn SELECT 32 420
+expect filter 0
+bar 220 Phylyps Trak: HOME again, the Song page
+tap HOME
+expect view 27
+bar 226 Phylyps Trak: HOME, the Key page
+tap HOME
+expect view 18
+bar 232 Phylyps Trak: HOME, the Form page
+tap HOME
+expect view 0
+bar 240 Phylyps Trak: SEL
+tap SEL
+expect view 17
+bar 246 Phylyps Trak: OPEN held, 2 bars (white 9 held): the music thinning over the kick
+key w8 down
+bar 247 Phylyps Trak: and ECHO with it, the bar before the line (white 12 held too)
+key w11 down
+bar 248 Phylyps Trak: let go of both on the phrase line
+key w11 up
+key w8 up
+bar 252 Phylyps Trak: HOME
+tap HOME
+expect view 0
+bar 264 Phylyps Trak: the outro
+wait 300
+expect song 3
+bar 265 Phylyps Trak: HOME again, the Song page: the outro, then the Mix into Outward (down to 121)
+tap HOME
+expect view 27
+bar 279 Phylyps Trak: the last bar, the echo held; the tempo at 121 already
+wait 2584
+# --------------------------------------- 8 Outward (F#7 / D major 7, 121, half time, bars 0-191: 16 + 160 + 16) ---
+bar 0 8 OUTWARD: the downbeat at 121, half time, the soft kick and the deep sub
+expect screen 0
+expect piece 7
+expect song 1
+expect bpm 121
+expect filter 0
+expect view 27
+bar 6 Outward: HOME, the Key page (121)
+tap HOME
+expect view 18
+bar 12 Outward: HOME, the Form page
+tap HOME
+expect view 0
+bar 16 Outward: the main
+wait 300
+expect song 2
+bar 36 Outward: SEL
+tap SEL
+expect view 17
+bar 40 Outward: the KICK STRIP (white 4 held): its Echo send up, 0 to 45 over 2 bars, the soft kick's body echoing as a low doom
+key w3 down
+wait 400
+turn K2 45 80
+expect par154 45
+bar 46 Outward: and down again over 2 bars
+turn K2 -45 80
+expect par154 0
+bar 48 Outward: let go of the strip
+key w3 up
+expect mutes 0
+bar 52 Outward: HOME
+tap HOME
+expect view 0
+bar 64 Outward: EDIT, the Chords page: F#7 and D major 7, 64 bars each
+tap EDIT
+expect view 15
+bar 72 Outward: HOME
+tap HOME
+expect view 0
+bar 80 Outward: SEL
+tap SEL
+expect view 17
+bar 84 Outward: the CHORD SOLOED, 4 bars (black 1 tapped): the two short stabs a bar and their long mono echo alone
+tapkey b0
+bar 88 Outward: the solo off on the phrase line
+tapkey b0
+expect mutes 0
+bar 92 Outward: HOME
+tap HOME
+expect view 0
+bar 104 Outward: ALGORITHM, the spectrum
+spin ALGO 2
+expect screen 2
+bar 120 Outward: SEL
+tap SEL
+expect view 17
+bar 126 Outward: ECHO pushed, 2 bars (white 12 held)
+key w11 down
+bar 128 Outward: let go on the phrase line
+key w11 up
+bar 136 Outward: HOME (the spectrum)
+tap HOME
+expect view 0
+expect screen 2
+bar 140 Outward: SEL
+tap SEL
+expect view 17
+bar 144 Outward: the BASS OUT for a phrase (white 3 tapped): the sub gone, the kick and the stabs left
+tapkey w2
+expect mutes 4
+bar 152 Outward: the bass back on the phrase line
+tapkey w2
+expect mutes 0
+bar 156 Outward: HOME (the spectrum)
+tap HOME
+expect view 0
+bar 164 Outward: ALGORITHM, the ripples again
+spin ALGO -2
+expect screen 0
+bar 176 Outward: the outro, the last of the set: HOME again, the Song page; the DJ filter shut slowly to the end, Off to Shut 80 over 7 bars (SELECT)
+wait 300
+expect song 3
+tap HOME
+expect view 27
+turn SELECT -42 330
+expect filter -40
+bar 186 Outward: SEL
+tap SEL
+expect view 17
+bar 189 Outward: FREEZE held on the last bars, to the end (white 14)
+key w13 down
+bar 192 Outward: the outro over: DUB-1 rests by itself, the frozen echo and the plate ring out behind the glass
+wait 1000
+expect playing 0
+expect view 17
+at 3586.0 THE END: the fade-out begins (20 s)
+at 3607.0 END: Freeze let go
+key w13 up
+filmstop
+wavstop
+tlogstop

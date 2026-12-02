@@ -80,6 +80,10 @@ expect par166 -50
 said Drift Still
 expect par55 30
 expect par127 2
+# (format 41: then the Chord glide page)
+tap ENV
+wait 300
+expect view 33
 tap ENV
 wait 300
 expect view 1
@@ -107,6 +111,7 @@ shot fm_off.png
 spin K4 -20
 wait 300
 expect par37 0
+tap ENV
 tap ENV
 tap ENV
 wait 300
@@ -174,6 +179,9 @@ expect view 22
 spin K1 30
 wait 300
 expect par166 -20
+tap ENV
+wait 300
+expect view 33
 tap ENV
 wait 300
 expect view 1

@@ -119,7 +119,7 @@ __attribute__((used, visibility("default"))) int web_peek(uint32_t i)
     case 4: return cue.n;
     case 5: return proj.piece;
     case 6: return (int)cue.moves;
-    case 7: return ui.mac[0];
+    case 7: return knob_get(K_FILTER);         /* (format 39: the piece's, a cue's ride while it rides) */
     default: return 0;
     }
 }

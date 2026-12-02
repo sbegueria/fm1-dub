@@ -7,7 +7,7 @@ wait 300
 # (a fresh unit's first boot saved WORK once: the flag of the sets the FM-1 comes with, stored with it)
 expect works 1
 expect objseq 0
-expect format 37
+expect format 43
 # a change, saved (GLO held) while it plays: into one of the two frames the boot erased ahead
 tap ENV
 spin K2 -100
@@ -22,7 +22,7 @@ expect works 2
 reboot
 wait 300
 expect par111 40
-expect format 37
+expect format 43
 expect migrated 0
 workcheck
 # mutated WORKs as the newest version, a boot each: the mutated one only when it reads whole, else the one before

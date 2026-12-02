@@ -58,9 +58,3 @@ tap FX
 turn K2 1 80
 wait 100
 shot space_turning.png
-# HOME + SELECT: the tempo, from any page (and the page stays)
-press HOME
-turn SELECT 3 100
-release HOME
-expect par18 43
-expect view 5

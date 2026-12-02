@@ -421,8 +421,11 @@ typedef struct {
     int8_t sir[EN_NSIR][EN_NSK];
 } project34_t;
 _Static_assert(sizeof(project36_t) <= 3840u, "1.4's project fit one storage sector's payload");
-_Static_assert(sizeof(project_t) <= sizeof(float) * 2u * EN_SPEC_N, "(1.5.0) the project decoded in the scratch, which "
-               "the spectrum's FFT sizes: no RAM more");
+/* (1.5.0) the project decoded in the scratch, which the spectrum's FFT sized: no RAM more. (Format 38: the drums' own
+ * parameters, 56 more a piece, made the project 4,964 B, past the FFT's 4,096: the scratch 868 B more, the project's
+ * own 1,008; held here to what it is. Format 39: the DJ filter, one more a piece, 16 B more: 4,980. Format 41: the two
+ * glides' eight, 144 B more: 5,124) */
+_Static_assert(sizeof(project_t) <= 5124u, "(format 41) the project, and the scratch it sizes, no bigger");
 
 static void take_to(project_t *p, const slot_t *s)   /* a piece's settings into play, the globals kept */
 {
@@ -979,7 +982,7 @@ static int npar_of(uint32_t f)                   /* the parameters format f had;
     return f < 8u ? 0 : f <= 10u ? NPAR10 : f <= 12u ? NPAR12 : f == 13u ? NPAR13 : f == 14u ? NPAR14 : f == 15u ? NPAR15
          : f == 16u ? NPAR16 : f <= 18u ? NPAR18 : f == 19u ? NPAR19 : f == 20u ? NPAR20 : f == 21u ? NPAR21
          : f == 22u ? NPAR22 : f == 23u ? NPAR23 : f == 24u ? NPAR24 : f == 25u ? NPAR25 : f == 26u ? NPAR26
-         : f <= 28u ? NPAR28 : f == 29u ? NPAR29 : f <= 34u ? NPAR34 : f <= 36u ? NPAR36 : f <= PROJ_FORMAT ? P_NPARAMS : 0;
+         : f <= 28u ? NPAR28 : f == 29u ? NPAR29 : f <= 34u ? NPAR34 : f <= 36u ? NPAR36 : f == 37u ? NPAR37 : f == 38u ? NPAR38 : f == 39u || f == 40u ? NPAR39 : f <= PROJ_FORMAT ? P_NPARAMS : 0;
 }
 
 /* one piece's values from format u->fmt to today's: a slot's (sl, its par) or the playing ones (sl 0: no "never
@@ -1233,7 +1236,8 @@ static int cue_ok(const d1c_cue_t *q)            /* a cue's op and its arg, val 
         en_sir_range(a / EN_NSK, a % EN_NSK, &lo, &hi);
         return v >= lo && v <= hi;
     case CUE_MACRO: return a < EN_NMAC && v >= -50 && v <= 50;
-    case CUE_KNOB: return a < P_NPARAMS && !global_par(a) && v >= en_param_info(a)->lo && v <= en_param_info(a)->hi;
+    case CUE_KNOB: return a < P_NPARAMS && !global_par(a) && a != P_DJF && v >= en_param_info(a)->lo &&
+                          v <= en_param_info(a)->hi;   /* (format 39: the DJ filter a cue's as CUE_MACRO's, as before) */
     case CUE_OUTRO:
     case CUE_NEXT: return !a && !v && !q->len;
     case CUE_LOCK:
@@ -1316,6 +1320,63 @@ static void cues_moved(project_t *p, int f)      /* (a WORK just committed in fr
         p->cues[i].src = cue_nw[i] ? (uint8_t)(f + 1) : 0u;
         p->cues[i].n = cue_nw[i], p->cues[i].off = cue_nw[i] ? cue_at[i] : 0u;
     }
+}
+
+/* (format 38) the format a container of p's pieces 0 .. n-1 (and its playing values, glob: a WORK's) is written in:
+ * 37 while none of them has a drum lane's or a step's own (P_DSND on: all 0), 38's values cut to 37's then, nothing
+ * lost (38 only added those, 0 as 37 reads them), so a save or a set that doesn't use them still loads in 1.5.0; else
+ * 38. (Format 39) 38 while none has the DJ filter set either (P_DJF 0, Off), cut to 38's: 1.5.1-beta1 reads it; else
+ * 39. (Format 40) 39 while none uses a value 40 added (new40), the same values: the betas read it; else 40. (Format
+ * 41) 40 (or older) while none has a glide knob off its default (Target, Amount, Direction, Span or Period all 0: the
+ * user's, 2026-11-25, not Amount alone: nothing turned is lost), cut to 40's; else 41. (Format 42) 41 (or older)
+ * while none has the kick's Punch in its Soft zone (under -50), the same values: the betas and a 41 firmware read it;
+ * else 42. (Format 43, the user's, 2026-11-29: the reggae study) 42 (or older) while none uses a value 43 added
+ * (new43), the same values: 1.6.0 and the betas read it; else 43 */
+static const upg_t U37 = {37u, NPAR37, 0}, U38 = {38u, NPAR38, 0}, U39 = {39u, NPAR39, 0}, U40 = {40u, NPAR39, 0},
+                   U41 = {41u, P_NPARAMS, 0}, U42 = {42u, P_NPARAMS, 0}, U43 = {PROJ_FORMAT, P_NPARAMS, 0};
+static int new43(const int16_t *par)             /* (format 43) a value 42 didn't have: the chord's Skank (Density 9),
+                                                  * the Groove's Steppers and riffs (past Quadrant), Tempo over 140,
+                                                  * the kick's Drop */
+{
+    return par[P_STABS] >= EN_STAB_SKANK || par[P_GROOVE] > EN_GROOVE_QUAD || par[P_TEMPO] > EN_TEMPO_OLD ||
+           par[P_KDENS] == EN_KDROP;
+}
+static int new40(const int16_t *par)             /* (format 40) a value 39 didn't have: the Groove's Quadrant; the
+                                                  * chord's figures (Density past its counts); the Noise LFO's Pan and
+                                                  * its fast rates (1/2, 1/4: under 0) */
+{
+    return par[P_GROOVE] > 4 || par[P_STABS] > EN_STAB_NCOUNT || par[P_NLDEST] == EN_NLD_PAN || par[P_NLRATE] < 0;
+}
+static int own_of(const int16_t *par)            /* (0: nothing past 37's; 38: the drums' own; 39: the DJ filter; 40: a
+                                                  * value of 40's; 41: a glide set; 42: Punch's Soft zone; 43: a value
+                                                  * of 43's) */
+{
+    int i;
+    if (new43(par))
+        return 43;
+    if (par[P_KPUNCH] < EN_KSOFT)
+        return 42;
+    for (i = P_CGTGT; i <= P_NGSPAN; i++)        /* (the user's, 2026-11-25: any glide knob off its default, so a
+                                                  * Target or a Wander's Period turned with Amount 0 comes back too) */
+        if (par[i])
+            return 41;
+    if (new40(par))
+        return 40;
+    if (par[P_DJF])
+        return 39;
+    for (i = NPAR37; i < NPAR38; i++)
+        if (par[i])
+            return 38;
+    return 0;
+}
+static const upg_t *wfmt(const project_t *p, uint32_t n, int glob)
+{
+    uint32_t i;
+    int o = glob ? own_of(p->par) : 0, t;
+    for (i = 0; i < n; i++)
+        if ((t = own_of(p->slot[i].par)) > o)
+            o = t;
+    return o == 43 ? &U43 : o == 42 ? &U42 : o == 41 ? &U41 : o == 40 ? &U40 : o == 39 ? &U39 : o == 38 ? &U38 : &U37;
 }
 
 /* the container of project p as format u->fmt with u->npar parameters (today's for a save; an old save's own, when the
@@ -1449,8 +1510,9 @@ static int proj_decode(const d1c_r_t *r, project_t *p, d1c_meta_t *meta, const p
                 s->pool = pc.pool, s->pings_ok = pc.pings_ok, s->screen = pc.screen, s->recipe = pc.recipe;
                 full[pc.index] = 1;
             } else {                             /* (today's recipe; a DELTA's changes on it: today's format only, an older
-                                                  * one's base can't be known) */
-                if (u.fmt != PROJ_FORMAT || pc.npings)
+                                                  * one's base can't be known; (38) 37's too: 38 only added the drums'
+                                                  * own after its values, 0 in every recipe) */
+                if (u.fmt < 37u || pc.npings)
                     return D1C_ESHAPE;
                 recipe(pc.recipe, s);
                 s->pings_ok = 0;
@@ -1536,17 +1598,17 @@ static int work_read(int f, uint32_t len, project_t *p, d1c_meta_t *meta)
  * a page at a time, committed (read back, the header last). 0, or the store's error (PLAT_FS_BUSY: none erased) */
 static int work_write(project_t *p, int may_erase)
 {
-    static const upg_t U = {PROJ_FORMAT, P_NPARAMS, 0};
+    const upg_t *const U = wfmt(p, NPIECES, 1);   /* (format 38: 37 while nothing has the drums' own) */
     d1c_w_t w;
     uint32_t total;
     int rc, f;
     work_saves++;
-    total = work_len(p, &U);
+    total = work_len(p, U);
     if ((rc = plat_fs_begin(FS_WORK, 0, total, may_erase)) != 0)
         return rc;
     f = plat_fs_open();
     d1c_w_init(&w, fs_put_cb, 0);
-    work_emit(&w, p, &U, total);
+    work_emit(&w, p, U, total);
     if (w.err || w.len != total) {
         plat_fs_abort();
         return w.err ? w.err : -3;
@@ -1821,22 +1883,24 @@ int project_set_name(int f, uint32_t len, char *name)
  * else < 0: the flash (PLAT_FS_*, the store's), or D1C_* (not one this DUB-1 would take: never expected) */
 int project_set_write(uint32_t ix, uint32_t n, const char *name, uint32_t *len)
 {
-    static const upg_t U = {PROJ_FORMAT, P_NPARAMS, 0};
+    const upg_t *U;
     char was[PROJ_NAME + 1], nm[PROJ_NAME + 1];
     d1c_w_t w;
     uint32_t total, np, i;
     int rc, f;
     keep();
+    U = wfmt(&proj, n, 0);                       /* (format 38: 37 while none of its pieces has the drums' own:
+                                                  * GLOB's values but Tune and Song mode never taken from a set) */
     memcpy(was, proj.name, sizeof was);          /* (the set's name in META for the writing: the project's own after) */
     for (i = 0; i < PROJ_NAME && name[i]; i++)
         proj.name[i] = name[i];
     proj.name[i] = 0;
     d1c_w_init(&w, 0, 0);
-    proj_emit(&w, &proj, &U, 0, FS_SET, n, 1);
+    proj_emit(&w, &proj, U, 0, FS_SET, n, 1);
     total = w.len;
     if ((rc = plat_fs_begin(FS_SET, ix, total, 1)) == 0) {
         d1c_w_init(&w, fs_put_cb, 0);
-        proj_emit(&w, &proj, &U, total, FS_SET, n, 1);
+        proj_emit(&w, &proj, U, total, FS_SET, n, 1);
         if ((rc = w.err ? w.err : w.len != total ? -3 : 0) != 0)
             plat_fs_abort();
     }
@@ -1926,16 +1990,17 @@ static int win_put(void *ctx, const void *p, uint32_t n)
 }
 uint32_t project_work_bytes(uint32_t off, uint8_t *dst, uint32_t n)
 {
-    static const upg_t U = {PROJ_FORMAT, P_NPARAMS, 0};
+    const upg_t *U;
     d1c_w_t w;
     win_t win = {dst, off, n, 0};
     uint32_t total;
     if (n && off == 0u)
         keep();
-    total = work_len(&proj, &U);
+    U = wfmt(&proj, NPIECES, 1);                 /* (format 38: as work_write's) */
+    total = work_len(&proj, U);
     if (n) {
         d1c_w_init(&w, win_put, &win);
-        work_emit(&w, &proj, &U, total);
+        work_emit(&w, &proj, U, total);
     }
     return total;
 }

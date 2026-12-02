@@ -49,7 +49,12 @@ static uint32_t cue_when(const d1c_cue_t *q, uint32_t *end)
 
 static void cue_post(uint32_t op, uint32_t arg, int v)   /* a ride's value: as the knob would send it */
 {
-    if (op == CUE_MACRO) {
+    if (op == CUE_MACRO && arg == EN_MAC_FILTER) {   /* (format 39: the DJ filter a piece's value, as a knob's: the
+                                                  * engine's only, the piece's sent again at the end; the ring shows it) */
+        ui.mac[0] = (int8_t)v;
+        en_set(P_DJF, v);
+        cue.knobs[P_DJF >> 5] |= 1u << (P_DJF & 31);
+    } else if (op == CUE_MACRO) {
         ui.mac[arg] = (int8_t)v;                 /* (the ring shows it; never saved, as the knob's) */
         en_macro((int)arg, v);
     } else if (op == CUE_SIRK) {
@@ -81,7 +86,7 @@ static void cue_ride(const d1c_cue_t *q, uint32_t t)   /* a ride from where it i
     if (cue.ride[k].len && cue.ride[k].op == q->op && cue.ride[k].arg == q->arg)
         from = cue.ride[k].now;
     else
-        from = q->op == CUE_MACRO ? ui.mac[q->arg]
+        from = q->op == CUE_MACRO ? knob_get(K_FILTER + (int)q->arg)   /* (format 39: the filter's, the piece's) */
              : q->op == CUE_SIRK ? proj.sir[q->arg / EN_NSK][q->arg % EN_NSK] : proj.par[q->arg];
     cue.ride[k].op = q->op, cue.ride[k].arg = q->arg, cue.ride[k].t0 = t, cue.ride[k].len = q->len ? q->len : 1u;
     cue.ride[k].from = (int16_t)from, cue.ride[k].to = q->val, cue.ride[k].now = (int16_t)from, cue.ride[k].on = 1;

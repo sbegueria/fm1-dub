@@ -1,0 +1,50 @@
+# (1.6.0, format 43, the user's, 2026-11-29) older files in a 43 DUB-1: read as they were, nothing moved (43 only added
+# values: the Skank figure, the riffs, Tempo past 140, Drop under Kick density's ladder), and written back as before
+# (42 here: a piece with the Soft kick), never as 43. tests/host/work-1.6.0.dub1 is 1.6.0's own, a WORK made by the
+# 1.6.0 simulator (6c11d8c) with tests/host/work-1.6.0.make.amb: piece 1 Punch -70 (Soft), Groove Quadrant, Density
+# Loop; piece 2 Kick Half, Tempo 140. Then 1.5.0's (37) and a 1.4.0 project (format 18, its kick's density 75)
+listen
+wait 600
+dub1in tests/host/work-1.6.0.dub1
+expect format 43
+expect piece 1
+expect par116 50
+expect par18 140
+# the Kick knob's place: Half, as it was (the third from Four)
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+said Kick Half
+turn PRESET -1
+wait 500
+expect piece 0
+expect par50 -70
+expect par24 5
+expect par28 8
+expect par116 100
+tap PLAY
+wait 6000
+# written back: 42, as 1.6.0 wrote it (no 43 value in it)
+dub1out build/scenarios/reggaeold/back.dub1
+expect outfmt 42
+setfile build/scenarios/reggaeold/half.dub1 1 Half
+expect outfmt 37
+dub1in build/scenarios/reggaeold/back.dub1
+expect piece 0
+expect par50 -70
+expect par24 5
+# 1.5.0's WORK (37): read, its values kept, written as 37
+dub1in tests/host/work-1.5.0.dub1
+dub1out build/scenarios/reggaeold/w150.dub1
+expect outfmt 37
+# a 1.4.0 project (format 18): the kick's density 75 (Ghost), as it was
+storefile tests/host/proj-1.4.0-test18.bin
+reboot
+wait 500
+expect format 43
+expect piece 0

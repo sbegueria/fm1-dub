@@ -37,8 +37,8 @@ async function main() {
   const dev = new X.Device(link);
   try {
     const hi = await dev.hello();
-    ok(hi.proto === 1 && hi.format === 37 && hi.chunkIn === 512 && hi.sets === 8 && !hi.playing && /^DUB-1/.test(hi.version),
-       "HELLO: protocol 1, format 37, 512-byte chunks, 8 sets, stopped");
+    ok(hi.proto === 1 && hi.format === 43 && hi.chunkIn === 512 && hi.sets === 8 && !hi.playing && /^DUB-1/.test(hi.version),
+       "HELLO: protocol 1, format 43 (format 43: the reggae values), 512-byte chunks, 8 sets, stopped");
     let ls = await dev.list();
     ok(ls.length === 1 && ls[0].kind === X.WORK && ls[0].length > 4000, "LIST: the pieces now (WORK), no sets");
 
@@ -140,7 +140,7 @@ async function main() {
     {
       const whole = bundle([{ kind: X.WORK, index: 0, bytes: objs[0].bytes }, { kind: X.SET, index: 2, bytes: data },
                             { kind: X.SET, index: 5, bytes: new Uint8Array(fs.readFileSync(three)) }], hi.version);
-      const plan = X.restorePlan(whole, 37);
+      const plan = X.restorePlan(whole, 43);
       ok(plan.mask === 0x24 && plan.sets.length === 2 && plan.work && plan.sets[1].name === "Three",
          "restore's plan: sets 3 and 6 and the pieces");
       await link.cmd("name 0 Changed");

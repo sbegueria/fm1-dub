@@ -31,6 +31,10 @@ expect par37 30
 tap ENV
 wait 300
 expect view 22
+# (format 41: then the Chord glide page)
+tap ENV
+wait 300
+expect view 33
 tap ENV
 wait 300
 expect view 1

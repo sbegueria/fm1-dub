@@ -1,0 +1,821 @@
+# (1.5.0, the user's, on the FM-1) every knob's big ring on the screen as it turns, on every page, stopped: the
+# Form page's four, the Key page's Tempo and Swing, the Space and Echo pages', the Noise pages', the voices' pages had
+# none (the picture redrawn only when something on it changed: a knob it doesn't show left it as it was; the Song
+# page's, the Key page's Root and Mode, the Arrangement's showed). Each page, each knob a click and back: the ring
+# drawn (bigdrawn: its pixels on the screen, not only ui.big_until), then gone. Not here: a knob of none, a knob
+# resting (an FM page on a voice not FM, Upper on a two-operator algorithm), the Chords and Pattern pages (the page
+# the picture), the Set page's Store and Load (their question: storeknob.amb, loadknob.amb)
+wait 1500
+tap PLAY
+wait 3000
+expect playing 0
+# HOME: the Form page (where it starts)
+expect view 0
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# HOME: the Song page
+tap HOME
+wait 2000
+expect view 27
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# HOME: the Key page
+tap HOME
+wait 2000
+expect view 18
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+shot key_k1.png
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+shot key_k4.png
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+tap HOME
+wait 1500
+# ENV: the Chord page
+tap ENV
+wait 2000
+expect view 1
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# ENV: the Chord sound page
+tap ENV
+wait 2000
+expect view 8
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+# ENV: the Chord filter page
+tap ENV
+wait 2000
+expect view 31
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# ENV: the Chord FM page
+tap ENV
+wait 2000
+expect view 12
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# ENV: the Chord LFO page
+tap ENV
+wait 2000
+expect view 22
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+tap HOME
+wait 1500
+# ARP: the Pings page
+tap ARP
+wait 2000
+expect view 2
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+# ARP: the Pings sound page
+tap ARP
+wait 2000
+expect view 9
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# ARP: the Pings FM page
+tap ARP
+wait 2000
+expect view 13
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+tap HOME
+wait 1500
+# LFO: the Bass page
+tap LFO
+wait 2000
+expect view 3
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# LFO: the Bass sound page
+tap LFO
+wait 2000
+expect view 10
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# LFO: the Bass FM page
+tap LFO
+wait 2000
+expect view 14
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+tap HOME
+wait 1500
+# SEQ: the Drums page
+tap SEQ
+wait 2000
+expect view 4
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+# SEQ: the Kick page
+tap SEQ
+wait 2000
+expect view 11
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# SEQ: the Hats page
+tap SEQ
+wait 2000
+expect view 24
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+# SEQ: the Pattern page
+tap SEQ
+wait 2000
+expect view 16
+tap HOME
+wait 1500
+# FX: the Space page
+tap FX
+wait 2000
+expect view 5
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# FX: the Echo page
+tap FX
+wait 2000
+expect view 20
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+tap HOME
+wait 1500
+# SAVE: the Noise page
+tap SAVE
+wait 2000
+expect view 19
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+# SAVE: the Noise voice page
+tap SAVE
+wait 2000
+expect view 25
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# SAVE: the Noise LFO page
+tap SAVE
+wait 2000
+expect view 23
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+tap HOME
+wait 1500
+# EDIT: the Chords page
+tap EDIT
+wait 2000
+expect view 15
+# EDIT: the Walk page
+tap EDIT
+wait 2000
+expect view 29
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+tap HOME
+wait 1500
+# GLO: the Setup page
+tap GLO
+wait 2000
+expect view 6
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700
+# GLO: the Set page
+tap GLO
+wait 2000
+expect view 28
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K2 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K2 -1
+wait 1700
+tap HOME
+wait 1500
+# SEL: the Arrangement page
+tap SEL
+wait 2000
+expect view 17
+spin K1 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K1 -1
+wait 1700
+spin K3 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K3 -1
+wait 1700
+spin K4 1
+wait 150
+expect bigring 1
+expect bigdrawn 1
+wait 1700
+expect bigdrawn 0
+spin K4 -1
+wait 1700

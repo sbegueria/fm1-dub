@@ -8,14 +8,35 @@
 //   first source's that has one: the sirens' knobs, Tune; its Transition and Mode as chosen; setlen n, 0 for eight),
 //   each piece's PIEC as it came (its sound untouched) with its index its new place (0 .. n-1) and its name as typed,
 //   then each piece's CUES as it came, its index its piece's new place (a piece left out takes its cues with it). A
-//   chunk the page doesn't know is left out (none today). The format is not changed: pieces of one format only.
-import { parse, build, nameField, nameFits, name as fieldText } from "./dub1container.js";
+//   chunk the page doesn't know is left out (none today). The format is not changed: pieces of one format only, but
+//   (format 38) a format that is today's with fewer values (LIFT: 37, the drums' own after its 170) mixed with today's:
+//   its pieces and GLOB given the missing values as 0 (as the firmware reads them), the set today's. Pieces all of 37
+//   stay a 37 set (1.5.0 reads it). (Format 39) 38's alike (the DJ filter after its 226); mixed, the set the newest of
+//   their formats (37's and 38's: a 38 set, 1.5.1-beta1 reads it). (Format 40) 39's too, its values today's: a 39
+//   piece and a 40 one make a 40 set. (Format 41) 40's too (the glides after its 227): a 40 piece and a 41 one, a 41
+//   set; 40's alone still a 40 set. (Format 42) 41's too, its values today's (42 only new values: Punch's Soft zone):
+//   a 41 piece and a 42 one make a 42 set. (Format 43) 42's too, its values today's (43 only new values: the reggae
+//   study's Skank, Steppers and riffs, Tempo to 160, Drop): a 42 piece and a 43 one make a 43 set.
+import { parse, build, nameField, nameFits, name as fieldText, FULL } from "./dub1container.js";
 import { T } from "./dub1cuetables.js";
 
 export const WORK = 1, SET = 2, NPIECES = 8, FRAME_MAX = 16128, WEB = 1;
 export const MODES = ["Endless", "Song", "Set"], TRANS = ["LP", "Segue", "Mix"];
 export const P_SMODE = T.song[0];                    // (GLOB's par: the set's Mode, in today's format)
 export const FORMAT = T.format;
+// (format 38) the formats whose values are today's first ones (the rest 0 as the firmware reads them): their count
+// (format 39) 38's too: its 226 (the DJ filter after them); (format 40) 39's: its 227, today's all (40 only new values);
+// (format 41) 40's: its 227 (the glides after them); (format 42) 41's: its 235, today's all (42 only new values);
+// (format 43) 42's: its 235, today's all (43 only new values)
+export const LIFT = FORMAT === 43 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235 } :
+  FORMAT === 42 ? { 37: 170, 38: 226, 39: 227, 40: 227, 41: 235 } :
+  FORMAT === 41 ? { 37: 170, 38: 226, 39: 227, 40: 227 } :
+  FORMAT === 40 ? { 37: 170, 38: 226, 39: 227 } : FORMAT === 39 ? { 37: 170, 38: 226 } :
+  FORMAT === 38 ? { 37: 170 } : {};
+const near = (f) => f === FORMAT || LIFT[f] !== undefined;   // (its values where today's are: Mode's place known)
+// (format 38) two sources' pieces in one set: the same format, or 37's and today's (made today's)
+export const mixes = (f, g) => f === g || (near(f) && near(g));
+const lifted = (par, to) => par.length < to ? par.concat(new Array(to - par.length).fill(0)) : par.slice();
 
 // what went wrong: code "file" (not a set or the pieces), "count" (n: not 1..8), "name" (which: -1 the set's, else the
 // piece's place; text), "format" (format, want), "size" (bytes)
@@ -35,7 +56,7 @@ export function readSource(bytes) {
   const pieces = c.chunks.filter((ch) => ch.id === "PIEC").sort((a, b) => a.index - b.index).map((pc) => ({
     chunk: pc, cues: c.chunks.find((ch) => ch.id === "CUES" && ch.index === pc.index) || null, slot: pc.index,
     name: fieldText(pc.name), recipe: pc.recipe }));
-  const mine = glob && h.format === FORMAT && glob.par.length > P_SMODE;
+  const mine = glob && near(h.format) && glob.par.length > P_SMODE;
   return { format: h.format, kind: h.kind, name: meta ? fieldText(meta.name) : "", meta, glob, flags: h.flags, pieces,
     mode: mine ? glob.par[P_SMODE] : null, trans: glob ? glob.trans : null, modeHere: !!mine };
 }
@@ -58,14 +79,20 @@ export function makeSet({ name = "", pieces, mode = null, trans = null, base = n
   if (n < 1 || n > NPIECES) throw new MakeError("count", `A set has 1 to 8 pieces (${n} chosen).`, { n });
   const b = base || baseOf(pieces.map((p) => p.src));
   const first = pieces[0].src;
-  const fmt = first.format;
+  let fmt = first.format;
   for (const p of pieces) {
-    if (p.src.format !== fmt) throw new MakeError("format", `Pieces made by two DUB-1 versions (formats ${fmt} and ` +
-      `${p.src.format}): a set takes pieces of one.`, { format: p.src.format, want: fmt });
+    if (p.src.format !== fmt && !(near(fmt) && near(p.src.format))) throw new MakeError("format", `Pieces made by ` +
+      `two DUB-1 versions (formats ${fmt} and ${p.src.format}): a set takes pieces of one.`,
+      { format: p.src.format, want: fmt });
   }
+  // ((format 38) 37's and today's: today's; (39) the newest of theirs)
+  if (pieces.some((p) => p.src.format !== fmt)) fmt = Math.max(...pieces.map((p) => p.src.format));
+  const npar = fmt === FORMAT ? T.npar : LIFT[fmt];
+  const lift = (src, ch) => (src.format === fmt || !near(src.format) ? ch : { ...ch, par: lifted(ch.par, npar) });
   const setName = nameCheck(name);
   if (!setName.ok) throw new MakeError("name", `The set's name "${name}" is not one the FM-1 takes.`, { which: -1, text: name });
-  const glob0 = b && b.glob && b.format === fmt ? b.glob : (pieces.map((p) => p.src).find((s) => s.glob) || {}).glob;
+  const gsrc = b && b.glob && (b.format === fmt || (near(b.format) && near(fmt))) ? b : pieces.map((p) => p.src).find((s) => s.glob);
+  const glob0 = gsrc ? lift(gsrc, gsrc.glob) : undefined;
   const chunks = [];
   const meta0 = (b && b.meta) || first.meta;
   chunks.push(meta0 ? { ...meta0, name: setName.field, source: WEB } :
@@ -78,7 +105,7 @@ export function makeSet({ name = "", pieces, mode = null, trans = null, base = n
     }
     if (mode !== null) {
       if (!(mode >= 0 && mode < MODES.length)) throw new MakeError("mode", `No such Mode (${mode}).`);
-      if (fmt !== FORMAT || g.par.length <= P_SMODE) throw new MakeError("mode", `Mode can't be changed in a set of format ${fmt}.`);
+      if (!near(fmt) || g.par.length <= P_SMODE) throw new MakeError("mode", `Mode can't be changed in a set of format ${fmt}.`);
       g.par[P_SMODE] = mode;
     }
     chunks.push(g);
@@ -89,7 +116,7 @@ export function makeSet({ name = "", pieces, mode = null, trans = null, base = n
     if (!s) throw new MakeError("file", `No piece ${p.slot + 1} in that source.`);
     const nm = nameCheck(p.name === undefined ? s.name : p.name);
     if (!nm.ok) throw new MakeError("name", `The name "${p.name}" (piece ${k + 1}) is not one the FM-1 takes.`, { which: k, text: p.name });
-    chunks.push({ ...s.chunk, index: k, name: nm.field });
+    chunks.push({ ...(s.chunk.kind === FULL ? lift(p.src, s.chunk) : s.chunk), index: k, name: nm.field });
     if (s.cues) cues.push({ ...s.cues, index: k });
   });
   chunks.push(...cues);

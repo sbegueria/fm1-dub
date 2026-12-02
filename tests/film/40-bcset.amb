@@ -1,0 +1,46 @@
+# (1.6.0) "B-Channel": the ready-made set of eight pieces after Basic Channel's records (build/design/BCSET-1.6.0.md):
+# the user's Q-Loop and Quadrant Dub I as saved on the FM-1, then six drafts after one record each, written by
+# tools/make_bcset.py into build/bcset/bcset-work.dub1 (that WORK taken as the FM-1 takes one at a boot: Set mode,
+# Transition Mix, piece 1 chosen). tools/make_sets.sh (ONLY=bc) runs this up to `splash` and makes
+# sets/b-channel.dub1 of the eight; run whole, it plays the first 30 seconds of pieces 1, 3 and 8 into 40-bcset-N.wav
+# (each from its intro: Set mode; the FM-1 boots playing, so PLAY first stops it). Since 2026-12-01 the WORK is the
+# set as the user tuned and stored it on the FM-1 (tools/make_bcset.py --tuned).
+dub1in build/bcset/bcset-work.dub1
+wait 300
+expect piece 0
+expectname 0 Q-Loop
+expectname 1 Quadrant Dub
+expectname 2 Mo7b
+expectname 3 M05a
+expectname 4 Inversion
+expectname 5 Radiance III
+expectname 6 Phylyps Trak
+expectname 7 Outward
+splash 0
+expect playing 1
+tap PLAY
+wait 300
+expect playing 0
+piece 0
+wait 800
+wav 40-bcset-1.wav
+tap PLAY
+wait 30000
+wavstop
+tap PLAY
+wait 3000
+piece 2
+wait 800
+wav 40-bcset-3.wav
+tap PLAY
+wait 30000
+wavstop
+tap PLAY
+wait 3000
+piece 7
+wait 800
+wav 40-bcset-8.wav
+tap PLAY
+wait 30000
+wavstop
+tap PLAY

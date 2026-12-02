@@ -1,0 +1,56 @@
+# a 1.6.0 WORK (format 42), made by the 1.6.0 simulator (HEAD 6c11d8c): piece 1 with Punch -70 (Soft), Quadrant, Loop;
+# piece 2 with Kick Half and Tempo 140
+wait 600
+tap PLAY
+wait 300
+tap SEQ
+tap SEQ
+wait 300
+
+spin K3 -200
+spin K3 20
+wait 300
+expect par50 -70
+tap LFO
+wait 300
+spin K1 -10
+spin K1 5
+wait 300
+expect par24 5
+tap ENV
+wait 300
+spin K1 -10
+spin K1 7
+wait 300
+expect par28 8
+press GLO
+wait 600
+release GLO
+turn PRESET 1
+wait 500
+expect piece 1
+tap SEQ
+wait 300
+spin K1 -10
+spin K1 2
+wait 300
+expect par116 50
+tap HOME
+tap HOME
+tap HOME
+wait 300
+spin K1 100
+wait 300
+expect par18 140
+press GLO
+wait 600
+release GLO
+dub1out tests/host/work-1.6.0.dub1
+expect outfmt 42
+dub1in tests/host/work-1.6.0.dub1
+turn PRESET -1
+wait 500
+expect piece 0
+expect par50 -70
+expect par24 5
+expect par28 8

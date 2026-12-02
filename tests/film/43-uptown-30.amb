@@ -1,0 +1,865 @@
+# (1.6.0) "Uptown", half an hour in one take, for a long listening video (the screen alone, tools/film.py --layout
+# center): the ready-made reggae dub set sets/uptown.dub1 (build/design/REGGAESET-1.6.0.md: six pieces, each after one
+# record, as the user tuned and stored them) played whole in Set mode with Transition Mix, the tempo rising from 115 to
+# 160, and a dub engineer's hand on the desk over it. The set file is loaded as the FM-1 loads a set (`setin`: `dub1in`
+# takes a WORK, which a set file isn't) and is never changed. As published it plays about 27 minutes; for the half
+# hour each piece's Main is made longer here, off camera before the film, on the Song page (HOME again, KNOB 2, a phrase
+# a click); the downloadable set keeps its own lengths. The mains, as published -> in this take (phrases of 8 bars):
+#   1 Zion          115  D minor, Dm held, the riff Zion, kick on 1      intro 8,  main 112 -> 128 (+2), outro 8
+#   2 In My Empire  125  C# minor, the still dark one, Dotted bass       intro 16, main 176 -> 184 (+1), outro 8
+#   3 Keep Dubbing  136  A minor, Am Dm G Am, the one drop               intro 8,  main 112 -> 128 (+2), outro 8
+#   4 Verse 1       140  B minor, steppers, the Glass pings for horns    intro 8,  main 112 -> 128 (+2), outro 8
+#   5 Voodoo Curse  143  D major, D G, rockers, a bar's echo             intro 8,  main 128 -> 144 (+2), outro 8
+#   6 Satta         160  A Mixolydian, the riff Satta, the purest drop   intro 8,  main 176 -> 192 (+2), outro 8
+# (every piece Pulse first; every DJ filter Off, its own; the skank on 2 and 4 on every piece)
+# The records' cut-up mix is the player's (REGGAESET: the set plays itself, the dub is yours), so here the desk is
+# busier than in B-Channel: one move every 30-90 seconds, mostly on the phrase lines, each piece its own character:
+#   Zion the riff and the skank (the filter opened over the intro, a skank throw, a Drop, the skank out for a phrase,
+#     a Hi-lo, an Echo push, the bass's echo send); In My Empire slow and deep (the filter shut and opened, a hats
+#     throw with the rim, the Wail held and swept down, the bass out for a phrase, a Freeze, an Echo push, the skank's
+#     low-pass); Keep Dubbing King Tubby's desk (a one-bar skank throw, a Drop, the bass soloed, a Tape stop, Time x2
+#     with Echo joining, the rim into the echo); Verse 1 steppers (the pings thrown, Shut, a Whoop, the kick soloed,
+#     the bass thinned and back, an Echo push); Voodoo Curse the most cut-up, the peak (the skank out and back, a Drop,
+#     two Lasers, a skank throw with Echo, a Stutter, the kick's echo send, the Hi-lo held, the skank soloed); Satta the
+#     close (the filter opened and back, a throw, the Wail held into the echo, a Drop, the bass slammed into the echo
+#     and faded, a long Echo push, a Tape stop into the outro, the filter shut and a Freeze to the end).
+# The pieces' own arrangement takes parts out too (Motion 55-100: Break phrases without the kick, the bass and the
+# hats; Thin ones without the bass; Groove ones with the skank on 2 alone), and where those fall depends on what was
+# played before them. Every move below was checked against the take's own phrases (a section read in each one; build/
+# design/REPORT-longsets-1.6.0.txt): none needs a part the arrangement has taken out. An edit before a move can move
+# them: check again after one.
+# The pages as 21-set's: the Arrangement page (SEL) through the moves, the Form page (HOME) between them; the Song page
+# (HOME again) at each intro and outro, the Key page (HOME a third time); the Chords page (EDIT) and the Walk page's
+# wheel (EDIT again) where the chords move; now and then the scope, the spectrum or the tape (ALGORITHM on the Form
+# page). A page changes the picture only: the WAV is the same, sample for sample, as with the Arrangement page
+# throughout (tools/make_longset.sh PAGECHECK=1).
+# Each `bar` prints the film's time there (the cue sheet). In a Set the bar count starts again at 0 on each piece's
+# downbeat: each piece's first cue waits for the last bar of the one before (`bar LAST`), then a bar of the new tempo
+# and 0.6 s more (`wait`), so it lands just past the next downbeat (checked: `expect piece`). Rendered by
+# tools/make_longset.sh (TAKE=43-uptown-30). The song's state every 50 ms goes to 43-uptown-30-tlog.txt.
+# Keys on the Arrangement page (host names): w0-w5 the parts (tap: mute; held: the part's strip, KNOB 1-4 Level, Echo,
+# Plate, Filter), b0-b4 solo (tap) / throw (held) of the chord, pings, bass, hats, kick; w8 Open, w9 Shut, w10 Drop,
+# w11 Echo; w12 Time x2, w13 Freeze, w14 Tape stop, w15 Stutter; b7 Wail, b8 Whoop, b9 Hi-lo, b10 Laser (held: the
+# siren's page, KNOB 1-4 Pitch, Rate, Depth, Echo). Mutes: 1 chord, 2 pings, 4 bass, 8 kick, 16 hats, 32 noise.
+#
+# ======================================================================== the setup, off camera ===
+# Boot: Basic (slot 1) playing, Endless. Stopped first; then the set, as the FM-1 loads it (Set mode, Transition Mix,
+# its first piece chosen)
+wait 1500
+tap PLAY
+wait 1500
+expect playing 0
+setin sets/uptown.dub1
+wait 500
+expect playing 0
+expect piece 0
+expect trans 2
+expect par158 2
+expectname 0 Zion
+expectname 1 In My Empire
+expectname 2 Keep Dubbing
+expectname 3 Verse 1
+expectname 4 Voodoo Curse
+expectname 5 Satta
+# ------------------------------------------------------------------ 1 Zion: Main 14 -> 16 phrases ---
+tap SEL
+wait 300
+tap HOME
+wait 300
+expect view 0
+tap HOME
+wait 300
+expect view 27
+expect par159 1
+expect par160 14
+expect par161 1
+spin K2 2
+wait 300
+expect par160 16
+# ---------------------------------------------------------- 2 In My Empire: Main 22 -> 23 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 1
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 2
+expect par160 22
+expect par161 1
+spin K2 1
+wait 300
+expect par160 23
+# ---------------------------------------------------------- 3 Keep Dubbing: Main 14 -> 16 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 2
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 1
+expect par160 14
+expect par161 1
+spin K2 2
+wait 300
+expect par160 16
+# --------------------------------------------------------------- 4 Verse 1: Main 14 -> 16 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 3
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 1
+expect par160 14
+expect par161 1
+spin K2 2
+wait 300
+expect par160 16
+# ---------------------------------------------------------- 5 Voodoo Curse: Main 16 -> 18 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 4
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 1
+expect par160 16
+expect par161 1
+spin K2 2
+wait 300
+expect par160 18
+# ----------------------------------------------------------------- 6 Satta: Main 22 -> 24 phrases ---
+turn PRESET 1 5
+wait 800
+expect piece 5
+tap SEL
+wait 300
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+expect par159 1
+expect par160 22
+expect par161 1
+spin K2 2
+wait 300
+expect par160 24
+# ------------------------------------------------- back to piece 1, resting, on the Form page; saved ---
+turn PRESET -5 300
+wait 800
+expect piece 0
+expect playing 0
+tap SEL
+wait 300
+tap HOME
+wait 300
+expect view 0
+expect screen 0
+expect filter -1
+expect mutes 0
+expect par160 16
+# saved (GLO held half a second): no unsaved-changes disk in the header on film
+press GLO
+wait 700
+release GLO
+wait 1500
+expect dirty 0
+expect view 0
+#
+# ===================================================================================== the film ===
+splash 0
+wav 43-uptown-30.wav
+film 43-uptown-30.film
+tlog 43-uptown-30-tlog.txt
+bar 0 1 ZION: the launch screen; the set starts with it, Zion's intro
+splashrun
+expect view 0
+expect screen 0
+expect filter -1
+# The launch screen's run starts the music by itself, as the FM-1 at power-on: Set mode on piece 1, its intro from the
+# top. The DJ filter (Zion's own -1, all but Off) opened at once, on camera (Open 60: +30, a high-pass, the riff
+# thin; past Off's notch), to come down to its -1 over the intro
+spin SELECT 1
+expect filter 0
+spin SELECT 32
+expect filter 30
+wait 200
+expect playing 1
+expect song 1
+# -------------------------------------------------------- 1 Zion (D minor, 115, bars 0-143: 8 + 128 + 8) ---
+bar 1 Zion: the DJ filter brought down slowly, Open 60 to its own -1 over the intro (SELECT): the riff's weight coming in
+turn SELECT -33 430
+bar 8 Zion: the main, the filter clear
+wait 300
+expect filter -1
+expect song 2
+bar 9 Zion: HOME again, the Song page
+tap HOME
+expect view 27
+bar 11 Zion: SEL (the Arrangement page)
+tap SEL
+expect view 17
+bar 14 Zion: SKANK THROW, 2 bars (black 1 held): the chops on 2 and 4 into the echo, stacking
+key b0 down
+bar 16 Zion: let go on the phrase line
+key b0 up
+bar 20 Zion: HOME (the Form page)
+tap HOME
+expect view 0
+bar 26 Zion: SEL
+tap SEL
+expect view 17
+bar 30 Zion: DROP, 2 bars before the phrase line (white 11 held): the riff and the kick out
+key w10 down
+bar 32 Zion: the floor back on the downbeat
+key w10 up
+bar 36 Zion: HOME
+tap HOME
+expect view 0
+bar 40 Zion: ALGORITHM, the scope
+turn ALGO 1
+expect screen 1
+bar 44 Zion: (the piece's own Break, then a Thin phrase: the arrangement's, untouched)
+bar 52 Zion: SEL
+tap SEL
+expect view 17
+bar 56 Zion: the SKANK OUT for a phrase (white 1 tapped): the riff, the kick on 1 and the snare on 3 alone
+tapkey w0
+expect mutes 1
+bar 64 Zion: the skank back on the phrase line
+tapkey w0
+expect mutes 0
+bar 72 Zion: HI-LO, a tap on the phrase line (black 10): a bar of the root and the fifth swapped, into the echo
+tapkey b9
+bar 76 Zion: HOME (the scope)
+tap HOME
+expect view 0
+expect screen 1
+bar 80 Zion: ALGORITHM, the ripples again
+spin ALGO -1
+expect screen 0
+bar 90 Zion: SEL
+tap SEL
+expect view 17
+bar 94 Zion: ECHO pushed, 2 bars (white 12 held): the skank, the riff's top and the snare into the echo
+key w11 down
+bar 96 Zion: let go on the phrase line
+key w11 up
+bar 104 Zion: the BASS STRIP (white 3 held): its Echo send up, 0 to 70 over 2 bars: the riff into the echo, driven
+key w2 down
+wait 400
+turn K2 70 60
+expect par144 70
+bar 110 Zion: and down again over the phrase's last 2 bars
+turn K2 -70 55
+expect par144 0
+bar 112 Zion: let go of the strip
+key w2 up
+expect mutes 0
+bar 116 Zion: HOME
+tap HOME
+expect view 0
+bar 124 Zion: EDIT, the Chords page: the one D minor triad under the riff
+tap EDIT
+expect view 15
+bar 130 Zion: HOME (from the Chords page)
+tap HOME
+expect view 0
+bar 136 Zion: the outro
+wait 300
+expect song 3
+bar 137 Zion: HOME again, the Song page: the outro, then the Mix into In My Empire (up to 125)
+tap HOME
+expect view 27
+bar 143 Zion: the last bar, the echo held on D minor; the tempo at 125 already
+wait 2520
+# ------------------------------------------- 2 In My Empire (C# minor, 125, bars 0-207: 16 + 184 + 8) ---
+bar 0 2 IN MY EMPIRE: the downbeat at 125, the Soft kick on 1 and 2, dark and low
+expect piece 1
+expect song 1
+expect playing 1
+expect bpm 125
+expect filter 0
+expect screen 0
+expect view 27
+bar 6 In My Empire: HOME, the Key page (C# minor, 125)
+tap HOME
+expect view 18
+bar 12 In My Empire: HOME, the Form page
+tap HOME
+expect view 0
+bar 16 In My Empire: the main
+wait 300
+expect song 2
+bar 32 In My Empire: the DJ filter shut slowly, Off to Shut 60 over 8 bars: the organ under water
+turn SELECT -32 470
+expect filter -30
+bar 40 In My Empire: and opened again over the next 8
+turn SELECT 30 500
+expect filter 0
+bar 58 In My Empire: SEL
+tap SEL
+expect view 17
+bar 62 In My Empire: HATS THROWN, 2 bars (black 4 held): the soft rim on 3 and the shaker into the echo
+key b3 down
+bar 64 In My Empire: let go on the phrase line
+key b3 up
+bar 68 In My Empire: HOME
+tap HOME
+expect view 0
+bar 72 In My Empire: ALGORITHM, the tape
+spin ALGO 3
+expect screen 5
+bar 84 In My Empire: SEL
+tap SEL
+expect view 17
+bar 88 In My Empire: WAIL, held 4 bars (black 8 held), its Pitch swept down three notes of the key, C# to G#, and back (KNOB 1; past its notch at 0)
+key b7 down
+wait 600
+turn K1 -5 400
+expect sirk0 -5
+bar 90 In My Empire: (the siren's page) its Pitch back up
+turn K1 3 400
+expect sirk0 0
+bar 92 In My Empire: let go: the tail into the echo
+key b7 up
+bar 96 In My Empire: HOME (the tape)
+tap HOME
+expect view 0
+expect screen 5
+bar 116 In My Empire: SEL
+tap SEL
+expect view 17
+bar 120 In My Empire: the BASS OUT for a phrase (white 3 tapped): the low C# gone, the organ and the rim alone
+tapkey w2
+expect mutes 4
+bar 128 In My Empire: the bass back on the phrase line
+tapkey w2
+expect mutes 0
+bar 132 In My Empire: HOME (the tape)
+tap HOME
+expect view 0
+expect screen 5
+bar 136 In My Empire: ALGORITHM, the ripples again
+spin ALGO 1
+expect screen 0
+bar 146 In My Empire: SEL
+tap SEL
+expect view 17
+bar 150 In My Empire: FREEZE, 2 bars (white 14 held)
+key w13 down
+bar 152 In My Empire: let go on the phrase line
+key w13 up
+bar 156 In My Empire: HOME
+tap HOME
+expect view 0
+bar 160 In My Empire: HOME again, the Song page
+tap HOME
+expect view 27
+bar 164 In My Empire: HOME, the Key page
+tap HOME
+expect view 18
+bar 166 In My Empire: HOME, the Form page
+tap HOME
+expect view 0
+bar 170 In My Empire: SEL
+tap SEL
+expect view 17
+bar 174 In My Empire: ECHO pushed, 2 bars (white 12 held)
+key w11 down
+bar 176 In My Empire: let go on the phrase line
+key w11 up
+bar 184 In My Empire: the CHORD STRIP (white 1 held): its Filter closed, a low-pass, Off to -25 over 4 bars: the organ skank muffled
+key w0 down
+wait 400
+turn K4 -27 250
+expect par148 -25
+bar 188 In My Empire: and opened again over 4
+turn K4 25 260
+expect par148 0
+bar 192 In My Empire: let go of the strip
+key w0 up
+expect mutes 0
+bar 196 In My Empire: HOME
+tap HOME
+expect view 0
+bar 200 In My Empire: the outro
+wait 300
+expect song 3
+bar 201 In My Empire: HOME again, the Song page: the outro, then the Mix into Keep Dubbing (up to 136)
+tap HOME
+expect view 27
+bar 207 In My Empire: the last bar, the echo held; the tempo at 136 already
+wait 2365
+# ---------------------------------- 3 Keep Dubbing (A minor, 136, Am Dm G Am, bars 0-143: 8 + 128 + 8) ---
+bar 0 3 KEEP DUBBING: the downbeat at 136, the one drop
+expect piece 2
+expect song 1
+expect bpm 136
+expect filter 0
+expect screen 0
+expect view 27
+bar 3 Keep Dubbing: HOME, the Key page (A minor, 136)
+tap HOME
+expect view 18
+bar 6 Keep Dubbing: HOME, the Form page
+tap HOME
+expect view 0
+bar 8 Keep Dubbing: the main
+wait 300
+expect song 2
+bar 10 Keep Dubbing: SEL
+tap SEL
+expect view 17
+bar 15 Keep Dubbing: SKANK THROW, the phrase's last bar (black 1 held): two chops into the echo
+key b0 down
+bar 16 Keep Dubbing: let go on the downbeat
+key b0 up
+bar 22 Keep Dubbing: DROP, 2 bars (white 11 held): the kick, the rim's partner, and the bass out
+key w10 down
+bar 24 Keep Dubbing: the floor back on the downbeat
+key w10 up
+bar 36 Keep Dubbing: HOME
+tap HOME
+expect view 0
+bar 38 Keep Dubbing: EDIT, the Chords page: Am Dm G Am, 4 bars each
+tap EDIT
+expect view 15
+bar 40 Keep Dubbing: EDIT again, the Walk page's wheel: the root moving every 4 bars
+tap EDIT
+expect view 29
+bar 44 Keep Dubbing: SEL (from the wheel)
+tap SEL
+expect view 17
+bar 47 Keep Dubbing: TAPE STOP, the last bar of the piece's own Break (white 15 held): the skank, the snare and their echoes winding down
+key w14 down
+bar 48 Keep Dubbing: let go on the downbeat: up to speed
+key w14 up
+bar 52 Keep Dubbing: HOME
+tap HOME
+expect view 0
+bar 56 Keep Dubbing: ALGORITHM, the spectrum (the piece's own Break and Thin phrase just past: the arrangement's, untouched)
+spin ALGO 2
+expect screen 2
+bar 80 Keep Dubbing: SEL
+tap SEL
+expect view 17
+bar 84 Keep Dubbing: the BASS SOLOED, 4 bars (black 3 tapped): the bass alone with the echoes ringing out
+tapkey b2
+bar 88 Keep Dubbing: the solo off on the phrase line: all back
+tapkey b2
+expect mutes 0
+bar 92 Keep Dubbing: HOME (the spectrum)
+tap HOME
+expect view 0
+expect screen 2
+bar 96 Keep Dubbing: SEL
+tap SEL
+expect view 17
+bar 102 Keep Dubbing: TIME x2, 2 bars (white 13 held): the echo's time doubled, the repeats a corchea con puntillo (dotted 8th) twice over
+key w12 down
+bar 103 Keep Dubbing: and ECHO joining for the last bar (white 12 held too)
+key w11 down
+bar 104 Keep Dubbing: let go of both on the phrase line
+key w11 up
+key w12 up
+bar 106 Keep Dubbing: HOME (the spectrum)
+tap HOME
+expect view 0
+expect screen 2
+bar 107 Keep Dubbing: ALGORITHM, the ripples again
+spin ALGO -2
+expect screen 0
+bar 108 Keep Dubbing: SEL
+tap SEL
+expect view 17
+bar 112 Keep Dubbing: the HATS STRIP (white 5 held): its Echo send up, 12 to 57 in a bar, the rim and the snare on 3 into the echo
+key w4 down
+wait 400
+turn K2 45 60
+expect par146 57
+bar 118 Keep Dubbing: and down again over 2 bars
+turn K2 -45 60
+expect par146 12
+bar 120 Keep Dubbing: let go of the strip
+key w4 up
+expect mutes 0
+bar 124 Keep Dubbing: HOME
+tap HOME
+expect view 0
+bar 136 Keep Dubbing: the outro
+wait 300
+expect song 3
+bar 137 Keep Dubbing: HOME again, the Song page: the outro, then the Mix into Verse 1 (up to 140)
+tap HOME
+expect view 27
+bar 143 Keep Dubbing: the last bar, the echo held; the tempo at 140 already
+wait 2314
+# ---------------------------------------- 4 Verse 1 (B minor, 140, steppers, bars 0-143: 8 + 128 + 8) ---
+bar 0 4 VERSE 1: the downbeat at 140, steppers
+expect piece 3
+expect song 1
+expect bpm 140
+expect filter 0
+expect screen 0
+expect view 27
+bar 3 Verse 1: HOME, the Key page (B minor, 140)
+tap HOME
+expect view 18
+bar 6 Verse 1: HOME, the Form page
+tap HOME
+expect view 0
+bar 8 Verse 1: the main
+wait 300
+expect song 2
+bar 18 Verse 1: SEL
+tap SEL
+expect view 17
+bar 22 Verse 1: PINGS THROWN, 2 bars (black 2 held): the Glass horns into the echo
+key b1 down
+bar 24 Verse 1: let go on the phrase line
+key b1 up
+bar 36 Verse 1: SHUT held 4 bars (white 10 held): under water, the steppers' kick still pumping
+key w9 down
+bar 40 Verse 1: let go on the phrase line
+key w9 up
+bar 44 Verse 1: HOME
+tap HOME
+expect view 0
+bar 48 Verse 1: ALGORITHM, the scope
+spin ALGO 1
+expect screen 1
+bar 52 Verse 1: SEL
+tap SEL
+expect view 17
+bar 56 Verse 1: WHOOP, a tap on the phrase line (black 9): the box out of tune, on purpose
+tapkey b8
+bar 60 Verse 1: HOME (the scope)
+tap HOME
+expect view 0
+expect screen 1
+bar 66 Verse 1: SEL
+tap SEL
+expect view 17
+bar 70 Verse 1: the KICK SOLOED, 2 bars (black 5 tapped): the four on the floor alone
+tapkey b4
+bar 72 Verse 1: the solo off on the phrase line: all back
+tapkey b4
+expect mutes 0
+bar 76 Verse 1: HOME (the scope)
+tap HOME
+expect view 0
+expect screen 1
+bar 80 Verse 1: ALGORITHM, the ripples again
+spin ALGO -1
+expect screen 0
+bar 84 Verse 1: SEL
+tap SEL
+expect view 17
+bar 88 Verse 1: the BASS STRIP (white 3 held): its Filter opened, a high-pass, Off to +30 over 4 bars: the negras (quarters) thinned to their tops
+key w2 down
+wait 400
+turn K4 32 190
+expect par150 30
+bar 92 Verse 1: and back to Off over 4
+turn K4 -30 200
+expect par150 0
+bar 96 Verse 1: let go of the strip
+key w2 up
+expect mutes 0
+bar 100 Verse 1: HOME
+tap HOME
+expect view 0
+bar 104 Verse 1: HOME again, the Song page
+tap HOME
+expect view 27
+bar 112 Verse 1: HOME, the Key page
+tap HOME
+expect view 18
+bar 116 Verse 1: HOME, the Form page
+tap HOME
+expect view 0
+bar 120 Verse 1: SEL
+tap SEL
+expect view 17
+bar 126 Verse 1: ECHO pushed, 2 bars (white 12 held)
+key w11 down
+bar 128 Verse 1: let go on the phrase line
+key w11 up
+bar 132 Verse 1: HOME
+tap HOME
+expect view 0
+bar 136 Verse 1: the outro
+wait 300
+expect song 3
+bar 137 Verse 1: HOME again, the Song page: the outro, then the Mix into Voodoo Curse (up to 143)
+tap HOME
+expect view 27
+bar 143 Verse 1: the last bar, the echo held; the tempo at 143 already
+wait 2278
+# ---------------------------------- 5 Voodoo Curse (D major, 143, D G, bars 0-159: 8 + 144 + 8) ---
+bar 0 5 VOODOO CURSE: the downbeat at 143, rockers, the set's peak
+expect piece 4
+expect song 1
+expect bpm 143
+expect filter 0
+expect screen 0
+expect view 27
+bar 3 Voodoo Curse: HOME, the Key page (D major, 143)
+tap HOME
+expect view 18
+bar 6 Voodoo Curse: HOME, the Form page
+tap HOME
+expect view 0
+bar 8 Voodoo Curse: the main
+wait 300
+expect song 2
+bar 12 Voodoo Curse: SEL
+tap SEL
+expect view 17
+bar 16 Voodoo Curse: the SKANK OUT, 4 bars (white 1 tapped): the bass on Sync and the rockers' drums alone
+tapkey w0
+expect mutes 1
+bar 20 Voodoo Curse: the skank back
+tapkey w0
+expect mutes 0
+bar 38 Voodoo Curse: DROP, 2 bars (white 11 held)
+key w10 down
+bar 40 Voodoo Curse: the floor back on the downbeat
+key w10 up
+bar 48 Voodoo Curse: LASER, a tap (black 11): a drop from two octaves up to the root
+tapkey b10
+bar 49 Voodoo Curse: and LASER again
+tapkey b10
+bar 50 Voodoo Curse: HOME
+tap HOME
+expect view 0
+bar 52 Voodoo Curse: EDIT, the Chords page: D and G, 4 bars each
+tap EDIT
+expect view 15
+bar 55 Voodoo Curse: EDIT again, the Walk page's wheel
+tap EDIT
+expect view 29
+bar 58 Voodoo Curse: SEL (from the wheel)
+tap SEL
+expect view 17
+bar 62 Voodoo Curse: SKANK THROW and ECHO together, 2 bars (black 1 and white 12 held): the bar-long echo full of chops
+key b0 down
+key w11 down
+bar 64 Voodoo Curse: let go of both on the phrase line
+key w11 up
+key b0 up
+bar 68 Voodoo Curse: HOME
+tap HOME
+expect view 0
+bar 72 Voodoo Curse: ALGORITHM, the tape
+spin ALGO 3
+expect screen 5
+bar 76 Voodoo Curse: SEL
+tap SEL
+expect view 17
+bar 79 Voodoo Curse: STUTTER, the phrase's last half bar (white 16 held)
+wait 839
+key w15 down
+bar 80 Voodoo Curse: let go on the downbeat
+key w15 up
+bar 88 Voodoo Curse: the KICK STRIP (white 4 held): its Echo send up, 0 to 50 over 2 bars: the kick on 1 and 3 echoing as a low doom
+key w3 down
+wait 400
+turn K2 50 60
+expect par154 50
+bar 92 Voodoo Curse: and down again over 2 bars
+turn K2 -50 60
+expect par154 0
+bar 94 Voodoo Curse: let go of the strip
+key w3 up
+expect mutes 0
+bar 98 Voodoo Curse: HOME (the tape)
+tap HOME
+expect view 0
+expect screen 5
+bar 116 Voodoo Curse: SEL
+tap SEL
+expect view 17
+bar 120 Voodoo Curse: HI-LO, held 4 bars (black 10 held): the slow swaps, a negra (quarter) each, rising; its Echo ridden up, 50 to 70, and back
+key b9 down
+wait 500
+turn K4 20 100
+expect sirk11 70
+bar 122 Voodoo Curse: (the siren's page) its Echo back to 50
+turn K4 -20 100
+expect sirk11 50
+bar 124 Voodoo Curse: let go: the tail into the bar-long echo
+key b9 up
+bar 128 Voodoo Curse: HOME (the tape)
+tap HOME
+expect view 0
+expect screen 5
+bar 132 Voodoo Curse: ALGORITHM, the ripples again
+spin ALGO 1
+expect screen 0
+bar 136 Voodoo Curse: HOME again, the Song page: the main's last phrases
+tap HOME
+expect view 27
+bar 140 Voodoo Curse: SEL
+tap SEL
+expect view 17
+bar 144 Voodoo Curse: the SKANK SOLOED, 4 bars (black 1 tapped): the chops and the long echo alone
+tapkey b0
+bar 148 Voodoo Curse: the solo off on the phrase line
+tapkey b0
+expect mutes 0
+bar 150 Voodoo Curse: HOME
+tap HOME
+expect view 0
+bar 152 Voodoo Curse: the outro
+wait 300
+expect song 3
+bar 153 Voodoo Curse: HOME again, the Song page: the outro, then the Mix into Satta (up to 160)
+tap HOME
+expect view 27
+bar 159 Voodoo Curse: the last bar, the echo held; the tempo at 160 already
+wait 2100
+# ------------------------------- 6 Satta (A Mixolydian, 160, felt at 80, bars 0-207: 8 + 192 + 8) ---
+bar 0 6 SATTA: the downbeat at 160, the one drop felt at 80, the last piece
+expect piece 5
+expect song 1
+expect bpm 160
+expect filter 0
+expect screen 0
+expect view 27
+bar 3 Satta: HOME, the Key page (A Mixolydian, 160)
+tap HOME
+expect view 18
+bar 6 Satta: HOME, the Form page
+tap HOME
+expect view 0
+bar 8 Satta: the main
+wait 300
+expect song 2
+bar 24 Satta: the DJ filter opened, Off to Open 48 over 4 bars: the organ chop and the riff's top alone
+turn SELECT 26 230
+expect filter 24
+bar 28 Satta: and down to Off again over 4
+turn SELECT -24 240
+expect filter 0
+bar 40 Satta: SEL
+tap SEL
+expect view 17
+bar 46 Satta: CHORD THROW, 2 bars (black 1 held): the organ chops into the negra (quarter) echo
+key b0 down
+bar 48 Satta: let go on the phrase line
+key b0 up
+bar 52 Satta: HOME
+tap HOME
+expect view 0
+bar 56 Satta: ALGORITHM, the scope
+spin ALGO 1
+expect screen 1
+bar 60 Satta: SEL
+tap SEL
+expect view 17
+bar 64 Satta: WAIL, held 4 bars (black 8 held): its Echo slammed up to 85 at once, then eased back to 50: the repeats stacking, then thinning
+key b7 down
+wait 400
+turn K4 35 60
+expect sirk3 85
+bar 66 Satta: (the siren's page) its Echo eased back to 50
+turn K4 -35 80
+expect sirk3 50
+bar 68 Satta: let go: the tail into the echo
+key b7 up
+bar 72 Satta: HOME (the scope)
+tap HOME
+expect view 0
+expect screen 1
+bar 88 Satta: ALGORITHM, the ripples again (the piece's own Break: the drums and the bass leaving by themselves)
+spin ALGO -1
+expect screen 0
+bar 98 Satta: SEL
+tap SEL
+expect view 17
+bar 102 Satta: DROP, 2 bars (white 11 held): the riff and the kick on 3 out
+key w10 down
+bar 104 Satta: the floor back on the downbeat
+key w10 up
+bar 108 Satta: HOME
+tap HOME
+expect view 0
+bar 116 Satta: HOME again, the Song page: the main's middle
+tap HOME
+expect view 27
+bar 126 Satta: SEL
+tap SEL
+expect view 17
+bar 132 Satta: ECHO pushed, 4 bars (white 12 held): the organ chop, the riff's top and the snare on 3 swelling in the echo
+key w11 down
+bar 136 Satta: let go on the phrase line
+key w11 up
+bar 148 Satta: (the Arrangement page still)
+bar 152 Satta: the BASS STRIP (white 3 held): its Echo send slammed to 80 on the phrase line, then faded to 0 over 5 bars: the riff into the echo, driven, and away
+key w2 down
+wait 300
+spin K2 80
+expect par144 80
+turn K2 -80 95
+expect par144 0
+bar 160 Satta: let go of the strip
+key w2 up
+expect mutes 0
+bar 164 Satta: HOME
+tap HOME
+expect view 0
+bar 168 Satta: ALGORITHM, the tape
+spin ALGO 3
+expect screen 5
+bar 180 Satta: EDIT, the Chords page: the one A chord
+tap EDIT
+expect view 15
+bar 186 Satta: HOME (the tape)
+tap HOME
+expect view 0
+expect screen 5
+bar 190 Satta: ALGORITHM, the ripples again
+spin ALGO 1
+expect screen 0
+bar 194 Satta: SEL
+tap SEL
+expect view 17
+bar 199 Satta: TAPE STOP, the main's last bar (white 15 held)
+key w14 down
+bar 200 Satta: the outro: let go, up to speed; the DJ filter shut slowly to the end, Off to Shut 72 over 6 bars
+key w14 up
+wait 200
+expect song 3
+turn SELECT -38 230
+expect filter -36
+bar 207 Satta: FREEZE held on the last bar, to the end (white 14)
+key w13 down
+bar 208 Satta: the outro over: DUB-1 rests by itself, the frozen echo and the plate ring out behind the glass
+wait 1000
+expect playing 0
+expect view 17
+at 1782.0 THE END: the fade-out begins (20 s)
+at 1803.0 END: Freeze let go
+key w13 up
+filmstop
+wavstop
+tlogstop

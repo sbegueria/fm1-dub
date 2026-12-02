@@ -9,7 +9,13 @@
 //  - read back by both codecs (dub1container.js and tools/dub1_container.py: the same dump), by the cue editor (no
 //    problems), made the same by dub1_set.py make (byte for byte, a backup's set too), loaded by the simulator as the
 //    FM-1 loads a set (its names, Mode, Transition, setlen, the cues piece by piece), and sent over the set protocol
-//    (COMMIT's check: kept).
+//    (COMMIT's check: kept);
+//  - (format 38) 37's pieces and 38's together: a 38 set, the 37 ones lifted (the drums' own 0), the same in Python,
+//    loaded by the simulator; (format 39) with a 39 piece (its DJ filter set): a 39 set, the others' filter Off;
+//    (format 40) a 40 piece (a value 40 added: the Quadrant groove) with 39's and 37's: a 40 set, nothing lifted;
+//    (format 41) a 41 piece (a glide set) with 40's and 37's: a 41 set, the others' glides 0.
+//    (format 42) a 42 piece (Punch in its Soft zone) with 41's and 37's: a 42 set.
+//    (format 43) a 43 piece (Groove Zion, Kick Drop, Tempo 160) with 42's and 37's: a 43 set.
 //   node tests/host/make_set_test.mjs     (from the repo root; needs build/host/amb_host: host/build_host.sh)
 import { execFileSync } from "child_process";
 import fs from "fs";
@@ -137,6 +143,154 @@ ok(/ok setin/.test(out) && !/FAIL/.test(out), "the simulator loads it as the FM-
 ok(JSON.stringify(listed) === JSON.stringify(want) && listed.map((l) => l.length).join() === "12,0,4", "its cues there, piece by piece: 12, 0, 4");
 const wire = host(`wait 300\ntap PLAY\nwait 300\nsetsdelete\nsetsend 4 ${mf}\nwait 100\nsetstate asking\ntap GLO\nwait 100\nsetstate yes\nsethas 4 Mix\n`);
 ok(!/FAIL/.test(wire), "sent over the set protocol: COMMIT's check passes, kept as set 5");
+// (format 38) 37's pieces and 38's in one set: the 37 ones given the drums' own as 0, the set 38; the Python twin the
+// same bytes; the simulator plays the 38 piece's pitched step (lane 0's step 5 at -2: P_DSTEP0's words 2, 3). (Format 39)
+// a 39 piece (the DJ filter set) with them: the set 39, the others' filter 0 (Off); the simulator sets its filter
+if (M.FORMAT >= 38) {
+  const N38 = M.FORMAT === 38 ? T.npar : M.LIFT[38], D0 = M.LIFT[37] + 1;
+  const c38 = parse(fourB);
+  c38.header.format = 38;
+  for (const ch of c38.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(N38 - ch.par.length).fill(0));
+  const p0 = c38.chunks.find((ch) => ch.id === "PIEC" && ch.index === 0);
+  p0.par[D0 + 2] = -8192, p0.par[D0 + 3] = 1;
+  const b38 = build(c38), s38 = M.readSource(b38), f38 = put("f38.dub1", b38);
+  const lift = M.makeSet({ name: "Lift", pieces: [{ src: winter, slot: 0 }, { src: s38, slot: 0 }] });
+  const lp = chunks(lift, "PIEC");
+  ok(parse(lift).header.format === 38 && lp.every((x) => x.par.length === N38) && lp[0].par.slice(D0 - 1).every((v) => v === 0) &&
+     lp[1].par[D0 + 2] === -8192 && chunks(lift, "GLOB")[0].par.length === N38 && M.mixes(37, 38) && !M.mixes(36, 38),
+     "37's and 38's pieces: a 38 set, the 37 ones' drums' own 0, the 38 one's kept");
+  ok(parse(M.makeSet({ name: "Old", pieces: [{ src: winter, slot: 0 }, { src: four, slot: 1 }] })).header.format === 37,
+     "37's pieces alone: still a 37 set (1.5.0 reads it)");
+  const pyLift = path.join(tmp, "lift.dub1");
+  py("tools/dub1_set.py", "make", pyLift, "--from", "sets/winter-set.dub1:1", "--from", `${f38}:1`, "--name", "Lift");
+  ok(same(new Uint8Array(fs.readFileSync(pyLift)), lift), "dub1_set.py make, 37's and 38's pieces: the same bytes as the page");
+  const lo = host(`setin ${put("lift2.dub1", lift)}\npiece 1\nexpect dpitch0_4 -2\nexpect dpitch0_0 0\npiece 0\nexpect dpitch0_4 0\n`);
+  ok(/ok setin/.test(lo) && !/FAIL/.test(lo), "the simulator loads it: the 38 piece's step pitched, the 37 one's not");
+  if (M.FORMAT >= 39) {
+    const c39 = parse(fourB), DJF = N38, N39 = M.FORMAT === 39 ? T.npar : M.LIFT[39];
+    c39.header.format = 39;
+    for (const ch of c39.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(N39 - ch.par.length).fill(0));
+    c39.chunks.find((ch) => ch.id === "PIEC" && ch.index === 1).par[DJF] = -40;
+    const b39 = build(c39), s39 = M.readSource(b39), f39 = put("f39.dub1", b39);
+    const l39 = M.makeSet({ name: "Lift Two", pieces: [{ src: winter, slot: 0 }, { src: s38, slot: 0 }, { src: s39, slot: 1 }] });
+    const q = chunks(l39, "PIEC");
+    ok(parse(l39).header.format === 39 && q.every((x) => x.par.length === N39) && q[0].par[DJF] === 0 && q[1].par[DJF] === 0 &&
+       q[1].par[D0 + 2] === -8192 && q[2].par[DJF] === -40 && M.mixes(38, 39) && M.mixes(37, 39),
+       "37's, 38's and 39's pieces: a 39 set, the others' filter 0 (Off), the 39 one's -40 kept");
+    const py39 = path.join(tmp, "lift39.dub1");
+    py("tools/dub1_set.py", "make", py39, "--from", "sets/winter-set.dub1:1", "--from", `${f38}:1`, "--from", `${f39}:2`,
+       "--name", "Lift Two");
+    ok(same(new Uint8Array(fs.readFileSync(py39)), l39), "dub1_set.py make, 37's, 38's and 39's pieces: the same bytes");
+    const l3 = host(`setin ${put("lift3.dub1", l39)}\nexpect filter 0\npiece 2\nexpect filter -40\npiece 1\nexpect filter 0\nexpect dpitch0_4 -2\n`);
+    ok(/ok setin/.test(l3) && !/FAIL/.test(l3), "the simulator loads it: the 39 piece's filter -40, the others Off");
+    if (M.FORMAT >= 40) {                        // (format 40: new values of 39's, no new ones: a 39 piece and a 40 one
+      //                                            (Quadrant, the Groove's 5) a 40 set, the 39 one's values as they were)
+      const c40 = parse(b39), GRV = T.params.findIndex((x) => x.name === "Groove"), N40 = M.FORMAT === 40 ? T.npar : M.LIFT[40];
+      c40.header.format = 40;
+      c40.chunks.find((ch) => ch.id === "PIEC" && ch.index === 0).par[GRV] = 5;
+      const b40 = build(c40), s40 = M.readSource(b40), f40 = put("f40.dub1", b40);
+      const l40 = M.makeSet({ name: "Lift Four", pieces: [{ src: s39, slot: 1 }, { src: s40, slot: 0 }, { src: winter, slot: 0 }] });
+      const r = chunks(l40, "PIEC");
+      ok(parse(l40).header.format === 40 && r.every((x) => x.par.length === N40) && r[0].par[DJF] === -40 &&
+         r[1].par[GRV] === 5 && r[2].par[GRV] !== 5 && M.mixes(39, 40) && M.mixes(37, 40) && M.LIFT[39] === N40,
+         "39's, 40's and 37's pieces: a 40 set, the 39 one's filter kept, the 40 one's Quadrant groove");
+      const py40 = path.join(tmp, "lift40.dub1");
+      py("tools/dub1_set.py", "make", py40, "--from", `${f39}:2`, "--from", `${f40}:1`, "--from", "sets/winter-set.dub1:1",
+         "--name", "Lift Four");
+      ok(same(new Uint8Array(fs.readFileSync(py40)), l40), "dub1_set.py make, 39's, 40's and 37's pieces: the same bytes");
+      ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s39, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 39,
+         "39's and 37's pieces: still a 39 set (the betas read it)");
+      const l4 = host(`setin ${put("lift4.dub1", l40)}\nexpect filter -40\npiece 1\nexpect par${GRV} 5\npiece 2\nexpect filter 0\n`);
+      ok(/ok setin/.test(l4) && !/FAIL/.test(l4), "the simulator loads it: the 40 piece's groove Quadrant, the 39 one's filter");
+      if (M.FORMAT >= 41) {                      // (format 41: the glides, eight values after 40's 227: a 40 piece and
+        //                                          a 41 one (its chord glide on Decay, 80) a 41 set, the 40 one's 0)
+        const c41 = parse(b40), CGT = T.params.findIndex((x) => x.name === "Chord glide to"),
+              CGA = T.params.findIndex((x) => x.name === "Chord glide"),
+              NGT = T.params.findIndex((x) => x.name === "Noise glide to"),
+              NGD = T.params.findIndex((x) => x.name === "Noise glide dir");
+        c41.header.format = 41;
+        for (const ch of c41.chunks) if ((ch.id === "PIEC" && ch.kind === 0) || ch.id === "GLOB") ch.par = ch.par.concat(new Array(T.npar - ch.par.length).fill(0));
+        const g = c41.chunks.find((ch) => ch.id === "PIEC" && ch.index === 1);
+        g.par[CGT] = 3, g.par[CGA] = 80;
+        g.par[NGT] = 4, g.par[NGD] = 2, g.par[NGD + 1] = 3;   // (the user's, 2026-11-25: the noise's Width, a Wander, Period
+        //                                                       64 bars, its Amount 0: kept, as every glide knob)
+        const b41 = build(c41), s41 = M.readSource(b41), f41 = put("f41.dub1", b41);
+        const l41 = M.makeSet({ name: "Glides", pieces: [{ src: s40, slot: 0 }, { src: s41, slot: 1 }, { src: winter, slot: 0 }] });
+        const u = chunks(l41, "PIEC");
+        ok(parse(l41).header.format === 41 && u.every((x) => x.par.length === T.npar) && u[0].par[GRV] === 5 &&
+           u[0].par[CGA] === 0 && u[1].par[CGT] === 3 && u[1].par[CGA] === 80 && u[2].par[CGA] === 0 && M.mixes(40, 41) &&
+           u[1].par[NGT] === 4 && u[1].par[NGD] === 2 && u[1].par[NGD + 1] === 3 && u[0].par[NGD] === 0 &&
+           M.mixes(37, 41) && M.LIFT[40] === N40 && CGT === N40,
+           "40's, 41's and 37's pieces: a 41 set, the 41 one's glide kept, the others' none");
+        const py41 = path.join(tmp, "lift41.dub1");
+        py("tools/dub1_set.py", "make", py41, "--from", `${f40}:1`, "--from", `${f41}:2`, "--from", "sets/winter-set.dub1:1",
+           "--name", "Glides");
+        ok(same(new Uint8Array(fs.readFileSync(py41)), l41), "dub1_set.py make, 40's, 41's and 37's pieces: the same bytes");
+        ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s40, slot: 0 }, { src: winter, slot: 0 }] })).header.format === 40,
+           "40's and 37's pieces: still a 40 set");
+        const l5 = host(`setin ${put("lift5.dub1", l41)}
+expect par${CGT} 0
+expect par${GRV} 5
+piece 1
+expect par${CGT} 3
+expect par${CGA} 80
+expect par${NGT} 4
+expect par${NGD} 2
+expect par${NGD + 1} 3
+piece 2
+expect par${CGA} 0
+`);
+        ok(/ok setin/.test(l5) && !/FAIL/.test(l5), "the simulator loads it: the 41 piece's glide, the others none");
+        if (M.FORMAT >= 42) {                    // (format 42: Punch's Soft zone, new values of an old knob: a 41 piece
+          //                                        and a 42 one (Punch -70: 20 ms) a 42 set, the 41 one's glide kept)
+          const PU = T.params.findIndex((x) => x.name === "Punch");
+          const c42 = parse(b41);
+          c42.header.format = 42;
+          c42.chunks.find((ch) => ch.id === "PIEC" && ch.index === 1).par[PU] = -70;
+          const b42 = build(c42), s42 = M.readSource(b42), f42 = put("f42.dub1", b42);
+          const l42 = M.makeSet({ name: "Soft", pieces: [{ src: s41, slot: 1 }, { src: s42, slot: 1 }, { src: winter, slot: 0 }] });
+          const v = chunks(l42, "PIEC");
+          ok(parse(l42).header.format === 42 && v.every((x) => x.par.length === T.npar) && v[0].par[PU] === 0 &&
+             v[0].par[CGA] === 80 && v[1].par[PU] === -70 && v[2].par[PU] === 0 && M.mixes(41, 42) && M.mixes(37, 42) &&
+             M.LIFT[41] === T.npar && T.params[PU].lo === -90,
+             "41's, 42's and 37's pieces: a 42 set, the 42 one's Punch -70 kept, the 41 one's glide");
+          const py42 = path.join(tmp, "lift42.dub1");
+          py("tools/dub1_set.py", "make", py42, "--from", `${f41}:2`, "--from", `${f42}:2`, "--from", "sets/winter-set.dub1:1",
+             "--name", "Soft");
+          ok(same(new Uint8Array(fs.readFileSync(py42)), l42), "dub1_set.py make, 41's, 42's and 37's pieces: the same bytes");
+          ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s41, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 41,
+             "41's and 37's pieces: still a 41 set");
+          const l6 = host(`setin ${put("lift6.dub1", l42)}\nexpect par${PU} 0\npiece 1\nexpect par${PU} -70\npiece 2\nexpect par${PU} 0\n`);
+          ok(/ok setin/.test(l6) && !/FAIL/.test(l6), "the simulator loads it: the 42 piece's Punch -70, the others 0");
+          if (M.FORMAT >= 43) {                  // (format 43: the reggae study's values, new values of old knobs: a 42
+            //                                      piece and a 43 one (Groove Zion, Kick Drop, Tempo 160) a 43 set)
+            const GR = T.params.findIndex((x) => x.name === "Groove"), KD = T.params.findIndex((x) => x.name === "Kick density"),
+                  TP = T.params.findIndex((x) => x.name === "Tempo");
+            const c43 = parse(b42);
+            c43.header.format = 43;
+            const p43 = c43.chunks.find((ch) => ch.id === "PIEC" && ch.index === 1).par;
+            p43[GR] = 8, p43[KD] = -1, p43[TP] = 160;
+            const b43 = build(c43), s43 = M.readSource(b43), f43 = put("f43.dub1", b43);
+            const l43 = M.makeSet({ name: "Zion", pieces: [{ src: s42, slot: 1 }, { src: s43, slot: 1 }, { src: winter, slot: 0 }] });
+            const w = chunks(l43, "PIEC");
+            ok(parse(l43).header.format === 43 && w.every((x) => x.par.length === T.npar) && w[0].par[PU] === -70 &&
+               w[1].par[GR] === 8 && w[1].par[KD] === -1 && w[1].par[TP] === 160 && w[2].par[GR] !== 8 &&
+               M.mixes(42, 43) && M.mixes(37, 43) && M.LIFT[42] === T.npar && T.params[KD].lo === -1 && T.params[TP].hi === 160,
+               "42's, 43's and 37's pieces: a 43 set, the 43 one's Zion, Drop and 160 kept, the 42 one's Punch");
+            const py43 = path.join(tmp, "lift43.dub1");
+            py("tools/dub1_set.py", "make", py43, "--from", `${f42}:2`, "--from", `${f43}:2`, "--from", "sets/winter-set.dub1:1",
+               "--name", "Zion");
+            ok(same(new Uint8Array(fs.readFileSync(py43)), l43), "dub1_set.py make, 42's, 43's and 37's pieces: the same bytes");
+            ok(parse(M.makeSet({ name: "Old", pieces: [{ src: s42, slot: 1 }, { src: winter, slot: 0 }] })).header.format === 42,
+               "42's and 37's pieces: still a 42 set");
+            const l7 = host(`setin ${put("lift7.dub1", l43)}\npiece 1\nexpect par${GR} 8\nexpect par${KD} -1\nexpect par${TP} 160\n`);
+            ok(/ok setin/.test(l7) && !/FAIL/.test(l7), "the simulator loads it: the 43 piece's Zion, Drop and 160");
+          }
+        }
+      }
+    }
+  }
+}
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(failed ? `make a set: ${failed} FAILED` : "make a set: all ok");
 process.exit(failed ? 1 : 0);

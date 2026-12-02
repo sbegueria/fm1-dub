@@ -144,8 +144,11 @@ export function where(q, song, smode, handover = false) {
   return { at: why ? null : at, why };
 }
 
+// (format 38) cues since 37 (the firmware's CUES chunk; 38 only added the drums' own after 37's values: a 37 file's cues
+// the same, kept as 37)
+const CUES_FROM = 37;
 // a .dub1's cues to edit: Edit(bytes) (a SET or a WORK: the pieces; a whole backup: choose one of its objects first).
-// Throws Refused (not a container), or Error with .code "kind" / "older" / "newer" (cues only in today's format)
+// Throws Refused (not a container), or Error with .code "kind" / "older" / "newer" (cues only in 37 and today's)
 export class Edit {
   constructor(bytes) {
     this.orig = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -153,7 +156,7 @@ export class Edit {
     const h = this.c.header;
     const err = (code, m) => Object.assign(new Error(m), { code });
     if (h.kind !== 1 && h.kind !== 2) throw err("kind", `not a set or the pieces (kind ${h.kind})`);
-    if (h.format < T.format) throw err("older", `made by an older DUB-1 (format ${h.format}): cues need format ${T.format}`);
+    if (h.format < CUES_FROM) throw err("older", `made by an older DUB-1 (format ${h.format}): cues need format ${CUES_FROM}`);
     if (h.format > T.format) throw err("newer", `made for a newer DUB-1 (format ${h.format}, this page's ${T.format})`);
     const meta = this.c.chunks.find((ch) => ch.id === "META"), glob = this.c.chunks.find((ch) => ch.id === "GLOB");
     this.kind = h.kind;

@@ -3,15 +3,19 @@
  *
  *   en_render OUT.wav SECS [piece=N] [NAME=V ...] [freeze=T0-T1] [seed=S] [outro=T] [log]
  *
+ * (format 38) step=D:S:PITCH[:CHANCE[:SOUND]] gives lane D's step S (0..15) its own pitch, chance and sound (amb.h's
+ * EN_DS_*); Drum_sounds=V the lanes' sounds (3 bits a lane);
  * piece=N takes piece N's recipe (0..7) first; mode=N a scale (MODE_*), its notes too; NAME=V sets a parameter by its name as amb.c's table
- * has it, spaces as underscores (Echo_time=2, Cutoff=60); freeze=T0-T1 holds from T0 to T1 seconds;
+ * has it, spaces as underscores (Echo_time=2, Cutoff=60); pool=N the scale's notes (a mask, amb_host's pardump); #N=V parameter N by number; mute=MASK layers muted (EN_M_*); freeze=T0-T1 holds from T0 to T1 seconds;
  * NAME=V@T sets it at T seconds instead; fx=N@T0-T1 holds the effects grid's effect N (0..15) from T0 to T1; outro=T asks
  * for the outro at T seconds (HOME held + PLAY; a song: Song_mode=1 Intro=2 Main=4 Outro=2, in phrases); siren=S@T taps
  * PERFORM's dub siren S (0 Wail, 1 Whoop, 2 Hi-lo, 3 Laser) at T, siren=S@T0-T1 holds it (its key down at T0, the hold a
  * third of a second on, let go at T1); sirknob=S:K:V sets siren S's knob K (0 Pitch, 1 Rate, 2 Depth, 3 Echo: amb.h
  * EN_SK_*) to V, sirknob=S:K:V0:V1@T0-T1 sweeps it from V0 to V1 over T0..T1 (a step a block); sirlog=FILE writes the siren's pitch each block (s, on, semitones, Hz); fdlog=FILE writes, each bar,
  * its start (s), the bar, the song's place (0 off, 1 intro, 2 main, 3 outro, 4 end) and the six parts' faders as heard
- * (en_fader: the chord, the pings, the bass, the kick, the hats, the noise); log prints each
+ * (en_fader: the chord, the pings, the bass, the kick, the hats, the noise); (format 41) gllog=FILE writes, each bar, its
+ * start (s), the bar, the song's place and each glide's way across (0..1) and what it puts on its knob (steps: the
+ * chord's, then the noise's); log prints each
  * bar's section and stabs, the song's place, the kick's and the hats' lanes, and the chord as it moves.
  *   cc -O2 -ffp-contract=off -DEN_HOST -Ifirmware/src/dsp -o build/host/en_render host/en_render.c \
  *      firmware/src/dsp/amb.c -lm */
@@ -54,7 +58,7 @@ int main(int argc, char **argv)
     int nfx = 0, fxn[16];
     double sr0[16], sr1[16];
     int nsr = 0, srn[16], srs[16];
-    FILE *slog = 0, *flog = 0;
+    FILE *slog = 0, *flog = 0, *glog = 0;
     int nsk = 0, skn[16][2], skv[16][2], skl[16];
     double skt[16][2];
     uint32_t fxwas = 0;
@@ -99,12 +103,28 @@ int main(int argc, char **argv)
             }
         } else if (!strncmp(a, "fdlog=", 6)) {
             flog = fopen(a + 6, "w");
+        } else if (!strncmp(a, "gllog=", 6)) {   /* (format 41) the glides, each bar */
+            glog = fopen(a + 6, "w");
         } else if (!strncmp(a, "sirlog=", 7)) {
             slog = fopen(a + 7, "w");
         } else if (!strncmp(a, "outro=", 6)) {
             outro_t = atof(a + 6);
         } else if (!strncmp(a, "seed=", 5)) {
             seed = (unsigned)atoi(a + 5);
+        } else if (!strncmp(a, "step=", 5)) {    /* (format 38) step=D:S:PITCH[:CHANCE[:SOUND]]: lane D's step S (0..15)
+                                                  * its own (EN_DS_*: chance 0..7, sound 0 the lane's, 1..5 a kit) */
+            static int16_t ds[P_NPARAMS];        /* (the steps' words as sent: the recipes' are 0) */
+            int d = 0, st = 0, pi = 0, ch = 0, sn = 0, w;
+            sscanf(a + 5, "%d:%d:%d:%d:%d", &d, &st, &pi, &ch, &sn);
+            en_dstep_put(ds, d, st, EN_DS_MAKE(pi, ch, sn));
+            for (w = 0; w < EN_DSTEP_W; w++)
+                en_set(P_DSTEP0 + w, ds[P_DSTEP0 + w]);
+        } else if (!strncmp(a, "mute=", 5)) {    /* mute=MASK: layers muted (EN_M_*; 31 all but the noise) */
+            en_mute((uint32_t)strtoul(a + 5, 0, 0));
+        } else if (a[0] == '#' && eq) {          /* #N=V: parameter N (amb.h's P_*) by its number */
+            en_set(atoi(a + 1), atoi(eq + 1));
+        } else if (!strncmp(a, "pool=", 5)) {    /* the scale's notes as a piece has them (amb_host's pardump) */
+            en_pool((uint16_t)strtoul(a + 5, 0, 0));
         } else if (!strncmp(a, "mode=", 5)) {    /* (1.4.0) a scale, its notes too (Mode= sets its name alone) */
             const int m = atoi(a + 5);
             en_set(P_MODE, m);
@@ -185,6 +205,9 @@ int main(int argc, char **argv)
         if (flog && en_bars / 16u != last16 / 16u)
             fprintf(flog, "%.4f %u %u %.4f %.4f %.4f %.4f %.4f %.4f\n", t, en_bars / 16u, en_song_ph, (double)en_fader[0],
                     (double)en_fader[1], (double)en_fader[2], (double)en_fader[3], (double)en_fader[4], (double)en_fader[5]);
+        if (glog && en_bars / 16u != last16 / 16u)
+            fprintf(glog, "%.4f %u %u %.4f %.3f %.4f %.3f\n", t, en_bars / 16u, en_song_ph, (double)en_glide_x[0],
+                    (double)en_glide_o[0], (double)en_glide_x[1], (double)en_glide_o[1]);
         if (logit && en_bars / 16u != last16 / 16u) {
             char nm[16];
             int pcs[4], k;
@@ -213,5 +236,7 @@ int main(int argc, char **argv)
         fclose(slog);
     if (flog)
         fclose(flog);
+    if (glog)
+        fclose(glog);
     return 0;
 }

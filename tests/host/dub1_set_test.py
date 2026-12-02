@@ -46,8 +46,8 @@ def main():
     dev = S.Device(link)
     try:
         hi = dev.hello()
-        ok(hi["proto"] == 1 and hi["format"] == 37 and hi["chunk_in"] == 512 and hi["sets"] == 8 and not hi["playing"],
-           "HELLO: protocol 1, format 37, 512-byte chunks, 8 sets, stopped")
+        ok(hi["proto"] == 1 and hi["format"] == 43 and hi["chunk_in"] == 512 and hi["sets"] == 8 and not hi["playing"],
+           "HELLO: protocol 1, format 43 (format 43: the reggae values), 512-byte chunks, 8 sets, stopped")
         ls = dev.list()
         ok(len(ls) == 1 and ls[0][0] == S.WORK and ls[0][2] == 4184, "LIST: the pieces now (WORK, 4184 bytes), no sets")
 
@@ -134,7 +134,7 @@ def main():
         whole = os.path.join(tmp, "whole.dub1")
         with open(whole, "wb") as f:
             f.write(C.bundle([(S.WORK, 0, work), (S.SET, 2, data), (S.SET, 5, open(three, "rb").read())], hi["version"]))
-        sets, wk, mask = S.restore_plan(open(whole, "rb").read(), 37)
+        sets, wk, mask = S.restore_plan(open(whole, "rb").read(), 43)
         ok(mask == 0x24 and [o["index"] for o in sets] == [2, 5] and wk and sets[1]["name"] == "Three",
            "restore's plan: sets 3 and 6 and the pieces")
         link.cmd("name 0 Changed")

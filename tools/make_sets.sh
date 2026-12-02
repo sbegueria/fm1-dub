@@ -18,9 +18,14 @@
 #               at the same times: once from the scenario's pieces (its WORK, written at the film's start: as a fresh
 #               FM-1 would boot with them), once from the set (its cues off: the pieces alone): bit-identical, or the
 #               script fails
-# The simulator is built with EN_VERSION 1.5.0 (the files' META says which DUB-1 made them). sets/sets.json lists the
+# The simulator is built with EN_VERSION 1.5.0 (the files' META says which DUB-1 made them; MADE=1.6.0 for the
+# B-Channel set, whose pieces use 1.6.0's values). sets/sets.json lists the
 # sets for the pages (tools/make_pages.py); sets/README.md describes them.
-#   tools/make_sets.sh                 WORK=dir  SECS=n  NOCHECK=1 (the files only)
+# (1.6.0) B-Channel: the user's Q-Loop and Quadrant Dub I and six drafts after Basic Channel's records, from
+# tests/film/40-bcset.amb (build/bcset/bcset-work.dub1, written by tools/make_bcset.py from a backup of the user's FM-1;
+# build/design/BCSET-1.6.0.md). Not one the FM-1 comes with (tools/gen_sets.py: the user decides).
+#   tools/make_sets.sh                 WORK=dir  SECS=n  NOCHECK=1 (the files only)  ONLY=key (that set alone: winter,
+#                                      night, pieces, bc; the others' files left as they are)
 set -e
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-.venv/bin/python3}"
@@ -31,7 +36,7 @@ mkdir -p build/host build/gen sets "$WORK"
 [ -f build/gen/felucca_font.h ] || "$PY" tools/gen_font.py build/gen/felucca_font.h >/dev/null
 "$PY" tools/gen_words.py firmware/words.tsv web/words build/gen/ann_words.h >/dev/null
 "$PY" tools/gen_sets.py sets build/gen/first_sets.h >/dev/null   # (1.5.0: the sets the FM-1 comes with)
-${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DDUB1_CUES=1 '-DEN_VERSION="1.5.0"' -Ifirmware/src \
+${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DDUB1_CUES=1 "-DEN_VERSION=\"${MADE:-1.5.0}\"" -Ifirmware/src \
     -Ifirmware/src/dsp -Ibuild/gen -o "$HOST" host/amb_host.c host/stems.c firmware/src/dsp/amb.c -lm
 
 # one set: KEY FILE SCRIPT SLOTS "SET NAME" "PIECE|PIECE|.." [cues]
@@ -39,6 +44,7 @@ ${CC:-cc} -O2 -ffp-contract=off -std=c99 -w -D_DEFAULT_SOURCE -DEN_HOST -DDUB1_C
 #   SCRIPT "-": no scenario, a fresh simulator (the pieces, Mode, Transition, the sirens and Tune a new FM-1's)
 make() {
     key=$1 file=$2 script=$3 slots=$4 sname=$5 pnames=$6 withcues=${7:-}
+    [ -n "$ONLY" ] && [ "$ONLY" != "$key" ] && return 0
     w="$WORK/$key"
     mkdir -p "$w"
     {
@@ -171,11 +177,22 @@ make winter winter-set.dub1 tests/film/21-set.amb 3,4,5,6,7 "Winter Set" "Hoarfr
 # the first hour (4 a.m. to 5 a.m., tests/film/20-night.amb, 1.1.0's video): its four pieces in the night's order,
 # today's recipes (the film's own were 1.1.0's)
 make night four-to-five.dub1 tests/film/20-night.amb 5,6,3,7 "4 to 5 a.m." "Night Drive|Pressure|Fog|Haze"
+# (1.6.0) "Uptown" (a working name; the user may rename it): six reggae dub pieces, each after one record, from
+# tests/film/41-reggae.amb (build/reggaeset/reggaeset-work.dub1, written by tools/make_reggaeset.py from a fresh
+# simulator's pieces; build/design/REGGAESET-1.6.0.md), Set mode, Transition Mix. Its pieces use format 43's values
+# (Skank, the riffs, Tempo over 140): made with MADE=1.6.0, for DUB-1 1.6 (1.5.1-beta6) or later. Not one the FM-1
+# comes with (tools/gen_sets.py: the user decides). Alone: ONLY=reggae MADE=1.6.0 tools/make_sets.sh (ONLY=key: that
+# set alone, the others' files left as they are)
+make reggae uptown.dub1 tests/film/41-reggae.amb 0,1,2,3,4,5 "Uptown" \
+    "Zion|In My Empire|Keep Dubbing|Verse 1|Voodoo Curse|Satta"
 # (the user, 2026-11-24: "I have lost the original themes") DUB-1's own eight pieces, as a fresh FM-1 boots with them
 # (amb.c's PIECES, in their slots' order), each named as its recipe; Endless, Transition and the rest a new FM-1's.
 # Not one the FM-1 comes with (tools/gen_sets.py): loading it brings the originals back
 make pieces the-pieces.dub1 - 0,1,2,3,4,5,6,7 "The Pieces" \
     "Basic|Chamber|Steppers|Fog|Concrete|Night Drive|Pressure|Haze"
+# (1.6.0) Basic Channel's records: the user's two, then six drafts (tools/make_bcset.py), Set mode, Transition Mix
+make bc b-channel.dub1 tests/film/40-bcset.amb 0,1,2,3,4,5,6,7 "B-Channel" \
+    "Q-Loop|Quadrant Dub|Mo7b|M05a|Inversion|Radiance III|Phylyps Trak|Outward"
 
 "$PY" - <<'EOF'
 import json, sys
@@ -187,6 +204,14 @@ SETS = [   # (file, what it is): the pages' list, in this order
                                                    # played by 1.5.0: not said)
     ("four-to-five.dub1", "The four pieces of the hour-long night video (4 a.m. to 5 a.m.), in its order, as DUB-1 1.5 "
                           "plays them (the video was 1.1.0's); Endless: change pieces by hand, as the video does."),
+    ("b-channel.dub1", "Eight pieces after Basic Channel and its sister labels' records (Q-Loop and Quadrant Dub I, "
+                           "Maurizio's M-5 and M-7, Cyrus' Inversion, Radiance III, Phylyps Trak, Rhythm & Sound's "
+                           "Outward), each held still as the records are: Set mode, Transition Mix. For DUB-1 1.6 or "
+                           "later."),
+    ("uptown.dub1", "Six reggae dub pieces, each after one record (Mad Professor's Zion, Rhythm & Sound's King In My "
+                    "Empire, Augustus Pablo's Keep On Dubbing and Satta, Jah Shaka's Verse 1, Scientist's The Voodoo "
+                    "Curse): the grooves held, the arrangement moving (Groove phrases, Breaks), the records' cut-up mix "
+                    "yours to play by hand. Set mode, Transition Mix. For DUB-1 1.6 or later."),
     ("the-pieces.dub1", "DUB-1's own eight pieces, as a new FM-1 has them: load it to get the originals back (your "
                         "pieces are replaced: back up first). Endless, as a new FM-1."),
 ]

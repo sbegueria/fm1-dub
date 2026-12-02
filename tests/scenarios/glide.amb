@@ -1,0 +1,339 @@
+# (1.6.0, format 41, the user's: Quadrant Dub I's dissolve, the strikes shorter and fainter as the noise rises) the
+# glide pages: the Chord glide (ENV after the Chord LFO) and the Noise glide (SAVE after the Noise LFO), each its Target
+# (ALGORITHM too), Amount, Direction and Span. A song (no intro, a main of 32 bars, an outro of 8): the chord's glide on
+# Decay, Fall, 100; the noise's on Level, Rise, 60 (Amount a share of the room left to the knob's end, the user's,
+# 2026-11-25: Basic's Decay 25 to 0, its Crackle 8 to 63.2): linear across the main (expect at bars 8, 16, 24), the end held in
+# the outro, from the piece's own again at PLAY; the pieces' values never written. In Endless the pages say so, their
+# knobs greyed, and nothing moves. Written as 41 only with a glide set (a 40 file before: loads with none); a set
+# round-trips them; saved and rebooted
+listen
+wait 600
+tap PLAY
+wait 300
+expect playing 0
+# a 40 file first: piece 0's groove Quadrant, no glide (written as 40)
+tap LFO
+wait 300
+spin K1 4
+wait 300
+expect par24 5
+setfile build/scenarios/glide/forty.dub1 0 Forty
+expect outfmt 40
+spin K1 -4
+wait 300
+expect par24 1
+# the Chord glide page: ENV six times (Chord, Chord voice, Chord filter, Chord FM, Chord LFO, Chord glide), in Endless
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+expect view 33
+said Chord glide page: Target Cutoff, Amount 0, Direction Fall, Span Main, only in Song and Set
+shot glide_endless.png
+# its knobs rest in Endless, the value kept (the big ring says "Only in Song and Set"); ALGORITHM too
+spin K2 10
+wait 300
+expect par228 0
+expect bigring 1
+spin ALGO 1
+wait 300
+expect par227 0
+# again: back to the Chord page
+tap ENV
+wait 300
+expect view 1
+# Song mode (the Set page, GLO twice)
+tap GLO
+wait 200
+tap GLO
+wait 300
+spin K1 1
+wait 300
+said Mode Song
+expect par158 1
+# the song (the Song page, HOME twice): no intro, a main of 32 bars, an outro of 8
+tap HOME
+wait 200
+tap HOME
+wait 300
+spin K1 -4
+wait 200
+spin K2 -16
+wait 200
+spin K3 -3
+wait 300
+expect par159 0
+expect par160 4
+expect par161 1
+# the Chord glide: Decay (ALGORITHM), Amount 100, Fall
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+expect view 33
+said Chord glide page: Target Cutoff, Amount 0, Direction Fall, Span Main
+spin ALGO 3
+wait 300
+said TARGET Decay
+expect par227 3
+spin K1 1
+wait 300
+said Target Level
+spin K1 -1
+wait 300
+expect par227 3
+spin K2 100
+wait 300
+said Amount 100
+expect par228 100
+spin K3 1
+wait 300
+said Direction Rise
+spin K3 -1
+wait 300
+said Direction Fall
+expect par229 0
+spin K4 1
+wait 300
+said Span To end
+spin K4 -1
+wait 300
+said Span Main
+expect par230 0
+shot glide_chord.png
+# the Noise glide: SAVE four times (Noise, Noise voice, Noise LFO, Noise glide); Level (ALGORITHM), Amount 60, Rise
+tap SAVE
+wait 200
+tap SAVE
+wait 200
+tap SAVE
+wait 200
+tap SAVE
+wait 400
+expect view 34
+said Noise glide page: Target Filter, Amount 0, Direction Fall, Span Main
+spin ALGO 3
+wait 300
+said TARGET Level
+expect par231 3
+spin K2 60
+wait 300
+expect par232 60
+spin K3 1
+wait 300
+said Direction Rise
+expect par233 1
+# PLAY: the song from its main; the way across a quarter at bar 8, half at 16, three quarters at 24
+tap PLAY
+bar 8
+expect song 2
+expect glidex0 >230
+expect glidex0 <270
+expect glidex1 >230
+expect glidex1 <270
+expect glideo0 <-55
+expect glideo0 >-70
+expect glideo1 >125
+expect glideo1 <150
+bar 16
+expect glidex0 >480
+expect glidex0 <520
+expect glideo0 <-118
+expect glideo0 >-132
+expect glideo1 >260
+expect glideo1 <290
+shot glide_noise.png
+bar 24
+expect glidex0 >730
+expect glidex0 <770
+expect glideo0 <-180
+expect glideo0 >-195
+expect glideo1 >395
+expect glideo1 <430
+# the outro: the end held
+bar 35
+expect song 3
+expect glidex0 1000
+expect glidex1 1000
+expect glideo0 -250
+expect glideo1 552
+# the pieces' values untouched: the knob's and the engine's (Decay 25, Crackle 8, Basic's)
+expect par13 25
+expect epar13 25
+expect par29 8
+expect epar29 8
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 200
+tap ENV
+wait 400
+expect view 33
+shot glide_outro.png
+# PLAY again: from the piece's own
+tap PLAY
+wait 300
+expect playing 0
+tap PLAY
+wait 300
+expect playing 1
+expect glidex0 <10
+expect glideo0 >-10
+expect glideo1 <6
+bar 4
+expect glidex0 >100
+expect glideo0 <-20
+# saved: a .dub1 and a set with them written as 41; a set without as before (37)
+tap PLAY
+wait 300
+expect playing 0
+dub1out build/scenarios/glide/work.dub1
+expect outfmt 41
+setfile build/scenarios/glide/set.dub1 0 Glide
+expect outfmt 41
+setfile build/scenarios/glide/plain.dub1 2,3 Plain
+expect outfmt 37
+# a set round-trips them: changed here, the set loaded back
+spin K2 -50
+wait 300
+expect par228 50
+setin build/scenarios/glide/set.dub1
+expect par227 3
+expect par228 100
+expect par229 0
+expect par230 0
+expect par231 3
+expect par232 60
+expect par233 1
+# the 40 file: loads, no glide; its groove its own
+setin build/scenarios/glide/forty.dub1
+expect format 43
+expect par24 5
+expect par227 0
+expect par228 0
+expect par232 0
+# the glides' set again, saved (the autosave, resting) and rebooted: kept
+setin build/scenarios/glide/set.dub1
+expect par228 100
+wait 60000
+expect dirty 0
+reboot
+wait 300
+workcheck
+expect par227 3
+expect par228 100
+expect par231 3
+expect par232 60
+expect par233 1
+# Endless (the Set page's Mode): home at once, then nothing moves
+wait 600
+expect playing 1
+bar 2
+expect glidex0 >0
+tap GLO
+wait 200
+tap GLO
+wait 300
+spin K1 -2
+wait 600
+expect par158 0
+expect glidex0 0
+expect glideo0 0
+expect glideo1 0
+bar 10
+expect glidex0 0
+expect glideo0 0
+expect glideo1 0
+# (the user's, 2026-11-25) the noise's Width (ALGORITHM's fifth) and a Wander: Direction's third, live in Endless too;
+# KNOB 4 then its Period in bars; the knobs live (Direction always, to choose it)
+tap SAVE
+wait 200
+tap SAVE
+wait 200
+tap SAVE
+wait 200
+tap SAVE
+wait 400
+expect view 34
+said Noise glide page: Target Level, Amount 60, Direction Rise, Span Main, only in Song and Set
+spin K3 1
+wait 300
+said Direction Wander
+expect par233 2
+spin ALGO 1
+wait 300
+said TARGET Width
+expect par231 4
+spin K4 1
+wait 300
+said Period 16 bars
+expect par234 1
+tap SAVE
+wait 200
+tap SAVE
+wait 200
+tap SAVE
+wait 200
+tap SAVE
+wait 400
+expect view 34
+said Noise glide page: Target Width, Amount 60, Direction Wander, Period 16 bars
+bar 30
+expect glidew1 >-1001
+expect glidew1 <-100
+expect glidew1 <1001
+expect glideo1 >-501
+expect glideo1 <501
+shot glide_wander.png
+# the noise's Width (Basic's 50) as the engine has it: the piece's, untouched
+expect par121 50
+expect epar121 50
+# PLAY again: from the piece's own
+tap PLAY
+wait 300
+tap PLAY
+wait 300
+expect glidew1 <30
+expect glidew1 >-30
+# saved: 41 with Wander and its Period; and 41 with a glide knob turned, Amount 0 (the user's rule)
+tap PLAY
+wait 300
+setfile build/scenarios/glide/wander.dub1 0 Wander
+expect outfmt 41
+spin K2 -60
+wait 300
+expect par232 0
+setfile build/scenarios/glide/amount0.dub1 0 Target
+expect outfmt 41
+setin build/scenarios/glide/wander.dub1
+expect par231 4
+expect par232 60
+expect par233 2
+expect par234 1
+setin build/scenarios/glide/amount0.dub1
+expect par231 4
+expect par232 0
+expect par233 2
+expect par234 1

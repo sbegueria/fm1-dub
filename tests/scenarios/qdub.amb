@@ -1,0 +1,114 @@
+# (1.6.0, format 40, the user's: Quadrant Dub I's needs) values 39 didn't have: the Bass page's Quadrant groove
+# (x...|..x.|x...|..x., the root on the beats, the fifth on the "ands"); the Chord page's figures, Density past 6
+# (Quadrant: A ..x.|..x.|x...|x..., B ..x.|..x.|x...|..x.; Loop: xxxx|xxxx|xxxx|x...); the Noise LFO's Pan and its
+# fast rates (1/2, 1/4: a round a negra). A piece using one is written as 40; one
+# using none as before (39, 38 or 37), so 1.5.0 and the 1.5.1 betas still read it, and refuse a 40 whole
+listen
+wait 600
+tap PLAY
+wait 300
+# the Bass page (LFO): Groove past Roller, Quadrant
+tap LFO
+wait 300
+spin K1 4
+wait 300
+said Groove Quadrant
+expect par24 5
+shot qdub_groove.png
+# (format 43: past Quadrant, Steppers; back)
+spin K1 1
+wait 300
+expect par24 6
+spin K1 -1
+wait 300
+expect par24 5
+spin K1 -1
+wait 300
+said Groove Roller
+spin K1 1
+wait 300
+expect par24 5
+wait 3000
+shot qdub_bass.png
+# the Chord page (ENV): Density past 6, the figures
+tap ENV
+wait 300
+spin K1 -10
+spin K1 6
+wait 300
+said Density Quadrant
+expect par28 7
+spin K1 1
+wait 300
+said Density Loop
+expect par28 8
+# (format 43: past Loop, Skank; back)
+spin K1 1
+wait 300
+expect par28 9
+spin K1 -1
+wait 300
+expect par28 8
+spin K1 -1
+wait 3000
+expect par28 7
+shot qdub_chord.png
+spin K1 -1
+wait 300
+said Density 6
+expect par28 6
+spin K1 1
+wait 300
+expect par28 7
+# the Noise LFO page (SAVE three times): ALGORITHM to Pan, Rate left of 1 bar to 1/4
+tap SAVE
+tap SAVE
+tap SAVE
+wait 300
+spin ALGO 3
+wait 300
+expect par157 3
+spin K3 -20
+wait 300
+said Rate 1/4
+expect par128 -2
+spin K3 1
+wait 300
+said Rate 1/2
+expect par128 -1
+spin K3 -1
+wait 3000
+shot qdub_pan.png
+# saved (GLO held): the piece's own
+press GLO
+wait 600
+release GLO
+# written as 40: the piece uses Quadrant; a set without it as before (37)
+dub1out build/scenarios/qdub/work.dub1
+expect outfmt 40
+setfile build/scenarios/qdub/set40.dub1 0,1 Quadrant
+expect outfmt 40
+setfile build/scenarios/qdub/plain.dub1 2,3 Plain
+expect outfmt 37
+# saved, rebooted: kept
+wait 60000
+expect dirty 0
+reboot
+wait 300
+workcheck
+expect par24 5
+expect par28 7
+expect par157 3
+expect par128 -2
+# read back
+dub1in build/scenarios/qdub/work.dub1
+expect piece 0
+expect par24 5
+setin build/scenarios/qdub/set40.dub1
+expect par24 5
+expect par28 7
+expect par157 3
+expect par128 -2
+setin build/scenarios/qdub/plain.dub1
+expect piece 0
+expect par24 2

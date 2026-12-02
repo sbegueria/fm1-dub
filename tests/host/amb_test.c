@@ -26,7 +26,14 @@ static int fails;
 /* MIDI out: counted; the kick's note-ons (36 on channel 10) by the bar they fall in, and each bar's
  * section (as a note-on from the grid sees it; 0xFF: no note that bar) */
 static uint32_t midi_count, kicks, kick_off_beat, drum_notes37, claps;
+#define KHITS 64
+static uint32_t kick_at[KHITS], kick_n, rec_pos;   /* (format 38) the kicks' sample positions (rec's) */
+static uint32_t rc_at[2][KHITS], rc_n[2];        /* (1.5.1) the rims' and the claps', the same */
 static int bass_lo = 999, bass_hi = -1, bass_pcs;  /* the bass's note-ons (channel 3): its range, its pitch classes */
+static uint32_t run_blk;                         /* (format 40) blocks rendered so far (run's), a clock for the notes */
+static int qd_on;                                /* (format 40) the bass's notes logged: each step's pitch classes, the
+                                                  * gates (blocks) of the notes on the beats and on the "ands" */
+static uint32_t qd_steps, qd_pcs[16], qd_n[16], qd_t0, qd_st, qd_gsum[2], qd_gn[2];
 #define KBARS 512
 static uint8_t kick_bar[KBARS], bar_sec[KBARS], bar_kd[KBARS];   /* (bar_kd: format 31, Motion's kick drop-out on) */
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
@@ -35,6 +42,15 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
     midi_count++;
     if ((st & 0xF0u) == 0x90u && d2 > 0u && b < KBARS)
         bar_sec[b] = en_section, bar_kd[b] = (uint8_t)(en_mo_kick != 0);
+    if (qd_on && st == 0x82u && qd_t0 && (qd_st == 0u || qd_st == 8u || (qd_st & 7u) == 6u)) {
+        qd_gsum[(qd_st & 7u) == 6u] += run_blk - qd_t0, qd_gn[(qd_st & 7u) == 6u]++;
+        qd_t0 = 0;
+    }
+    if (qd_on && st == 0x92u && d2 > 0u) {
+        qd_st = en_bars & 15u;
+        qd_steps |= 1u << qd_st, qd_pcs[qd_st] |= 1u << (d1 % 12u), qd_n[qd_st]++;
+        qd_t0 = run_blk;
+    }
     if (st == 0x92u && d2 > 0u) {
         bass_lo = (int)d1 < bass_lo ? (int)d1 : bass_lo;
         bass_hi = (int)d1 > bass_hi ? (int)d1 : bass_hi;
@@ -44,7 +60,11 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
         drum_notes37++;
     if (st == 0x99u && d1 == 39u && d2 > 0u)
         claps++;
+    if (st == 0x99u && (d1 == 37u || d1 == 39u) && d2 > 0u && rc_n[d1 == 39u] < KHITS)
+        rc_at[d1 == 39u][rc_n[d1 == 39u]++] = rec_pos;
     if (st == 0x99u && d1 == 36u && d2 > 0u) {
+        if (kick_n < KHITS)                      /* (format 38: where each kick struck, for its pitch) */
+            kick_at[kick_n++] = rec_pos;
         kicks++;
         kick_off_beat += (en_bars & 3u) != 0u;
         if (b < KBARS)
@@ -80,6 +100,7 @@ static void run(float secs)
     int blocks = (int)(secs * 44100.0f / 256.0f), b, j;
     for (b = 0; b < blocks; b++) {
         en_render(buf, 256, 2048);
+        run_blk++;
         for (j = 0; j < 512; j++) {
             float x = (float)buf[j] / 8388608.0f;
             if (x != x)
@@ -796,6 +817,634 @@ int main(void)
         CHECK(bass_pcs == 1 << ((chord_root_pc() + 7) % 12), "Drone at Fifth 100: only the fifth (%x)", bass_pcs);
     }
 
+    /* (1.6.0, format 40, the user's: Quadrant Dub I's bass) the Quadrant groove, x...|..x.|x...|..x.: its notes on
+     * steps 1, 7, 9 and 15 only; Fifth 0 all roots; Fifth up (any), the root on the beats and the fifth on the "ands",
+     * always (E B E B on E); long notes on the beats, short ones on the "ands" */
+    {
+        int k, fifth = 0, root = 0, pl = 0;
+        char t[12];
+        fresh();
+        en_set(P_DRIFT, 6);                      /* (the chord held) */
+        en_set(P_MOTION, 0);                     /* (no Breaks) */
+        en_set(P_BVARY, -50);                    /* (Hold: no octave notes) */
+        en_set(P_BNOTES, 100);
+        en_set(P_GROOVE, 5);
+        en_set(P_FIFTH, 0);
+        en_param_text(P_GROOVE, 5, t);
+        CHECK(!strcmp(t, "Quadrant") && en_groove(en_groove_pat(5)) == pat("x.....x.x.....x.") &&
+              en_param_info(P_GROOVE)->hi >= 5, "the Quadrant groove: %s %x", t, en_groove(en_groove_pat(5)));   /* (format
+                                                  * 43: Steppers and the riffs past it) */
+        en_regrow();
+        en_play(1);
+        run(2.0f);
+        qd_on = 1, qd_steps = 0, qd_t0 = 0;
+        for (k = 0; k < 16; k++)
+            qd_pcs[k] = qd_n[k] = 0;
+        qd_gsum[0] = qd_gsum[1] = qd_gn[0] = qd_gn[1] = 0;
+        run(24.0f);
+        root = 1 << chord_root_pc(), fifth = 1 << ((chord_root_pc() + 7) % 12);
+        CHECK(qd_steps == pat("x.....x.x.....x.") && qd_n[0] >= 10 && qd_n[6] >= 8, "Quadrant: its steps %x (1: %u, 7: %u)",
+              qd_steps, qd_n[0], qd_n[6]);
+        for (k = 0; k < 16; k++)
+            pl |= (int)qd_pcs[k];
+        CHECK(pl == root, "Quadrant at Fifth 0: all roots (%x, the root %x)", pl, root);
+        CHECK(qd_gn[0] && qd_gn[1] && (float)qd_gsum[1] / (float)qd_gn[1] < 0.5f * (float)qd_gsum[0] / (float)qd_gn[0],
+              "Quadrant: the \"ands\" short, the beats long (%u/%u, %u/%u blocks)", qd_gsum[1], qd_gn[1], qd_gsum[0], qd_gn[0]);
+        printf("  Quadrant: its notes' gates, the beats %.1f blocks, the \"ands\" %.1f\n",
+               (double)qd_gsum[0] / (double)qd_gn[0], (double)qd_gsum[1] / (double)qd_gn[1]);
+        for (k = 0; k < 16; k++)
+            qd_pcs[k] = 0;
+        en_set(P_FIFTH, 5);                      /* (any Fifth: the fifths placed, not drawn) */
+        run(4.0f);
+        for (k = 0; k < 16; k++)
+            qd_pcs[k] = 0;
+        run(24.0f);
+        CHECK((int)qd_pcs[0] == root && (int)qd_pcs[8] == root && (int)qd_pcs[6] == fifth && (int)qd_pcs[14] == fifth,
+              "Quadrant at Fifth 5: the root on the beats, the fifth on the \"ands\" (%x %x %x %x)", qd_pcs[0], qd_pcs[6],
+              qd_pcs[8], qd_pcs[14]);
+        qd_on = 0;
+    }
+
+    /* (1.6.0, format 40, the user's) the chord's figures, Density past 6: Quadrant two bars, A ..x.|..x.|x...|x...
+     * on the phrase's odd bars (its first, third ...), B ..x.|..x.|x...|..x. on the even, exact at Hold; under Vary
+     * each bar the figure's or one stab left out or moved a semicorchea, never further; Loop xxxx|xxxx|xxxx|x... */
+    {   /* (in a child of its own: the engine's random streams left as they were for the tests after) */
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+        const uint32_t A = pat("..x...x.x...x..."), B = pat("..x...x.x.....x."), L = pat("xxxxxxxxxxxxx...");
+        int b, k, a_ok = 0, n = 0, near = 0, nv = 0, diff = 0, lp = 0, ln = 0;
+        char t[12];
+        en_param_text(P_STABS, 7, t);
+        CHECK(!strcmp(t, "Quadrant"), "Density 7: %s", t);
+        en_param_text(P_STABS, 8, t);
+        CHECK(!strcmp(t, "Loop"), "Density 8: %s", t);
+        fresh();
+        en_set(P_MOTION, 0);
+        en_set(P_CVARY, -50);                    /* (Hold) */
+        en_set(P_STABS, 7);
+        en_play(1);
+        run(1.0f);
+        for (b = 0; b < 24; b++) {
+            const int last = en_phrase_bar;
+            for (k = 0; k < 4000 && en_phrase_bar == last; k++)
+                run(0.006f);
+            run(0.1f);
+            a_ok += en_stab_pat == ((en_phrase_bar & 1) ? B : A);
+            n++;
+        }
+        CHECK(a_ok == n, "Quadrant at Hold: A on the phrase's odd bars, B on the even (%d of %d)", a_ok, n);
+        en_set(P_CVARY, 50);
+        en_set(P_VARY, 100);
+        for (b = 0; b < 64; b++) {
+            const int last = en_phrase_bar;
+            uint32_t want, x;
+            for (k = 0; k < 4000 && en_phrase_bar == last; k++)
+                run(0.006f);
+            run(0.1f);
+            if (!en_stab_pat)                    /* (a bar with none: Vary's, as for any pattern) */
+                continue;
+            want = (en_phrase_bar & 1) ? B : A;
+            x = en_stab_pat ^ want;
+            nv++;
+            diff += x != 0u;
+            near += (en_stab_pat & 4u) && !(en_stab_pat & ~(want | want << 1 | want >> 1));   /* (the first kept; each
+                                                  * stab the figure's, or a semicorchea off one) */
+        }
+        printf("  Quadrant at Vary 100: %d of %d bars changed, every stab the figure's or a semicorchea off: %d\n", diff, nv, near);
+        CHECK(nv > 30 && diff > 0 && near == nv, "Quadrant under Vary: %d of %d near the figure, %d changed", near, nv, diff);
+        fresh();
+        en_set(P_MOTION, 0);
+        en_set(P_CVARY, -50);
+        en_set(P_STABS, 8);
+        en_play(1);
+        run(1.0f);
+        for (b = 0; b < 8; b++) {
+            const int last = en_phrase_bar;
+            for (k = 0; k < 4000 && en_phrase_bar == last; k++)
+                run(0.006f);
+            run(0.1f);
+            lp += en_stab_pat == L;
+            ln++;
+        }
+        CHECK(lp == ln, "Loop at Hold: xxxx|xxxx|xxxx|x... every bar (%d of %d)", lp, ln);
+        fflush(stdout);
+        _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
+    /* (1.6.0, format 40, the user's: Quadrant Dub I's noise) the Noise LFO's Pan: the noise alone, its LFO on Pan at a
+     * negra (Rate 1/4, -2), the wave alone, at its deepest: the place a full round left-right-left every negra (four a
+     * bar, synced: its upward crossings 4 semicorcheas apart), reaching both sides; heard: the output's balance follows
+     * it */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+            static float pv[1200], bl[1200];
+            const float spb = 60.0f / 124.0f / 4.0f * 44100.0f / 256.0f;   /* (blocks a semicorchea) */
+            int k, ups = 0, first = -1, last = -1, ok = 1, nb = 1000;
+            float lo = 0.0f, hi = 0.0f, sxy = 0.0f, sxx = 0.0f, syy = 0.0f;
+            char t[12];
+            en_param_text(P_NLRATE, -2, t);
+            CHECK(!strcmp(t, "1/4") && en_param_info(P_NLRATE)->lo == -2 && !strcmp(EN_NLDEST_NAME[EN_NLD_PAN], "Pan"),
+                  "the Noise LFO's Pan and its 1/4: %s", t);
+            {
+                fresh();
+                en_seed(4);
+                en_set(P_TEMPO, 124);
+                en_set(P_CHORD, 0), en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_DRUMS, 0);
+                en_set(P_ECHO, 0), en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_DUCK, 0);
+                en_set(P_CRACKLE, 80);
+                en_set(P_MOVE, 100);
+                en_set(P_NLTRIM, 50);
+                en_set(P_NLWAVE, 100);
+                en_set(P_NLRATE, -2);
+                en_set(P_NLDEST, EN_NLD_PAN);
+                en_play(1);
+                run(2.0f);
+                for (k = 0; k < nb; k++) {
+                    float l2 = 0.0f, r2 = 0.0f;
+                    int i;
+                    en_render(buf, 256, 2048);
+                    for (i = 0; i < 256; i++) {
+                        const float l = (float)buf[2 * i] / 8388608.0f, r = (float)buf[2 * i + 1] / 8388608.0f;
+                        l2 += l * l, r2 += r * r;
+                    }
+                    pv[k] = en_nlfo_at[EN_NLD_PAN], bl[k] = (r2 - l2) / (r2 + l2 + 1e-12f);
+                }
+            }
+            for (k = 1; k < nb; k++) {
+                if (pv[k - 1] < 0.0f && pv[k] >= 0.0f) {
+                    if (last >= 0 && fabsf((float)(k - last) - 4.0f * spb) > 1.5f)
+                        ok = 0;
+                    if (first < 0)
+                        first = k;
+                    last = k;
+                    ups++;
+                }
+                lo = fminf(lo, pv[k]), hi = fmaxf(hi, pv[k]);
+                sxy += pv[k] * bl[k], sxx += pv[k] * pv[k], syy += bl[k] * bl[k];
+            }
+            printf("  the noise's Pan at 1/4: %d rounds in %.1f s (a negra each: %s), from %.2f to %.2f, the balance "
+                   "following it r = %.2f\n", ups - 1,
+                   (double)((float)nb * 256.0f / 44100.0f), ok ? "yes" : "NO", (double)lo, (double)hi,
+                   (double)(sxy / sqrtf(sxx * syy)));
+            CHECK(ok && ups >= 9 && (float)(last - first) / (float)(ups - 1) > 4.0f * spb - 0.5f &&
+                  (float)(last - first) / (float)(ups - 1) < 4.0f * spb + 0.5f, "Pan: a round a negra (%d)", ups);
+            CHECK(lo <= -0.99f && hi >= 0.99f, "Pan: both sides reached (%.2f, %.2f)", (double)lo, (double)hi);
+            CHECK(sxy / sqrtf(sxx * syy) > 0.8f, "Pan: the output's balance follows it (r %.2f)",
+                  (double)(sxy / sqrtf(sxx * syy)));
+            fflush(stdout);
+            _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
+    /* (1.6.0, format 41, the user's: Quadrant Dub I's dissolve) the glides: a song (no intro, a main of 32 bars, an
+     * outro of 8), the chord alone with its glide on Decay, Fall, 100 (its stabs shortening to stubs), and, apart, the
+     * noise alone with its glide on Level, Rise, 60: the way across linear (a quarter at bar 8, half at 16 ...), the
+     * end held in the outro; heard: the stabs' rings shorter bar by bar, the noise louder; the piece's values as they
+     * were (the engine's own: en_par_now); PLAY again from the piece's own; in Endless nothing moves. And (the user's:
+     * "from mid to sides") the noise alone, its LFO on Pan at 1/4 with a small reach, Width 10, its glide on Width,
+     * Rise, 100 (to Width 100: Amount a share of the room left, the user's, 2026-11-25; so the noise's Level 20,
+     * Rise 60, ends at 68, and Decay 100, Fall 100, at 0): the noise wider quarter by quarter (its side against its middle), the ping-pong reaching the sides by
+     * the main's end, the balance centred, the level steady */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+            static float bl[48], be[48], bx[48], bo[48], bs[48], bm[48], bb[48], bp[48];
+            const int nbar = 38;                 /* (the song ends at bar 40: the grid stops there) */
+            int k, b, mono = 1;
+            char t[12];
+            en_param_text(P_CGTGT, EN_CGT_DECAY, t);
+            CHECK(!strcmp(t, "Decay") && en_glide_par(0, EN_CGT_DECAY) == P_DECAY && en_glide_par(0, EN_CGT_LEVEL) == P_CHORD &&
+                  en_glide_par(1, EN_NGT_LEVEL) == P_CRACKLE && en_glide_par(1, EN_NGT_FILTER) == P_NLOW &&
+                  en_glide_par(1, EN_NGT_WIDTH) == P_NWIDTH && !strcmp(EN_NGT_NAME[EN_NGT_WIDTH], "Width"),
+                  "the glides' targets: %s", t);
+            for (k = 0; k < 3; k++) {            /* (k 0: the chord, Decay Fall 100; 1: the noise, Level Rise 60; 2:
+                                                  * the noise, Width Rise 100, panned) */
+                const int g = k ? 1 : 0;         /* (the glide: the chord's, the noise's) */
+                fresh();
+                en_seed(5);
+                en_set(P_TEMPO, 124);
+                en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_DRUMS, 0);
+                en_set(P_ECHO, 0), en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_DUCK, 0), en_set(P_MOVE, 0);
+                en_set(P_MOTION, 0), en_set(P_VARY, 0);
+                en_set(P_SMODE, 1), en_set(P_SINTRO, 0), en_set(P_SMAIN, 4), en_set(P_SOUTRO, 1);
+                if (!k) {
+                    en_set(P_CRACKLE, 0), en_set(P_DECAY, 100), en_set(P_STABS, 2), en_set(P_CVARY, -50);
+                    en_set(P_CGTGT, EN_CGT_DECAY), en_set(P_CGDIR, 0), en_set(P_CGAMT, 100);
+                } else if (k == 1) {
+                    en_set(P_CHORD, 0), en_set(P_CRACKLE, 20);
+                    en_set(P_NGTGT, EN_NGT_LEVEL), en_set(P_NGDIR, 1), en_set(P_NGAMT, 60);
+                } else {                         /* (Pan at 1/4, the wave alone, a small reach: Form's Drift 10) */
+                    en_set(P_CHORD, 0), en_set(P_CRACKLE, 60), en_set(P_NWIDTH, 10);
+                    en_set(P_MOVE, 10), en_set(P_NLTRIM, 0), en_set(P_NLWAVE, 100), en_set(P_NLRATE, -2);
+                    en_set(P_NLDEST, EN_NLD_PAN);
+                    en_set(P_NGTGT, EN_NGT_WIDTH), en_set(P_NGDIR, 1), en_set(P_NGAMT, 100);
+                }
+                en_play(1);
+                for (b = 0; b < nbar && b < 48; b++) {   /* (each bar: its energy, its blocks' peak, the way across) */
+                    float e = 0.0f, mx = 0.0f, es = 0.0f, em = 0.0f, el = 0.0f, er = 0.0f, pm = 0.0f;
+                    int guard = 0;
+                    while (en_bars / 16u == (uint32_t)b && guard++ < 2000) {   /* (a bar ~333 blocks; never stuck) */
+                        float e2 = 0.0f;
+                        int i;
+                        en_render(buf, 256, 2048);
+                        for (i = 0; i < 512; i++) {
+                            const float x = (float)buf[i] / 8388608.0f;
+                            e2 += x * x;
+                        }
+                        e += e2, mx = fmaxf(mx, e2);
+                        for (i = 0; i < 256; i++) {   /* (its side and its middle, its left and right) */
+                            const float l = (float)buf[2 * i] / 8388608.0f, r = (float)buf[2 * i + 1] / 8388608.0f;
+                            es += (l - r) * (l - r), em += (l + r) * (l + r), el += l * l, er += r * r;
+                        }
+                        pm = fmaxf(pm, fabsf(en_nlfo_at[EN_NLD_PAN]));
+                    }
+                    bs[b] = es, bm[b] = em, bb[b] = er - el, bp[b] = pm;
+                    bl[b] = mx > 0.0f ? e / mx : 0.0f;   /* (the bar's ring: its energy in blocks of its loudest) */
+                    be[b] = e, bx[b] = en_glide_x[g], bo[b] = en_glide_o[g];
+                }
+                printf("  the %s's glide (bar: way, offset): 8 %.3f %.1f, 16 %.3f %.1f, 24 %.3f %.1f, 31 %.3f %.1f, outro 36 "
+                       "%.3f %.1f\n", k == 2 ? "noise's Width" : k ? "noise" : "chord", (double)bx[7], (double)bo[7], (double)bx[15], (double)bo[15],
+                       (double)bx[23], (double)bo[23], (double)bx[30], (double)bo[30], (double)bx[35], (double)bo[35]);
+                CHECK(fabsf(bx[7] - 0.25f) < 0.04f && fabsf(bx[15] - 0.5f) < 0.04f && fabsf(bx[23] - 0.75f) < 0.04f &&
+                      bx[35] == 1.0f, "the %s's glide linear across the main, held in the outro (%.3f %.3f %.3f %.3f)",
+                      k == 2 ? "noise's Width" : k ? "noise" : "chord", (double)bx[7], (double)bx[15], (double)bx[23], (double)bx[35]);
+                CHECK(fabsf(bo[15] - (k == 2 ? 45.0f : k ? 24.0f : -50.0f)) < 4.0f &&
+                      fabsf(bo[35] - (k == 2 ? 90.0f : k ? 48.0f : -100.0f)) < 0.01f,
+                      "the %s's offset Direction x Amount x the way (%.1f, %.1f)", k ? "noise" : "chord", (double)bo[15],
+                      (double)bo[35]);
+                CHECK(en_par_now(k == 2 ? P_NWIDTH : k ? P_CRACKLE : P_DECAY) == (k == 2 ? 10 : k ? 20 : 100),
+                      "the piece's own value untouched (%d)", en_par_now(k == 2 ? P_NWIDTH : k ? P_CRACKLE : P_DECAY));
+                if (!k) {
+                    for (b = 4; b < 28; b += 4)  /* (the rings shorter, the main's quarters) */
+                        if (!(bl[b + 4] < bl[b]))
+                            mono = 0;
+                    printf("  the chord's rings (blocks at its loudest a bar): bar 2 %.1f, 10 %.1f, 18 %.1f, 26 %.1f, 31 "
+                           "%.1f, outro 35 %.1f\n", (double)bl[1], (double)bl[9], (double)bl[17], (double)bl[25],
+                           (double)bl[30], (double)bl[34]);
+                    CHECK(mono && bl[30] < 0.2f * bl[1] && fabsf(bl[34] - bl[30]) < 0.3f * bl[30] + 1.0f,
+                          "Decay, Fall: the stabs shorter bar by bar, stubs by the main's end, held (%.1f -> %.1f, %.1f)",
+                          (double)bl[1], (double)bl[30], (double)bl[34]);
+                } else if (k == 2) {             /* (side/mid over four bars, the balance over eight, the level) */
+                    float q[5], lv[5], bal = 0.0f;
+                    for (b = 0; b < 5; b++) {
+                        const int b0 = b < 4 ? 8 * b : 32;
+                        float s = 0.0f, m = 0.0f, d = 0.0f, t2 = 0.0f;
+                        int j;
+                        for (j = b0; j < b0 + 4; j++)
+                            s += bs[j], m += bm[j];
+                        for (j = b0; j < b0 + 8 && j < nbar; j++)
+                            d += bb[j], t2 += bm[j] + bs[j];
+                        q[b] = 10.0f * log10f(s / m), lv[b] = 10.0f * log10f(t2);
+                        bal = fmaxf(bal, fabsf(d / t2 * 2.0f));
+                    }
+                    for (b = 0; b < 4; b++)
+                        if (!(q[b + 1] > q[b]))
+                            mono = 0;
+                    printf("  the noise's width (side/mid dB, bars 1-4, 9-12, 17-20, 25-28, 33-36): %.1f %.1f %.1f %.1f "
+                           "%.1f; the ping-pong's reach bar 2 %.2f, 31 %.2f; the balance at most %+.2f; the level %+.1f "
+                           "dB at the end\n", (double)q[0], (double)q[1], (double)q[2], (double)q[3], (double)q[4],
+                           (double)bp[1], (double)bp[30], (double)bal, (double)(lv[4] - lv[0]));
+                    CHECK(mono && q[4] > q[0] + 10.0f && bp[1] < 0.5f && bp[30] > 0.95f && bal < 0.2f &&
+                          fabsf(lv[3] - lv[0]) < 2.0f, "Width, Rise: from the middle out, the ping-pong to the sides, "
+                          "balanced, as loud (%.1f -> %.1f dB; reach %.2f -> %.2f; balance %.2f; %+.1f dB)", (double)q[0],
+                          (double)q[4], (double)bp[1], (double)bp[30], (double)bal, (double)(lv[3] - lv[0]));
+                } else {
+                    for (b = 4; b < 28; b += 8)
+                        if (!(be[b + 8] > be[b]))
+                            mono = 0;
+                    printf("  the noise's level (dB a bar against bar 2): 10 %+.1f, 18 %+.1f, 26 %+.1f, 31 %+.1f, outro 35 "
+                           "%+.1f\n", 10.0 * log10((double)(be[9] / be[1])), 10.0 * log10((double)(be[17] / be[1])),
+                           10.0 * log10((double)(be[25] / be[1])), 10.0 * log10((double)(be[30] / be[1])),
+                           10.0 * log10((double)(be[34] / be[1])));
+                    CHECK(mono && be[30] > 4.0f * be[1] && be[34] > 0.5f * be[30], "Level, Rise: the noise louder "
+                          "across the main, held in the outro (%+.1f dB)", 10.0 * log10((double)(be[30] / be[1])));
+                }
+                en_play(0);                      /* (PLAY again: from the piece's own) */
+                run(0.2f);
+                en_play(1);
+                run(0.3f);
+                CHECK(en_glide_x[g] < 0.01f && fabsf(en_glide_o[g]) < 1.0f, "PLAY again: from the piece's own (%.3f, %.2f)",
+                      (double)en_glide_x[g], (double)en_glide_o[g]);   /* (the main from bar 1: a third of a second in) */
+                run(10.0f);
+                CHECK(en_glide_x[g] > 0.1f, "and across again (%.3f)", (double)en_glide_x[g]);
+                en_set(P_SMODE, 0);              /* (Endless: none, eased home) */
+                run(0.5f);
+                CHECK(en_glide_x[g] == 0.0f && en_glide_o[g] == 0.0f, "Endless: home (%.3f, %.2f)",
+                      (double)en_glide_x[g], (double)en_glide_o[g]);
+                run(20.0f);
+                CHECK(en_glide_x[g] == 0.0f && en_glide_o[g] == 0.0f, "Endless: nothing moves (%.3f, %.2f)",
+                      (double)en_glide_x[g], (double)en_glide_o[g]);
+            }
+            fflush(stdout);
+            _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
+    /* (beta4 on the device, the user's: "the drift makes the noise rest heavily on one side only"; "Width much less
+     * noticeable than Level, Tone or Air") the user's Quadrant Dub I noise: Vinyl, no hits (Density 0: the hiss alone),
+     * its LFO on Pan at 1/4 with the wander's share large (Wave 18), Form's Drift 90, Width 34; a song (a main of 32
+     * bars, an outro of 8). With the glide on Width, Rise 100, at the page's Drift -45, -40, 0, +20: over every 8 bars
+     * of the main the noise balanced (|R - L| / (R + L) under 0.3: before, 0.93 at -40), the ping-pong to the sides
+     * by the main's end, the noise opened out (side/mid past -4 dB at the end, 6 dB up or more, the two sides'
+     * likeness under 0.5 at the end:
+     * the hiss spread too); without the glide at +20, balanced too, the middle's drift there but small (an 8 bars'
+     * mean place within 0.12, not all 0). And Width's ends: the glide Fall 100 (to 0) against Rise 100 (to 100), the
+     * LFO on its Filter: at the main's end side/mid apart by more than 20 dB, the likeness 0.95+ against under 0.3 */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+            static const int DR[6] = {-45, -40, 0, 20, 20, 20};   /* (the 5th: no glide; the 6th, 7th: Width's ends) */
+            static float el[48], er[48], es[48], em[48], ex[48], pk[48], pm[48];
+            const int nbar = 38;
+            int k, b, w;
+            float smf[2] = {0.0f, 0.0f}, cf[2] = {0.0f, 0.0f};
+            for (k = 0; k < 7; k++) {
+                fresh();
+                en_seed(7);
+                en_set(P_TEMPO, 124);
+                en_set(P_CHORD, 0), en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_DRUMS, 0);
+                en_set(P_ECHO, 0), en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_DUCK, 0);
+                en_set(P_MOTION, 0), en_set(P_VARY, 0);
+                en_set(P_SMODE, 1), en_set(P_SINTRO, 0), en_set(P_SMAIN, 4), en_set(P_SOUTRO, 1);
+                en_set(P_CRACKLE, 50), en_set(P_NCHAR, 0), en_set(P_NGRAIN, 0), en_set(P_NROOM, 66), en_set(P_NWIDTH, 34);
+                en_set(P_MOVE, 90), en_set(P_NLTRIM, DR[k < 6 ? k : 5]), en_set(P_NLWAVE, 18), en_set(P_NLRATE, -2);
+                en_set(P_NLDEST, k < 5 ? EN_NLD_PAN : EN_NLD_FILTER);
+                if (k != 4)
+                    en_set(P_NGTGT, EN_NGT_WIDTH), en_set(P_NGDIR, k == 5 ? 0 : 1), en_set(P_NGAMT, 100);
+                en_play(1);
+                for (b = 0; b < nbar; b++) {
+                    int guard = 0;
+                    el[b] = er[b] = es[b] = em[b] = ex[b] = pk[b] = pm[b] = 0.0f;
+                    while (en_bars / 16u == (uint32_t)b && guard++ < 2000) {
+                        int i;
+                        en_render(buf, 256, 2048);
+                        for (i = 0; i < 256; i++) {
+                            const float l = (float)buf[2 * i] / 8388608.0f, r = (float)buf[2 * i + 1] / 8388608.0f;
+                            el[b] += l * l, er[b] += r * r, es[b] += (l - r) * (l - r), em[b] += (l + r) * (l + r);
+                            ex[b] += l * r;
+                        }
+                        pk[b] = fmaxf(pk[b], fabsf(en_nlfo_at[EN_NLD_PAN]));
+                        pm[b] += en_nlfo_at[EN_NLD_PAN] / 333.0f;
+                    }
+                }
+                {
+                    float bal = 0.0f, mp = 0.0f, sm0, sm1, c1;
+                    for (w = 0; w + 8 <= 32; w += 4) {   /* (8 bars, every 4) */
+                        float l = 0.0f, r = 0.0f, p = 0.0f;
+                        for (b = w; b < w + 8; b++)
+                            l += el[b], r += er[b], p += pm[b] / 8.0f;
+                        bal = fmaxf(bal, fabsf((r - l) / (r + l)));
+                        mp = fmaxf(mp, fabsf(p));
+                    }
+                    sm0 = 10.0f * log10f((es[0] + es[1] + es[2] + es[3]) / (em[0] + em[1] + em[2] + em[3]));
+                    sm1 = 10.0f * log10f((es[28] + es[29] + es[30] + es[31]) / (em[28] + em[29] + em[30] + em[31]));
+                    c1 = (ex[28] + ex[29] + ex[30] + ex[31]) /
+                         sqrtf((el[28] + el[29] + el[30] + el[31]) * (er[28] + er[29] + er[30] + er[31]));
+                    if (k < 4) {
+                        printf("  Drift %+d, Width Rise: balance (8 bars) at most %.2f; side/mid %.1f -> %.1f dB; the "
+                               "sides' likeness at the end %.2f; the ping-pong's reach bar 31 %.2f\n", DR[k], (double)bal,
+                               (double)sm0, (double)sm1, (double)c1, (double)pk[30]);
+                        CHECK(bal < 0.3f && sm1 > -4.0f && sm1 > sm0 + 6.0f && c1 < 0.5f && pk[30] > 0.95f, "Drift %+d, Width Rise: "
+                              "balanced, opened out, to the sides (%.2f; %.1f -> %.1f dB; %.2f; %.2f)", DR[k], (double)bal,
+                              (double)sm0, (double)sm1, (double)c1, (double)pk[30]);
+                    } else if (k == 4) {
+                        printf("  Drift +20, no glide: balance (8 bars) at most %.2f; the middle's drift (8 bars' mean "
+                               "place) at most %.3f\n", (double)bal, (double)mp);
+                        CHECK(bal < 0.3f && mp < 0.12f && mp > 0.005f, "Drift +20 alone: balanced, the middle drifting "
+                              "a little (%.2f, %.3f)", (double)bal, (double)mp);
+                    } else {
+                        smf[k - 5] = sm1, cf[k - 5] = c1;
+                    }
+                }
+                en_play(0);
+            }
+            printf("  Width's ends (the hiss alone, the main's last 4 bars): Fall to 0 side/mid %.1f dB, likeness %.2f; "
+                   "Rise to 100 %.1f dB, %.2f\n", (double)smf[0], (double)cf[0], (double)smf[1], (double)cf[1]);
+            CHECK(smf[1] > smf[0] + 20.0f && cf[0] > 0.95f && cf[1] < 0.3f, "Width 0 against 100: the middle against "
+                  "wide (%.1f / %.1f dB; %.2f / %.2f)", (double)smf[0], (double)smf[1], (double)cf[0], (double)cf[1]);
+            fflush(stdout);
+            _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
+    /* (the user's, 2026-11-25) a glide's Wander: the noise alone, in Endless (it needs no song), its glide on Width
+     * (Basic's 50), Wander, Amount 40, Period 8 bars: within 40 either way, balanced over 800 bars, reaching out, slow
+     * (a bar's change much less than a Period's), slower with Period 32, never a step (a block's change tiny, the
+     * Period turned too), the same path for the same seed, Amount 80 kept to the knob's nearer end (50), PLAY again
+     * from the piece's own, the piece's value untouched */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+            static float wo[900], wo2[80];
+            const int nb = 800;
+            int b, r;
+            float mean = 0.0f, mx = 0.0f, d1 = 0.0f, d8 = 0.0f, d1s = 0.0f, step = 0.0f, mx80 = 0.0f, same = 0.0f;
+            char t[12];
+            en_param_text(P_NGDIR, EN_GD_WANDER, t);
+            CHECK(!strcmp(t, "Wander") && en_param_info(P_NGDIR)->hi == 2 && EN_GPERIOD[0] == 8 && EN_GPERIOD[3] == 64,
+                  "the glides' Wander and its Periods: %s", t);
+            for (r = 0; r < 4; r++) {            /* (0: Period 8, 800 bars; 1: Period 32; 2: Period 8 again, the same
+                                                  * seed, 64 bars; 3: Amount 80) */
+                const int n = r == 0 ? nb : r == 1 ? 400 : 64;
+                float last = 0.0f;
+                fresh();
+                en_seed(11);
+                en_set(P_TEMPO, 124);
+                en_set(P_CHORD, 0), en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_DRUMS, 0);
+                en_set(P_ECHO, 0), en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_CRACKLE, 30);
+                en_set(P_SMODE, 0), en_set(P_NWIDTH, 50);
+                en_set(P_NGTGT, EN_NGT_WIDTH), en_set(P_NGDIR, EN_GD_WANDER), en_set(P_NGAMT, r == 3 ? 80 : 40);
+                en_set(P_NGSPAN, r == 1 ? 2 : 0);
+                en_play(1);
+                for (b = 0; b < n; b++) {
+                    int guard = 0;
+                    if (r == 0 && b == 600)
+                        en_set(P_NGSPAN, 3);     /* (the Period turned while it wanders: 64 bars, no jump) */
+                    if (r == 0 && b == 700)
+                        en_set(P_NGSPAN, 0);
+                    while (en_bars / 16u == (uint32_t)b && guard++ < 2000) {
+                        en_render(buf, 256, 2048);
+                        if (r != 1)
+                            step = fmaxf(step, fabsf(en_glide_o[1] - last));
+                        last = en_glide_o[1];
+                        if (r == 3)
+                            mx80 = fmaxf(mx80, fabsf(last));
+                    }
+                    if (r == 0)
+                        wo[b] = last;
+                    else if (r == 1 && b < 400)
+                        wo[b] = last;
+                    else if (r == 2)
+                        same = fmaxf(same, fabsf(last - wo2[b]));
+                    if (r == 0 && b < 64)
+                        wo2[b] = last;
+                }
+                if (r == 0) {
+                    for (b = 0; b < nb; b++)
+                        mean += wo[b] / (float)nb, mx = fmaxf(mx, fabsf(wo[b]));
+                    for (b = 0; b + 8 < 600; b++)
+                        d1 += fabsf(wo[b + 1] - wo[b]), d8 += fabsf(wo[b + 8] - wo[b]);
+                    CHECK(en_par_now(P_NWIDTH) == 50, "Wander: the piece's Width untouched (%d)", en_par_now(P_NWIDTH));
+                    en_play(0);
+                    run(0.2f);
+                    en_play(1);
+                    run(0.3f);
+                    CHECK(fabsf(en_glide_o[1]) < 2.0f && fabsf(en_glide_w[1]) < 0.05f, "Wander: PLAY again from the "
+                          "piece's own (%.2f)", (double)en_glide_o[1]);
+                } else if (r == 1) {
+                    for (b = 0; b + 1 < 400; b++)
+                        d1s += fabsf(wo[b + 1] - wo[b]);
+                    d1s /= 399.0f;
+                }
+            }
+            d1 /= 592.0f, d8 /= 592.0f;
+            printf("  the noise's Wander on Width (Amount 40, 8 bars): over %d bars mean %+.2f, furthest %.1f; a bar's "
+                   "change %.2f, eight bars' %.2f; Period 32: a bar's %.2f; a block's at most %.2f; Amount 80: furthest "
+                   "%.1f; the same seed again: %.4f apart\n", nb, (double)mean, (double)mx, (double)d1, (double)d8,
+                   (double)d1s, (double)step, (double)mx80, (double)same);
+            CHECK(mx <= 40.01f && mx > 25.0f, "Wander: within Amount, reaching out (%.1f)", (double)mx);
+            CHECK(fabsf(mean) < 6.0f, "Wander: balanced around the piece's value (%+.2f)", (double)mean);
+            CHECK(d1 < 0.4f * d8, "Wander: slow, a Period's scale (a bar %.2f, eight %.2f)", (double)d1, (double)d8);
+            CHECK(d1s < 0.5f * d1, "Wander: Period 32 slower (%.2f against %.2f)", (double)d1s, (double)d1);
+            CHECK(step < 0.6f, "Wander: no step, the Period turned too (%.2f a block)", (double)step);
+            CHECK(mx80 <= 50.01f && mx80 > 30.0f, "Wander: Amount 80 kept to the knob's nearer end (%.1f)", (double)mx80);
+            CHECK(same < 0.01f, "Wander: the same path for the same seed (%.4f)", (double)same);
+            fflush(stdout);
+            _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
+    /* (1.6.0, the user's: "the dry sound in the middle, the echoes spreading to the sides progressively") the chord
+     * alone, one short stab a bar, held, the echo at 1/8. and long: its dry exactly in the middle (left = right); its
+     * echo's returns (the render with the send up minus the same with it at 0: the same engine forked, the same seed)
+     * at Width 50 the first repeat near the middle (side/mid under -15 dB), each of the next three wider than the one
+     * before, the fourth past -8 dB; at Width 0 all in the middle; the mono sum of the returns the same at Width 0 and 50
+     * (within 1.5 dB: the side cancels, only the level's small trim) */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+            const uint32_t nf = 44100u * 22u;
+            float *const sh = malloc((size_t)nf * 2u * 4u * sizeof(float));
+            FILE *tf = tmpfile();                /* (the send at 0 rendered in a child, through a file) */
+            float *dry[2], *wet[2], sm[2][8], mono[2] = {0.0f, 0.0f}, dd = 0.0f;
+            int w, k, b, nst = 0;
+            pid_t q = 0;
+            uint32_t st[16];
+            dry[0] = sh, wet[0] = sh + 2u * nf, dry[1] = sh + 4u * nf, wet[1] = sh + 6u * nf;
+            for (w = 0; w < 2; w++) {
+                for (k = 0; k < 2; k++) {        /* (k 0: the send at 0, in a child; 1: up) */
+                    fflush(stdout);
+                    if (k || (q = fork()) == 0) {
+                        float *o = k ? wet[w] : dry[w];
+                        uint32_t i;
+                        fresh();
+                        en_seed(7);
+                        en_set(P_TEMPO, 122);
+                        en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_DRUMS, 0), en_set(P_CRACKLE, 0);
+                        en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_MOTION, 0), en_set(P_VARY, 0);
+                        en_set(P_CVARY, -50), en_set(P_STABS, 1), en_set(P_DECAY, 0), en_set(P_CATT, 0);
+                        en_set(P_ETIME, 1), en_set(P_FEEDBACK, 90), en_set(P_EBLUR, 30);
+                        en_set(P_EWIDTH, w ? 50 : 0);
+                        en_set(P_ECHO, k ? 80 : 0);
+                        en_play(1);
+                        run(2.0f);
+                        for (i = 0; i + 256u <= nf; i += 256u) {
+                            uint32_t j;
+                            en_render(buf, 256, 2048);
+                            for (j = 0; j < 256u; j++)
+                                o[2u * (i + j)] = (float)buf[2 * j] / 8388608.0f, o[2u * (i + j) + 1u] = (float)buf[2 * j + 1] / 8388608.0f;
+                        }
+                        if (!k) {
+                            const size_t wn = fwrite(o, sizeof(float), 2u * nf, tf);
+                            _exit(fflush(tf) != 0 || wn != 2u * nf);
+                        }
+                    }
+                    if (k) {
+                        waitpid(q, 0, 0);
+                        rewind(tf);
+                        if (fread(dry[w], sizeof(float), 2u * nf, tf) != 2u * nf)
+                            fails++;
+                        rewind(tf);
+                    }
+                }
+            }
+            {   /* (the stabs: the dry's onsets, a bar apart) */
+                const uint32_t bar = (uint32_t)(4.0f * 60.0f / 122.0f * 44100.0f);
+                float e = 0.0f, ep = 0.0f;
+                uint32_t i, last = 0;
+                for (i = 0; i < nf && nst < 16; i++) {
+                    const float x = dry[1][2u * i] + dry[1][2u * i + 1u];
+                    dd = fmaxf(dd, fabsf(dry[1][2u * i] - dry[1][2u * i + 1u]));
+                    e += 0.01f * (x * x - e);
+                    if (e > 1e-6f && ep <= 1e-6f && (!nst || i - last > bar / 2u))
+                        st[nst++] = i, last = i;
+                    ep = e;
+                }
+            }
+            for (w = 0; w < 2; w++)
+                for (k = 0; k < 6; k++) {        /* (each repeat, a window round where it lands) */
+                    const uint32_t E = (uint32_t)(0.75f * 60.0f / 122.0f * 44100.0f);
+                    double ss = 0.0, mm = 0.0;
+                    for (b = 0; b < nst; b++) {
+                        uint32_t i;
+                        const uint32_t a0 = st[b] + (uint32_t)(k + 1) * E - E / 3u, a1 = a0 + 2u * E / 3u;
+                        for (i = a0; i < a1 && i < nf; i++) {
+                            const float l = wet[w][2u * i] - dry[w][2u * i], r = wet[w][2u * i + 1u] - dry[w][2u * i + 1u];
+                            ss += (double)((l - r) * (l - r)), mm += (double)((l + r) * (l + r));
+                            if (!k)
+                                mono[w] += (l + r) * (l + r);
+                        }
+                    }
+                    sm[w][k] = (float)(10.0 * log10(ss / mm + 1e-20));
+                }
+            printf("  the echo's spread, repeat by repeat (side/mid, dB): Width 50 %.1f %.1f %.1f %.1f %.1f %.1f; Width 0 %.1f "
+                   "(%d stabs); the dry's left-right difference %.6f; the first repeat's mono sum, Width 50 against 0 %+.2f dB\n",
+                   (double)sm[1][0], (double)sm[1][1], (double)sm[1][2], (double)sm[1][3], (double)sm[1][4], (double)sm[1][5],
+                   (double)sm[0][3], nst, (double)dd, (double)(10.0f * log10f(mono[1] / mono[0])));
+            CHECK(nst >= 6 && dd < 1e-6f, "the dry chord in the middle (%d stabs, left-right %f)", nst, (double)dd);
+            CHECK(sm[1][0] < -15.0f && sm[1][1] > sm[1][0] + 3.0f && sm[1][2] > sm[1][1] && sm[1][3] > -8.0f,
+                  "the repeats spreading: %.1f %.1f %.1f %.1f", (double)sm[1][0], (double)sm[1][1], (double)sm[1][2], (double)sm[1][3]);
+            CHECK(sm[0][0] < -40.0f && sm[0][3] < -40.0f, "Width 0: the repeats in the middle (%.1f, %.1f)", (double)sm[0][0],
+                  (double)sm[0][3]);
+            CHECK(fabsf(10.0f * log10f(mono[1] / mono[0])) < 1.5f, "the mono sum the same at any Width (%+.2f dB)",
+                  (double)(10.0f * log10f(mono[1] / mono[0])));
+            fflush(stdout);
+            _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
     /* a piece's parameters all at once (a piece change, the boot): none of them, nor PLAY after them, dropped */
     {
         int16_t pp[P_NPARAMS];
@@ -1023,6 +1672,421 @@ int main(void)
         claps = 0;
         run(10.0f);
         CHECK(claps >= 8u, "the clap at Chance 100: %u in 10 s", claps);
+    }
+
+    /* (format 38, the user's) the steps' own: Q-Loop's tuned kick walk, B.B.|A...|B.B.|A... (steps 1, 3, 9, 11 at the
+     * kick's note, 5 and 13 two semitones down), the kick alone, each hit's pitch from its zero crossings 50-170 ms on:
+     * the A hits 2^(-2/12) of the B's; a step's chance (25%: about a quarter of its bars); a lane's sound (the kick
+     * Deep under a Tight kit: another kick). In a child of its own: the engine's random streams left as they were for
+     * the tests after (dead_steps' seeds stir what the tests before left) */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+        static float rec[44100 * 12];
+        const uint32_t n = sizeof rec / sizeof rec[0];
+        float fb = 0.0f, fa = 0.0f;
+        int nb = 0, na = 0, k;
+        uint32_t i, h1 = 0, h2 = 0;
+        fresh();
+        en_set(P_MOTION, 0), en_set(P_CHORD, 0), en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_CRACKLE, 0);
+        en_set(P_ECHO, 0), en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_SWING, 0);
+        en_set(P_DPAT0, (int)(int16_t)(uint16_t)pat("x.x.x...x.x.x..."));
+        for (k = 1; k < EN_NDRUM; k++)
+            en_set(P_DPAT0 + k, 0);
+        {
+            static int16_t w[P_NPARAMS];
+            en_dstep_put(w, 0, 4, EN_DS_MAKE(-2, 0, 0));
+            en_dstep_put(w, 0, 12, EN_DS_MAKE(-2, 0, 0));
+            CHECK(EN_DS_PITCH(en_dstep(w, 0, 4)) == -2 && en_dstep(w, 0, 2) == 0 && en_dstep(w, 1, 4) == 0,
+                  "the steps' words: step 5 -2, its neighbours none");
+            for (k = 0; k < EN_DSTEP_W; k++)
+                en_set(P_DSTEP0 + k, w[P_DSTEP0 + k]);
+        }
+        en_set(P_DMODE, 1);
+        en_regrow();
+        en_play(1);
+        kick_n = 0, rec_pos = 0;
+        for (i = 0; i + 256u <= n; i += 256u) {
+            uint32_t j;
+            en_render(buf, 256, 2048);
+            for (j = 0; j < 256u; j++)
+                rec[i + j] = (float)(buf[2 * j] + buf[2 * j + 1]) * (0.5f / 8388608.0f);
+            rec_pos = i + 256u;
+        }
+        for (k = 0; k < (int)kick_n; k++) {
+            const uint32_t a = kick_at[k] + 2205u, b = kick_at[k] + 9261u;   /* (50 to 210 ms on) */
+            const int st = (int)(((float)kick_at[k] / (44100.0f * 60.0f / 122.0f / 4.0f)) + 0.5f) & 15;
+            int zc = 0;
+            float f, t0 = -1.0f, t1 = 0.0f;
+            if (b >= rec_pos)
+                break;
+            for (i = a + 1u; i < b; i++)         /* (the crossings, each placed between its two samples) */
+                if ((rec[i - 1] < 0.0f) != (rec[i] < 0.0f)) {
+                    const float t = (float)(i - 1u) + rec[i - 1] / (rec[i - 1] - rec[i]);
+                    if (t0 < 0.0f)
+                        t0 = t;
+                    t1 = t, zc++;
+                }
+            if (zc < 3)
+                continue;
+            f = (float)(zc - 1) * 0.5f / ((t1 - t0) / 44100.0f);
+            if (st == 4 || st == 12)
+                fa += f, na++;
+            else
+                fb += f, nb++;
+        }
+        CHECK(na >= 6 && nb >= 12, "the walk: %d A hits, %d B hits", na, nb);
+        if (na && nb) {
+            const float r = (fb / (float)nb) / (fa / (float)na);
+            printf("  the kick walk: B %.1f Hz, A %.1f Hz (%d, %d hits), a ratio %.3f\n", (double)(fb / (float)nb),
+                   (double)(fa / (float)na), nb, na, (double)r);
+            CHECK(fabsf(r - 1.1225f) < 0.03f, "the walk: B %.1f Hz, A %.1f Hz, a ratio %.3f (a tone: 1.122)",
+                  (double)(fb / (float)nb), (double)(fa / (float)na), (double)r);
+        }
+        for (i = 0; i < 44100u * 2u; i++)        /* (two bars' sound, as a fingerprint) */
+            h1 = h1 * 31u + (uint32_t)(int32_t)(rec[44100u * 4u + i] * 1e6f);
+        /* a step's chance: step 1 at 25% (the code 2), 32 bars */
+        {
+            static int16_t w[P_NPARAMS];
+            en_dstep_put(w, 0, 4, EN_DS_MAKE(-2, 0, 0));
+            en_dstep_put(w, 0, 12, EN_DS_MAKE(-2, 0, 0));
+            en_dstep_put(w, 0, 0, EN_DS_MAKE(0, 2, 0));
+            for (k = 0; k < EN_DSTEP_W; k++)
+                en_set(P_DSTEP0 + k, w[P_DSTEP0 + k]);
+        }
+        kicks = 0;
+        memset(kick_bar, 0, sizeof kick_bar);
+        run(32.0f * 4.0f * 60.0f / 122.0f);
+        printf("  a step at 25%%: %u kicks in 32 bars\n", kicks);
+        CHECK(kicks > 32u * 5u + 2u && kicks < 32u * 5u + 20u, "a step at 25%%: %u kicks in 32 bars (5 sure a bar, ~8 of "
+              "the 25%% one)", kicks);
+        /* the kick lane's sound Deep (1 + 1) under the Tight kit: another kick */
+        en_set(P_DSND, 2);
+        kick_n = 0, rec_pos = 0;
+        run(4.0f);
+        for (i = 0; i + 256u <= 44100u * 6u; i += 256u) {
+            uint32_t j;
+            en_render(buf, 256, 2048);
+            for (j = 0; j < 256u; j++)
+                rec[i + j] = (float)(buf[2 * j] + buf[2 * j + 1]) * (0.5f / 8388608.0f);
+        }
+        for (i = 0; i < 44100u * 2u; i++)
+            h2 = h2 * 31u + (uint32_t)(int32_t)(rec[44100u * 4u + i] * 1e6f);
+        CHECK(h1 != h2, "the kick lane's sound Deep: not the Tight kick");
+        fflush(stdout);
+        _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
+    /* (1.6.0, format 42, the user's, 2026-11-26: "the typical dub kick is not snappy") Punch's Soft zone, left of -50:
+     * the body swells in over -50 - Punch ms on a smooth S, no click. The kick alone, four on the floor (Pattern), each
+     * Punch in turn: -50 (the softest before), -60 (10 ms), -70 (20 ms), -90 (40 ms); Punch 0 too. Each hit's swings
+     * (its half-cycles' peaks) over its first 120 ms: the rise, from the first at 10% of the loudest to the first at 90%;
+     * its start's sharpness, the largest second difference in its first 12 ms against its loudest swing (a pop or a
+     * click is a step there: the smooth S has none); its energy over 400 ms. Then the Kick echo at 100 against 0 (two
+     * runs, the same otherwise): what the echo brings back (its low-pass before its drive, REPORT-kicksend) as much
+     * as -50's, and still not a tick (the first 15 ms of the first repeat under 20% of its 200). In a child */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+        static float rec[44100 * 8], wet_d[44100 * 8];
+        static const int PU[5] = {0, -50, -60, -70, -90};
+        const uint32_t n = sizeof rec / sizeof rec[0];
+        float rise[5], sharp[5], en[5], ret[5], tick[5], dtot[5];
+        int c, e;
+        for (c = 0; c < 5; c++)
+            for (e = 0; e < (c == 1 || c == 3 ? 2 : 1); e++) {
+                float rs[KHITS], sh[KHITS], tot = 0.0f, wet = 0.0f, tk = 0.0f, bd = 0.0f;
+                int nh = 0, k, a, fd[2];
+                uint32_t i, dd = 0;
+                pid_t pe = -1;
+                fresh();
+                en_set(P_MOTION, 0), en_set(P_CHORD, 0), en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_CRACKLE, 0);
+                en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_SWING, 0), en_set(P_TEMPO, 124);
+                en_set(P_DPAT0, (int)(int16_t)(uint16_t)pat("x...x...x...x..."));
+                for (k = 1; k < EN_NDRUM; k++)
+                    en_set(P_DPAT0 + k, 0);
+                en_set(P_DMODE, 1);
+                en_set(P_KPUNCH, PU[c]);
+                en_set(P_KECHO, 0);
+                en_regrow();
+                en_play(1);
+                if (e) {                         /* (the echo: from here two ways, its send 100 in a fork, block by
+                                                  * block: what it adds exactly) */
+                    if (pipe(fd))
+                        break;
+                    fflush(stdout);
+                    if ((pe = fork()) == 0)
+                        en_set(P_KECHO, 100);
+                }
+                kick_n = 0, rec_pos = 0;
+                for (i = 0; i + 256u <= n; i += 256u) {
+                    uint32_t j;
+                    en_render(buf, 256, 2048);
+                    if (pe == 0) {
+                        if (write(fd[1], buf, sizeof buf) != (ssize_t)sizeof buf)
+                            _exit(1);
+                        continue;
+                    }
+                    for (j = 0; j < 256u; j++)
+                        rec[i + j] = (float)(buf[2 * j] + buf[2 * j + 1]) * (0.5f / 8388608.0f);
+                    if (e) {
+                        static int32_t ob[2 * 256];
+                        if (read(fd[0], ob, sizeof ob) != (ssize_t)sizeof ob)
+                            break;
+                        for (j = 0; j < 256u; j++)
+                            wet_d[i + j] = (float)(ob[2 * j] + ob[2 * j + 1]) * (0.5f / 8388608.0f) - rec[i + j];
+                    }
+                    rec_pos = i + 256u;
+                }
+                if (pe == 0)
+                    _exit(0);
+                if (e) {                         /* (the echo's returns against the dry; each hit's first repeat, from
+                                                  * the hit's first sample: its first 15 ms against its 200) */
+                    waitpid(pe, 0, 0);
+                    close(fd[0]);
+                    close(fd[1]);
+                    dd = (uint32_t)(en_echo_ms * 44.1f + 0.5f);
+                    for (i = 0; i < n; i++)
+                        wet += wet_d[i] * wet_d[i];
+                    for (k = 2; k < (int)kick_n; k++) {
+                        const uint32_t o = kick_at[k] + dd;   /* (the hit within its block: the first 15 ms and the
+                                                  * block's 6 against the rest of the 200) */
+                        if (o + 8820u >= n || dd < 8820u)
+                            break;
+                        for (i = o; i < o + 8820u; i++)
+                            if (i < o + 918u)
+                                tk += wet_d[i] * wet_d[i];
+                            else
+                                bd += wet_d[i] * wet_d[i];
+                    }
+                    ret[c] = 10.0f * log10f((wet + 1e-20f) / (dtot[c] + 1e-20f));
+                    tick[c] = dd < 8820u ? -1.0f : tk / (tk + bd + 1e-20f);
+                    continue;
+                }
+                dtot[c] = 0.0f;
+                for (i = 0; i < n; i++)
+                    dtot[c] += rec[i] * rec[i];
+                for (k = 2; k < (int)kick_n; k++) {
+                    const uint32_t o = kick_at[k], w = 5292u;   /* (its first 120 ms) */
+                    float pk = 0.0f, tp[64], vp[64], d2 = 0.0f, t10 = -1.0f, t90 = -1.0f;
+                    int np = 0, q;
+                    uint32_t z = o;
+                    if (o + 17640u >= n)
+                        break;
+                    for (i = o + 1u; i < o + w && np < 64; i++)   /* (its swings: each half-cycle's peak) */
+                        if ((rec[i - 1] < 0.0f) != (rec[i] < 0.0f) || i + 1u == o + w) {
+                            float m = 0.0f;
+                            uint32_t at = z;
+                            for (a = (int)z; a < (int)i; a++)
+                                if (fabsf(rec[a]) > m)
+                                    m = fabsf(rec[a]), at = (uint32_t)a;
+                            tp[np] = (float)(at - o) / 44.1f, vp[np++] = m;
+                            if (m > pk)
+                                pk = m;
+                            z = i;
+                        }
+                    for (q = 0; q < np; q++) {
+                        if (t10 < 0.0f && vp[q] >= 0.1f * pk)
+                            t10 = tp[q];
+                        if (t90 < 0.0f && vp[q] >= 0.9f * pk)
+                            t90 = tp[q];
+                    }
+                    for (i = o + 2u; i < o + 529u; i++) {   /* (the start's sharpest bend, its first 12 ms) */
+                        const float b2 = fabsf(rec[i] - 2.0f * rec[i - 1] + rec[i - 2]);
+                        if (b2 > d2)
+                            d2 = b2;
+                    }
+                    for (i = o; i < o + 17640u; i++)
+                        tot += rec[i] * rec[i];
+                    rs[nh] = t90 - t10, sh[nh++] = d2 / (pk + 1e-20f);
+                }
+                for (k = 1; k < nh; k++) {       /* (the medians) */
+                    const float r_ = rs[k], s_ = sh[k];
+                    for (a = k; a > 0 && rs[a - 1] > r_; a--)
+                        rs[a] = rs[a - 1];
+                    rs[a] = r_;
+                    for (a = k; a > 0 && sh[a - 1] > s_; a--)
+                        sh[a] = sh[a - 1];
+                    sh[a] = s_;
+                }
+                rise[c] = nh ? rs[nh / 2] : -1.0f, sharp[c] = nh ? sh[nh / 2] : 1.0f;
+                en[c] = nh ? tot / (float)nh : 0.0f;
+                CHECK(nh >= 10, "Punch %d: %d hits", PU[c], nh);
+            }
+        printf("  the kick's rise (10%% to 90%% of its swings), its start's sharpest bend, its energy a hit:\n");
+        for (c = 0; c < 5; c++)
+            printf("    Punch %3d: %5.1f ms  %.4f  %+.1f dB\n", PU[c], (double)rise[c], (double)sharp[c],
+                   10.0 * log10((double)(en[c] / en[1])));
+        CHECK(rise[0] < 5.5f && rise[1] < 5.5f, "Punch 0 and -50 as before: at their loudest at once (%.1f, %.1f ms)",
+              (double)rise[0], (double)rise[1]);
+        CHECK(rise[2] >= 3.0f && rise[2] <= 10.0f, "Punch -60 (10 ms): its rise %.1f ms (want 3 to 10)", (double)rise[2]);
+        CHECK(rise[3] >= 8.0f && rise[3] <= 18.0f, "Punch -70 (20 ms): its rise %.1f ms (want 8 to 18)", (double)rise[3]);
+        CHECK(rise[4] >= 15.0f && rise[4] <= 34.0f, "Punch -90 (40 ms): its rise %.1f ms (want 15 to 34)", (double)rise[4]);
+        for (c = 2; c < 5; c++) {
+            CHECK(sharp[c] < 0.5f * sharp[1], "Punch %d: no click, its start's bend %.4f (want under half -50's %.4f)",
+                  PU[c], (double)sharp[c], (double)sharp[1]);
+            CHECK(fabsf(10.0f * log10f(en[c] / en[1])) < 1.0f, "Punch %d: as loud as -50 (%+.2f dB, want within 1)", PU[c],
+                  10.0 * log10((double)(en[c] / en[1])));
+        }
+        printf("  the kick's echo at 100: -50 %.1f dB, -70 %.1f dB against the dry; the first repeat's first 15 ms %.1f%%, "
+               "%.1f%%\n", (double)ret[1], (double)ret[3], 100.0 * (double)tick[1], 100.0 * (double)tick[3]);
+        CHECK(fabsf(ret[3] - ret[1]) < 3.0f, "the soft kick's echo as present as -50's: %.1f against %.1f dB", (double)ret[3],
+              (double)ret[1]);
+        CHECK(tick[3] >= 0.0f && tick[3] < 0.25f, "the soft kick's echo not a tick: %.1f%% (want under 25%%: its first 15 ms "
+              "and up to a block before)", 100.0 * (double)tick[3]);
+        fflush(stdout);
+        _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
+
+    /* (1.5.1, the user's: "even at the cost of modifying existing pieces") each kit its own rim and clap. The lane
+     * alone (Pattern, steps 1 and 9: x...|....|x...|...., step 9 a fifth up), the lane's sound each kit in turn; each
+     * hit A-weighted (an approximate A filter: first-order sections, bilinear), its energy, its share in four bands
+     * (under 500 Hz, to 2 kHz, to 6 kHz, above), its brightness (the RMS frequency, from the difference's energy
+     * against the signal's) and the time to 90% of its energy. Checked: each kit's loudness within 2 dB of what the
+     * old engine gave in this same test (OLD_DBA: the same sound in every kit but for the kit's gain); every pair
+     * of kits apart (a band shape 3 dB apart, or a brightness 25% apart, or a length 40% apart: the old engine's are
+     * the same sound and fail); the fifth up brighter on every kit's (the step's pitch still moves them). In a child:
+     * the engine's random streams left for the tests after */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+        static float rec[44100 * 10], ra[44100 * 10];
+        static const float OLD_DBA[2][EN_NKIT] = {{-57.1f, -61.8f, -54.5f, -58.3f, -57.1f},   /* (the old engine's here) */
+                                                  {-44.8f, -48.6f, -41.9f, -46.0f, -44.3f}};
+        static const char *const LN[2] = {"rim", "clap"};
+        const uint32_t n = sizeof rec / sizeof rec[0];
+        float sh[2][EN_NKIT][4], br[2][EN_NKIT], t9[2][EN_NKIT];
+        int lane, k, k2;
+        for (lane = 0; lane < 2; lane++)
+            for (k = 0; k < EN_NKIT; k++) {
+                const int d = 3 + lane;
+                const uint32_t win = lane ? 22050u : 8820u;   /* (0.5 s a clap, 0.2 s a rim) */
+                double e0 = 0.0, ed[2] = {0.0, 0.0}, ex[2] = {0.0, 0.0}, bs[4] = {0, 0, 0, 0};
+                double t90 = 0.0;
+                int nh[2] = {0, 0}, h, q;
+                uint32_t i;
+                static int16_t w[P_NPARAMS];
+                fresh();
+                en_set(P_MOTION, 0), en_set(P_CHORD, 0), en_set(P_PINGS, 0), en_set(P_BASS, 0), en_set(P_CRACKLE, 0);
+                en_set(P_ECHO, 0), en_set(P_REVERB, 0), en_set(P_CLOUD, 0), en_set(P_SWING, 0);
+                for (q = 0; q < EN_NDRUM; q++)
+                    en_set(P_DPAT0 + q, q == d ? (int)(int16_t)(uint16_t)pat("x.......x.......") : 0);
+                en_set(P_DCH0 + d, 100);
+                en_set(P_DACC0 + d, 0);
+                en_set(P_KIT, 0);
+                en_set(P_DSND, (k + 1) << 3 * d);
+                memset(w, 0, sizeof w);
+                en_dstep_put(w, d, 8, EN_DS_MAKE(7, 0, 0));
+                for (q = 0; q < EN_DSTEP_W; q++)
+                    en_set(P_DSTEP0 + q, w[P_DSTEP0 + q]);
+                en_set(P_DMODE, 1);
+                en_regrow();
+                en_play(1);
+                rc_n[lane] = 0, rec_pos = 0;
+                for (i = 0; i + 256u <= n; i += 256u) {
+                    uint32_t j;
+                    en_render(buf, 256, 2048);
+                    for (j = 0; j < 256u; j++)
+                        rec[i + j] = (float)(buf[2 * j] + buf[2 * j + 1]) * (0.5f / 8388608.0f);
+                    rec_pos = i + 256u;
+                }
+                {   /* the A filter: high-passes at 20.6 (twice), 107.7 and 737.9 Hz, low-passes at 12194 (twice) */
+                    static const double FC[6] = {20.6, 20.6, 107.7, 737.9, 12194.0, 12194.0};
+                    double x1[6] = {0, 0, 0, 0, 0, 0}, y1[6] = {0, 0, 0, 0, 0, 0};
+                    for (i = 0; i < rec_pos; i++) {
+                        double x = (double)rec[i];
+                        for (q = 0; q < 6; q++) {
+                            const double K = tan(3.14159265358979 * FC[q] / 44100.0), a1 = (K - 1.0) / (K + 1.0);
+                            const double y = q < 4 ? (x - x1[q]) / (1.0 + K) - a1 * y1[q]
+                                                   : K * (x + x1[q]) / (1.0 + K) - a1 * y1[q];
+                            x1[q] = x, y1[q] = y, x = y;
+                        }
+                        ra[i] = (float)(x * 1.2589);    /* (+2 dB: 0 at 1 kHz, about) */
+                    }
+                }
+                for (h = 0; h < (int)rc_n[lane]; h++) {   /* each hit: step 1 (0) or 9 (+7) */
+                    const uint32_t a = rc_at[lane][h], b = a + win;
+                    const int up = (int)(((float)a / (44100.0f * 60.0f / 122.0f / 4.0f)) + 0.5f) & 8;
+                    double e = 0.0, de = 0.0, c = 0.0, l1 = 0.0, l2 = 0.0, l3 = 0.0, pv = 0.0;
+                    if (a < 44100u || b >= rec_pos)
+                        continue;
+                    for (i = a; i < b; i++)
+                        e += (double)ra[i] * (double)ra[i], de += ((double)rec[i] - pv) * ((double)rec[i] - pv),
+                        ex[up != 0] += (double)rec[i] * (double)rec[i], pv = (double)rec[i];
+                    ed[up != 0] += de;
+                    if (up) {
+                        nh[1]++;
+                        continue;
+                    }
+                    nh[0]++, e0 += e;
+                    for (i = a; i < b; i++) {        /* (its bands: one-poles at 500 Hz, 2 kHz, 6 kHz) */
+                        const double x = (double)rec[i];
+                        l1 += 0.0688 * (x - l1), l2 += 0.2481 * (x - l2), l3 += 0.5752 * (x - l3);
+                        bs[0] += l1 * l1, bs[1] += (l2 - l1) * (l2 - l1), bs[2] += (l3 - l2) * (l3 - l2),
+                        bs[3] += (x - l3) * (x - l3);
+                        c += (double)ra[i] * (double)ra[i];
+                        if (c < 0.9 * e)
+                            t90 += 1.0 / 44100.0;
+                    }
+                }
+                CHECK(nh[0] >= 3 && nh[1] >= 3, "the %s, %s: %d hits at 0, %d a fifth up", LN[lane], EN_KIT_NAME[k],
+                      nh[0], nh[1]);
+                if (nh[0] < 1 || nh[1] < 1)
+                    continue;
+                {
+                    const float dba = (float)(10.0 * log10(e0 / (double)nh[0] / 44100.0 + 1e-30));
+                    const double tot = bs[0] + bs[1] + bs[2] + bs[3] + 1e-30;
+                    br[lane][k] = (float)(44100.0 / 3.14159265 * asin(fmin(1.0, 0.5 * sqrt(ed[0] / (ex[0] + 1e-30)))));
+                    t9[lane][k] = (float)(t90 / (double)nh[0]);
+                    for (q = 0; q < 4; q++)
+                        sh[lane][k][q] = (float)(10.0 * log10(bs[q] / tot + 1e-12));
+                    {
+                        const float bu = (float)(44100.0 / 3.14159265 * asin(fmin(1.0, 0.5 * sqrt(ed[1] / (ex[1] + 1e-30)))));
+                        printf("  the %s, %s: %.1f dB(A) a hit (the old %.1f), bright %.0f Hz (a fifth up %.0f), 90%% in "
+                               "%.0f ms, bands %.0f %.0f %.0f %.0f dB\n", LN[lane], EN_KIT_NAME[k], (double)dba,
+                               (double)OLD_DBA[lane][k], (double)br[lane][k], (double)bu, (double)(t9[lane][k] * 1000.0f),
+                               (double)sh[lane][k][0], (double)sh[lane][k][1], (double)sh[lane][k][2], (double)sh[lane][k][3]);
+                        CHECK(fabsf(dba - OLD_DBA[lane][k]) < 2.0f, "the %s, %s: %.1f dB(A), the old %.1f", LN[lane],
+                              EN_KIT_NAME[k], (double)dba, (double)OLD_DBA[lane][k]);
+                        CHECK(bu > br[lane][k] * 1.12f, "the %s, %s: a fifth up not brighter (%.0f Hz, at 0 %.0f)",
+                              LN[lane], EN_KIT_NAME[k], (double)bu, (double)br[lane][k]);
+                    }
+                }
+            }
+        for (lane = 0; lane < 2; lane++)
+            for (k = 0; k < EN_NKIT; k++)
+                for (k2 = k + 1; k2 < EN_NKIT; k2++) {
+                    float dsh = 0.0f, rb, rt;
+                    int q;
+                    for (q = 0; q < 4; q++)
+                        dsh += (sh[lane][k][q] - sh[lane][k2][q]) * (sh[lane][k][q] - sh[lane][k2][q]);
+                    dsh = sqrtf(dsh * 0.25f);
+                    rb = fmaxf(br[lane][k], br[lane][k2]) / fmaxf(fminf(br[lane][k], br[lane][k2]), 1.0f);
+                    rt = fmaxf(t9[lane][k], t9[lane][k2]) / fmaxf(fminf(t9[lane][k], t9[lane][k2]), 1e-4f);
+                    CHECK(dsh > 3.0f || rb > 1.25f || rt > 1.4f, "the %s: %s and %s alike (bands %.1f dB apart, "
+                          "brightness x%.2f, length x%.2f)", LN[lane], EN_KIT_NAME[k], EN_KIT_NAME[k2], (double)dsh,
+                          (double)rb, (double)rt);
+                }
+        fflush(stdout);
+        _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
     }
 
     /* the effects grid: each effect alone, then all sixteen at once, then let go: no NaN, under full scale,
@@ -1882,7 +2946,7 @@ int main(void)
     {
         int d, heard[EN_NNLDEST], inr = 1;
         float mx[EN_NNLDEST][EN_NNLDEST];
-        for (d = 0; d < EN_NNLDEST; d++) {
+        for (d = 0; d < EN_NLD_PAN; d++) {       /* (the three before format 40's Pan: below, apart) */
             int k, j;
             fresh();
             en_seed(4);
@@ -1894,11 +2958,11 @@ int main(void)
             en_set(P_NROOM, 90);
             en_set(P_NLDEST, d);
             en_play(1);
-            for (j = 0; j < EN_NNLDEST; j++)
+            for (j = 0; j < EN_NLD_PAN; j++)
                 mx[d][j] = 0.0f;
             for (k = 0; k < 600; k++) {          /* (about 3.5 s) */
                 en_render(buf, 256, 2048);
-                for (j = 0; j < EN_NNLDEST; j++)
+                for (j = 0; j < EN_NLD_PAN; j++)
                     mx[d][j] = fmaxf(mx[d][j], fabsf(en_nlfo_at[j]));
                 if (0.8f + en_nlfo_at[EN_NLD_TONE] > 1.0001f || 0.8f + en_nlfo_at[EN_NLD_TONE] < -1.0001f ||
                     0.9f + en_nlfo_at[EN_NLD_AIR] > 1.0001f || 0.9f + en_nlfo_at[EN_NLD_AIR] < -0.0001f)
@@ -1921,13 +2985,42 @@ int main(void)
         en_set(P_NLDEST, 0);
     }
 
-    /* every setting at its extremes: still bounded */
+    /* every setting at its extremes: still bounded. (Format 40: the values 40 added, at the ends of their knobs, apart
+     * in a child: the chord's Loop figure, all at max; here the knobs' old ends, the random streams the tests after
+     * expect) */
+    {
+        pid_t pid;
+        int st_c = 0, f0 = fails, p;
+        fflush(stdout);
+        if ((pid = fork()) == 0) {
+            fresh();
+            en_play(1);
+            for (p = 0; p < P_NPARAMS; p++)
+                en_set(p, en_param_info(p)->hi);
+            en_set(P_MIDI, 1);
+            peak = 0.0f;
+            run(30.0f);
+            CHECK(!bad && peak < 1.0f, "all at max, the chord's Loop figure, the noise's Pan: peak %f", (double)peak);
+            en_set(P_CVOICE, 0);
+            run(30.0f);
+            CHECK(!bad && peak < 1.0f, "all at max, the Loop, saws: peak %f", (double)peak);
+            en_set(P_NLRATE, -2);                /* (and the noise's Pan at its fastest) */
+            run(10.0f);
+            CHECK(!bad && peak < 1.0f, "all at max, the noise panned a round a negra: peak %f", (double)peak);
+            printf("  a minute at max, the chord's Loop figure, the noise's Pan: peak %.3f\n", (double)peak);
+            fflush(stdout);
+            _exit(fails != f0);
+        }
+        waitpid(pid, &st_c, 0);
+        if (!WIFEXITED(st_c) || WEXITSTATUS(st_c))
+            fails++;
+    }
     {
         int p;
         fresh();
         en_play(1);
         for (p = 0; p < P_NPARAMS; p++)
-            en_set(p, en_param_info(p)->hi);
+            en_set(p, p == P_STABS ? EN_STAB_NCOUNT : p == P_NLDEST ? EN_NLD_AIR : en_param_info(p)->hi);
         en_set(P_MIDI, 1);
         peak = 0.0f;
         run(30.0f);
@@ -1937,7 +3030,7 @@ int main(void)
         CHECK(!bad && peak < 1.0f, "all at max, saws: peak %f", (double)peak);
         printf("  a minute at max: peak %.3f\n", (double)peak);
         for (p = 0; p < P_NPARAMS; p++)
-            en_set(p, en_param_info(p)->lo);
+            en_set(p, p == P_NLRATE ? 0 : en_param_info(p)->lo);   /* (format 40's fast rates: the Pan's test) */
         run(30.0f);
         CHECK(!bad, "all at min: NaN");
     }
@@ -2234,6 +3327,162 @@ int main(void)
                                                   * hats not sent, but their echo's feedback pushed while it's held, as
                                                   * every throw's: their tail longer, not checked) */
         }
+    }
+    /* (1.5.1, the user's: the Kick strip's Echo and Plate made no difference) the kick's and the bass's sends a driven
+     * copy, so the echo (its input high-passed at ~350 Hz) hears them: the part alone (piece 0, the bass its Sub), its
+     * send at 100 against 0 (the bass's Plate against its recipe's 50), from here two ways (a fork, block by block over
+     * a pipe): what the send adds, its 200 Hz-2 kHz against the part's dry energy, over what the clean part gave (MIN:
+     * between before and now; the dry itself the same either way, to the bit) */
+    {
+        static const uint8_t SN[4] = {P_KECHO, P_KPLATE, P_BECHO, P_BPLATE};
+        static const uint32_t AL[4] = {EN_M_KICK, EN_M_KICK, EN_M_BASS, EN_M_BASS};
+        static const char *const NM[4] = {"kick's echo", "kick's plate", "bass's echo", "bass's plate"};
+        static const double MIN[4] = {-38.0, -35.7, -43.0, -53.0};   /* (dB: the clean part gave -44.5, -37.7, -50.4,
+                                                  * -66.0; the driven copy -33.0, -33.7, -36.1, -40.2; the kick's echo pre-filtered, 1.5.1: -31.0) */
+        int16_t pp[P_NPARAMS];
+        uint16_t pl;
+        unsigned k;
+        int q;
+        for (q = 0; q < 4; q++) {
+            int fd[2], b, j;
+            pid_t pid;
+            double wet = 0.0, dry = 0.0;
+            float l1 = 0.0f, l2 = 0.0f, l3 = 0.0f;
+            static int32_t ob[2 * 256];
+            fresh();
+            en_piece(0, pp, &pl);
+            for (k = 0; k < P_NPARAMS; k++)
+                if (k != P_TUNE && k != P_MIDI)
+                    en_set((int)k, pp[k]);
+            en_pool(pl);
+            en_set(SN[q], q == 3 ? 50 : 0);
+            en_seed(5);
+            en_regrow();
+            en_mute(0x3Fu & ~AL[q]);
+            en_play(1);
+            run(2.0f);
+            fflush(stdout);
+            if (pipe(fd))
+                break;
+            pid = fork();
+            if (pid == 0)
+                en_set(SN[q], 100);
+            for (b = 0; b < 6 * 172; b++) {
+                en_render(buf, 256, 2048);
+                if (pid == 0) {
+                    if (write(fd[1], buf, sizeof buf) != (ssize_t)sizeof buf)
+                        _exit(1);
+                    continue;
+                }
+                if (read(fd[0], ob, sizeof ob) != (ssize_t)sizeof ob)
+                    break;
+                for (j = 0; j < 256; j++) {
+                    const float x = (float)(buf[2 * j] + buf[2 * j + 1]) * (0.5f / 8388608.0f),
+                                d = (float)(ob[2 * j] + ob[2 * j + 1]) * (0.5f / 8388608.0f) - x;
+                    float h;
+                    l1 += 0.25f * (d - l1);      /* (~2 kHz) */
+                    l2 += 0.028f * (l1 - l2);    /* (~200 Hz, twice: the lows out) */
+                    h = l1 - l2;
+                    l3 += 0.028f * (h - l3);
+                    h -= l3;
+                    wet += (double)(h * h);
+                    dry += (double)(x * x);
+                }
+            }
+            if (pid == 0)
+                _exit(0);
+            waitpid(pid, 0, 0);
+            close(fd[0]);
+            close(fd[1]);
+            en_mute(0);
+            printf("  the %s at 100: what it adds, 200 Hz-2 kHz, %.1f dB against the dry\n", NM[q],
+                   10.0 * log10((wet + 1e-20) / (dry + 1e-20)));
+            CHECK(dry > 1.0 && 10.0 * log10((wet + 1e-20) / (dry + 1e-20)) > MIN[q], "the %s at 100: %.1f dB against the dry (want over %.0f)",
+                  NM[q], 10.0 * log10((wet + 1e-20) / (dry + 1e-20)), MIN[q]);
+        }
+    }
+    /* (1.5.1, the user's: the kick's echo "only the high initial kick is repeated, which is annoying") the kick's echo
+     * its body, not its click: the kick alone (piece 0), single hits (unmuted for one, then muted again: its repeats
+     * apart), its Echo at 100 against 0 from here two ways (a fork, block by block). Of each of its first three repeats
+     * (on the echo's time after the hit), the share of the first 15 ms in the repeat's first 200 ms: the tick. 9ba96a4's
+     * driven copy gave 44.8% (the click and the sweep's top through the echo's wall), the pre-filtered one 14.4% */
+    {
+        int16_t pp[P_NPARAMS];
+        uint16_t pl;
+        unsigned k;
+        int fd[2], b, j, armed = 0, nh = 0, q;
+        uint32_t kw = 0, t0 = 0, dd = 0, pos = 0, an = 0;
+        double tk = 0.0, bd = 0.0;
+        pid_t pid;
+        static int32_t ob[2 * 256];
+        fresh();
+        en_piece(0, pp, &pl);
+        for (k = 0; k < P_NPARAMS; k++)
+            if (k != P_TUNE && k != P_MIDI)
+                en_set((int)k, pp[k]);
+        en_pool(pl);
+        en_set(P_MIDI, 1);
+        en_set(P_KECHO, 0);
+        en_set(P_KPLATE, 0);
+        en_seed(5);
+        en_regrow();
+        en_mute(0x3Fu);
+        en_play(1);
+        run(2.0f);
+        fflush(stdout);
+        if (pipe(fd) == 0) {
+            pid = fork();
+            if (pid == 0)
+                en_set(P_KECHO, 100);
+            for (b = 0; b < 26 * 172; b++, pos += 256) {
+                if (!armed && b % (4 * 172) == 100) {   /* (every ~4 s: the kick let in for one hit) */
+                    en_mute(0x3Fu & ~EN_M_KICK);
+                    armed = 1, kw = kicks;
+                }
+                en_render(buf, 256, 2048);
+                if (armed && kicks != kw) {
+                    en_mute(0x3Fu);
+                    armed = 0, an = 1;
+                }
+                if (pid == 0) {
+                    if (write(fd[1], buf, sizeof buf) != (ssize_t)sizeof buf)
+                        _exit(1);
+                    continue;
+                }
+                if (read(fd[0], ob, sizeof ob) != (ssize_t)sizeof ob)
+                    break;
+                for (j = 0; j < 256; j++) {
+                    const float x = (float)(buf[2 * j] + buf[2 * j + 1]) * (0.5f / 8388608.0f),
+                                d = (float)(ob[2 * j] + ob[2 * j + 1]) * (0.5f / 8388608.0f) - x;
+                    const uint32_t i = pos + (uint32_t)j;
+                    if (an == 1 && fabsf(x) > 1e-6f) {   /* (the hit's first sample: the dry's, alone) */
+                        t0 = i, dd = (uint32_t)(en_echo_ms * 44.1f + 0.5f), an = 2, nh++;
+                        continue;
+                    }
+                    if (an == 2) {
+                        for (q = 1; q <= 3; q++) {
+                            const uint32_t o = t0 + (uint32_t)q * dd;
+                            if (i >= o && i < o + 662u)
+                                tk += (double)(d * d);
+                            else if (i >= o + 662u && i < o + (dd < 8820u ? dd : 8820u))
+                                bd += (double)(d * d);
+                        }
+                        if (i > t0 + 3u * dd + 8820u)
+                            an = 0;      /* (its three repeats done) */
+                    }
+                }
+            }
+            if (pid == 0)
+                _exit(0);
+            waitpid(pid, 0, 0);
+            close(fd[0]);
+            close(fd[1]);
+        }
+        en_mute(0);
+        printf("  the kick's echo at 100: %d single hits, their first three repeats' first 15 ms %.1f%% of their 200\n", nh,
+               100.0 * tk / (tk + bd + 1e-30));
+        CHECK(nh >= 4 && tk + bd > 1e-6 && tk / (tk + bd) < 0.2, "the kick's echo a tick: %d hits, the first 15 ms %.1f%% (want under 20%%)",
+              nh, 100.0 * tk / (tk + bd + 1e-30));
     }
     {   /* the rumble's bed the same with the kick's Low cut on: the kick alone, under ~60 Hz, the rumble's share (on less
          * off) with the cut at 100 as without it */

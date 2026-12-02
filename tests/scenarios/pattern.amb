@@ -8,7 +8,7 @@ tap SEQ
 tap SEQ
 wait 400
 expect view 16
-said Pattern page, kit Tight: Lane Kick, Accent 50, Chance 100%, Play Auto
+said Pattern page, Kick sound Tight: Lane Kick, Accent 50, Chance 100%, Play Auto
 tapkey w3
 wait 200
 said Step 4 on

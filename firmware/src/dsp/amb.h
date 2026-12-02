@@ -182,8 +182,43 @@ enum {
      * phrase's line); 0 every 4-14, over 2-5, as before 35 (an older save's piece you changed keeps it). Each piece's
      * own, on no knob */
     P_SWEEP,
+    /* (format 38, the user's: the Pattern page's steps their own) each drum lane's sound, a kit's (Tight .. Dusty),
+     * 3 bits a lane (lane d at bit 3d): 0 the piece's Kit (P_KIT), 1..5 kit 0..4 (ALGORITHM on the Pattern page; the
+     * Drums pages' ALGORITHM sets the kit and every lane back to 0). Then every step's own, 11 bits a step packed
+     * across 55 words (lane d's step s at bit 11 (16d + s), EN_DS_*): its pitch, its chance, its sound. All 0, a step
+     * as it was (and as 37 and older read): the lane's chance and sound, no pitch. The recipes leave them 0 (PIECES
+     * lists none: zeros, and its prints unchanged) */
+    P_DSND,
+    P_DSTEP0,
+    /* (format 39, the user's: "on Q-Loop the filter at about 40 suits the piece") SELECT's DJ filter, the piece's own:
+     * -50 (shut, a low-pass) .. 0 Off .. 50 (open, a high-pass), as EN_MAC_FILTER (en_macro's) takes it; saved with the
+     * piece, set again when the piece is chosen (the engine's sweep eased, ~120 ms: no click). Every recipe's 0 (Off),
+     * as 37 and 38 read it */
+    P_DJF = P_DSTEP0 + 55,
+    /* (1.6.0, format 41, the user's: Quadrant Dub I's dissolve, the strikes shorter and fainter as the noise rises) the
+     * glide pages, the chord's (ENV after its LFO) and the noise's (SAVE after its LFO): one knob moved one way across
+     * the song's main, the engine's alone (the piece's value never written). Its Target (EN_CGT_NAME, EN_NGT_NAME), its
+     * Amount (0 none .. 100: a share of the room left to the knob's end that way, the user's, 2026-11-25; a Wander's,
+     * how far either way, in its steps; 0 the page inert), its Direction (0 Fall, 1 Rise, 2 Wander) and its Span
+     * (EN_GSPAN_NAME: the main; the main and the outro; the main's first half or its second; a Wander's Period,
+     * EN_GPERIOD). Fall and Rise in Song and Set only (Endless has no main); a Wander, Endless too. All 0 in every recipe, and as 40 and older read them */
+    P_CGTGT, P_CGAMT, P_CGDIR, P_CGSPAN,
+    P_NGTGT, P_NGAMT, P_NGDIR, P_NGSPAN,
     P_NPARAMS
 };
+/* a step's 11 bits (en_dstep): bits 0-4 its pitch in semitones, two's complement (-12..+12 used); 5-7 its chance (0 the
+ * lane's; 1..7 EN_DS_CH's %); 8-10 its sound (0 the lane's; 1..5 kit 0..4). (Its accent stays P_DACC0's bit) */
+#define EN_DSTEP_W 55
+#define EN_DS_PITCH(f) ((int)(((f) & 31) ^ 16) - 16)
+#define EN_DS_CHN(f) ((f) >> 5 & 7)
+#define EN_DS_SND(f) ((f) >> 8 & 7)
+#define EN_DS_MAKE(p, c, s) ((((p) & 31) | (c) << 5 | (s) << 8) & 0x7FF)
+#define EN_DS_NCH 8
+#define EN_DS_PMAX 12
+extern const uint8_t EN_DS_CH[EN_DS_NCH];      /* the step chances, % (0: the lane's) */
+int en_dstep(const int16_t *par, int d, int st);   /* lane d's step st's 11 bits, from a piece's values */
+void en_dstep_put(int16_t *par, int d, int st, int f);   /* and written (the one or two words it spans) */
+int en_dlane_kit(const int16_t *par, int d);    /* lane d's sound as it plays: a kit, 0..4 */
 typedef struct {
     const char *name;
     int16_t lo, hi, def;
@@ -320,6 +355,10 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
 #define EN_NPV 5
 #define EN_NBV 5
 #define EN_NKIT 5
+/* (1.6.0, format 42, the user's: the dub kick "not snappy") the kick's Punch left of -50, its Soft zone: the body
+ * swells in over -50 - Punch ms (1 at -51 .. 40 at -90), no click (amb.c's drum_fire) */
+#define EN_KSOFT (-50)
+#define EN_KSOFT_LO (-90)
 extern const char *const EN_CV_NAME[EN_NCV], *const EN_PV_NAME[EN_NPV], *const EN_BV_NAME[EN_NBV],
     *const EN_KIT_NAME[EN_NKIT];
 
@@ -420,14 +459,36 @@ extern volatile float en_lfo_now, en_lfo_reach;   /* (1.4.0, the user's) the cho
 #define EN_NCLDEST 3                             /* (1.4.0) the chord's LFO's destinations: its Cutoff, Reso, Colour */
 enum { EN_CLD_CUTOFF, EN_CLD_RESO, EN_CLD_COLOUR };
 extern const char *const EN_CLDEST_NAME[EN_NCLDEST];
-#define EN_NNLDEST 3                             /* (1.4.0) the noise's LFO's destinations: its Filter, Tone, Air */
-enum { EN_NLD_FILTER, EN_NLD_TONE, EN_NLD_AIR };
+#define EN_NNLDEST 4                             /* (1.4.0) the noise's LFO's destinations: its Filter, Tone, Air;
+                                                  * (1.6.0, format 40) Pan, its place left and right */
+enum { EN_NLD_FILTER, EN_NLD_TONE, EN_NLD_AIR, EN_NLD_PAN };
 extern const char *const EN_NLDEST_NAME[EN_NNLDEST];
 extern volatile float en_nlfo_at[EN_NNLDEST];    /* (1.4.0, for tests) what the noise's LFO puts on each now: the
                                                   * Filter its swing (0..2 of the reach), Tone -1..1 and Air 0..1 of
-                                                  * their knob */
+                                                  * their knob; (format 40) Pan the place, -1 left .. 1 right */
 extern volatile float en_nlfo_now, en_nlfo_reach;   /* (1.4.0) the noise's LFO and drift now and how far they reach
                                                   * (0..2: a quarter of Tone's or Air's sweep a unit, its moving knob) */
+/* (1.6.0, format 41, the user's) the glide pages: the chord's (0) and the noise's (1) glide's targets, each a knob of
+ * the piece's (en_glide_par); and, for the UI and the tests, how far across its span the song is (0..1) and what it
+ * puts on its target's knob now, in the knob's steps (eased, as heard) */
+#define EN_NCGT 5
+enum { EN_CGT_CUTOFF, EN_CGT_RESO, EN_CGT_COLOUR, EN_CGT_DECAY, EN_CGT_LEVEL };
+extern const char *const EN_CGT_NAME[EN_NCGT];
+#define EN_NNGT 5                                /* (the noise's: its Filter, Tone, Air, Level; Width, the user's: its
+                                                  * spread, the ping-pong's reach with it, from the middle out or back) */
+enum { EN_NGT_FILTER, EN_NGT_TONE, EN_NGT_AIR, EN_NGT_LEVEL, EN_NGT_WIDTH };
+extern const char *const EN_NGT_NAME[EN_NNGT];
+#define EN_NGSPAN 4
+enum { EN_GS_MAIN, EN_GS_END, EN_GS_FIRST, EN_GS_SECOND };
+extern const char *const EN_GSPAN_NAME[EN_NGSPAN];
+#define EN_NGDIR 3                               /* (Direction: Fall, Rise; the user's, 2026-11-25: Wander, a slow
+                                                  * random walk around the piece's value, Endless too, KNOB 4 then its
+                                                  * Period in bars: EN_GPERIOD, in Span's value) */
+enum { EN_GD_FALL, EN_GD_RISE, EN_GD_WANDER };
+extern const uint8_t EN_GPERIOD[EN_NGSPAN];
+void en_glide_walk(int k, float *w4, float *ph);   /* (a Wander's places: two past, from, to; how far from -> to) */
+extern volatile float en_glide_x[2], en_glide_o[2], en_glide_w[2];   /* (en_glide_w: a Wander's place, -1..1) */
+int en_glide_par(int k, int t);                  /* glide k's target t: the knob it moves (a parameter) */
 extern volatile uint32_t en_stab_turns;          /* (1.4.0) the stabs' pattern's turns so far (for tests: Vary) */
 extern volatile uint32_t en_vary_turns[4];       /* (1.4.0, for tests) the pings', the bass's, the drums' and the noise's
                                                   * changes so far (their Vary) */
@@ -470,8 +531,31 @@ int en_chord_tones(uint32_t pool, int root, int deg, int *pcs);
 void en_voicing(uint32_t pool, int deg, int shape, int *iv);
 const char *en_chord_name(const int *pcs, int n, char *buf);   /* "Em7", "Dsus4", "C" ... */
 uint32_t en_groove(int g);                     /* the bass's pattern g (the engine's: Drone, Offbeat, Dotted, Roller,
-                                                * Sync): bit i, a note on step i */
-int en_groove_pat(int knob);                   /* the Groove knob (Drone, Offbeat, Dotted, Sync, Roller): its pattern */
+                                                * Sync, Quadrant): bit i, a note on step i */
+int en_groove_pat(int knob);                   /* the Groove knob (Drone, Offbeat, Dotted, Sync, Roller, Quadrant): its
+                                                * pattern */
+#define EN_STAB_NCOUNT 6                         /* (format 40) the chord's Density: counts 1..6, then the figures (7
+                                                  * Quadrant, 8 Loop; format 43, 9 Skank: amb.c's STAB_FIG) */
+#define EN_STAB_SKANK 9                          /* (format 43) Density's Skank, ....|x...|....|x... */
+/* (1.6.0, format 43, the user's, 2026-11-29: the reggae study) the Groove knob past Quadrant: Steppers (a note on
+ * every negra), then the riffs, written figures of 1 to 4 bars after the records (Nile, Zion, Satta): each note a
+ * degree of the key's scale over the chord's root, so in key for any root and mode (amb.c's RIFF) */
+#define EN_GROOVE_QUAD 5                         /* (the knob's Quadrant, format 40) */
+#define EN_GROOVE_STEP 6                         /* (Steppers: the first of format 43's) */
+#define EN_GROOVE_RIFF 7                         /* (the first riff: Nile, then Zion, Satta) */
+uint32_t en_groove_bar(int g, int pb);           /* (format 43) pattern g's notes in the phrase's bar pb (0..7): a
+                                                  * riff's bar (its bars in turn from the phrase's first), else
+                                                  * en_groove's */
+/* (1.6.0, format 43, the user's, 2026-11-29: the reggae study) Tempo to 160 (from 140), the faster records (143-160) at
+ * their own pulse; a piece over EN_TEMPO_OLD is written as 43 */
+#define EN_TEMPO_OLD 140
+#define EN_TEMPO_HI 160
+/* (1.6.0, format 43, the user's, 2026-11-29: the reggae study's one drop) the Drums page's Kick on Drop, the kick on 3
+ * alone (....|....|X...|....), between One and Half: P_KDENS's own value, under its 0..100 (Kick density's ladder,
+ * None .. Four, as it was: no saved value moves) */
+#define EN_KDROP (-1)
+float en_groove_gate(int g, int st);           /* (format 40) pattern g's step st: its gate against the groove's (1;
+                                                * Quadrant's "ands" shorter) */
 int en_drift_bars(int v);                      /* Drift's value in bars; 0: the chord holds */
 int en_kick_note(int root);                    /* the kick's note (MIDI) for the key's root: F1..B1 */
 /* a layer's envelope as it sounds now (0 chord, 1 pings, 2 bass, 3 kick), for a sound page's drawing: n points

@@ -42,17 +42,17 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Density", 0, 100, 30},  {"Vary", 0, 100, 82},     {"Change", 0, 6, 4},      {"Hits", 0, 100, 50},
     {"Echo", 0, 100, 55},     {"Echo time", 0, 5, 1},   {"Reverb", 0, 100, 35},   {"Feedback", 0, 100, 60},
     {"Cutoff", 0, 100, 45},   {"Decay", 0, 100, 35},    {"Ping tone", 0, 100, 40}, {"Motion", 0, 100, 50},
-    {"Tune", -50, 50, 0},     {"MIDI out", 0, 1, 1},    {"Tempo", 40, 140, 122},  {"Root", 0, 11, 5},
+    {"Tune", -50, 50, 0},     {"MIDI out", 0, 1, 1},    {"Tempo", 40, EN_TEMPO_HI, 122},  {"Root", 0, 11, 5},
     {"Mode", 0, EN_NMODES - 1, MODE_DORIAN}, {"Ping oct", -2, 2, 0}, {"Chord voice", 0, EN_NCV - 1, 0},
-    {"Bass oct", -1, 1, 0},   {"Groove", 0, 4, 1},      {"Fifth", 0, 100, 20},
+    {"Bass oct", -1, 1, 0},   {"Groove", 0, 9, 1},      {"Fifth", 0, 100, 20},
     {"Swing", 0, 100, 10},    {"Hats", 0, 100, 50},
-    {"Stabs", 1, 6, 3},       {"Crackle", 0, 100, 35},  {"Duck", 0, 100, 50},     {"Size", 0, 100, 55},
+    {"Stabs", 1, 9, 3},       {"Crackle", 0, 100, 35},  {"Duck", 0, 100, 50},     {"Size", 0, 100, 55},
     {"Cloud", 0, 100, 30},
     {"Ping voice", 0, EN_NPV - 1, 0}, {"Bass voice", 0, EN_NBV - 1, 0}, {"Kit", 0, EN_NKIT - 1, 0},
     {"Attack", 0, 100, 0},   {"Colour", -50, 50, 0},   {"Resonance", -50, 50, 0}, {"Env amount", -50, 50, 0},
     {"Tone", -50, 50, 0},     {"Ratio", -50, 50, 0},    {"Ping len", -50, 50, 0}, {"Bend", 0, 100, 0},
     {"Bite", -50, 50, 0},     {"Shape", -50, 50, 0},    {"Gate", -50, 50, 0},     {"Glide", -50, 50, 0},
-    {"Kick tune", -12, 12, 0}, {"Kick len", -50, 50, 0}, {"Punch", -50, 50, 0},   {"Hat tone", -50, 50, 0},
+    {"Kick tune", -12, 12, 0}, {"Kick len", -50, 50, 0}, {"Punch", EN_KSOFT_LO, 50, 0},   {"Hat tone", -50, 50, 0},
     {"Chord alg", 0, 9, 0},   {"Chord ratio", -50, 50, 0}, {"Chord fb", 0, 100, 0}, {"Chord depth", 0, 100, 0},
     {"Ping alg", 0, 9, 0},    {"Ping ratio", -50, 50, 0}, {"Ping fb", 0, 100, 0}, {"Ping LFO", 0, 100, 0},
     {"Bass alg", 0, 9, 0},    {"Bass ratio", -50, 50, 0}, {"Bass fb", 0, 100, 0}, {"Env decay", -50, 50, 0},
@@ -73,11 +73,11 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Noise tone", -50, 50, 0}, {"Noise density", 0, 100, 56}, {"Air", 0, 100, 66}, {"Noise drift", -50, 50, 0},
     {"Noise", 0, EN_NNCHAR - 1, 0},
     {"Throws", 0, 100, 50},   {"Wet", 0, 100, 50},    {"Notes", 0, 100, 100},   {"Hats level", 0, 100, 50},
-    {"Chord wet", 0, 100, 50}, {"Kick density", 0, 100, 100}, {"Blur", 0, 100, 50}, {"Echo tone", 0, 100, 50},
+    {"Chord wet", 0, 100, 50}, {"Kick density", EN_KDROP, 100, 100}, {"Blur", 0, 100, 50}, {"Echo tone", 0, 100, 50},
     {"Width", 0, 100, 50},    {"Noise decay", 0, 100, 50},
     {"Noise width", 0, 100, 50}, {"Noise plate", 0, 100, 50}, {"Noise echo", 0, 100, 50}, {"Hat len", -50, 50, 0},
     {"Noise depth", 0, 100, 0}, {"Rumble", 0, 100, 0},
-    {"Chord rate", 0, EN_LFO_DRIFT - 1, 2}, {"Noise rate", 0, EN_LFO_DRIFT - 1, 2},
+    {"Chord rate", 0, EN_LFO_DRIFT - 1, 2}, {"Noise rate", -2, EN_LFO_DRIFT - 1, 2},
     {"Chord wave", 0, 100, 50}, {"Noise wave", 0, 100, 50},
     {"Chord drift", 0, 100, 0}, {"Noise wander", 0, 100, 0},
     {"Chord vary", -50, 50, 0}, {"Chord LFO to", 0, EN_NCLDEST - 1, 0},
@@ -95,7 +95,19 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Looseness", 0, 100, 100},
     {"Drift", 0, 100, 0}, {"Chord LFO", -50, 50, 0}, {"Noise LFO", -50, 50, 0},
     {"Throws at", 1, 100, 40}, {"Sweep pace", 0, 1, 1},
+    {"Drum sounds", 0, 32767, 0},                 /* (format 38: the lanes' sounds, then the steps' own, packed) */
+#define DS_W {"Step data", -32768, 32767, 0}
+#define DS_W5 DS_W, DS_W, DS_W, DS_W, DS_W
+    DS_W5, DS_W5, DS_W5, DS_W5, DS_W5, DS_W5, DS_W5, DS_W5, DS_W5, DS_W5, DS_W5,
+#undef DS_W5
+#undef DS_W
+    {"DJ filter", -50, 50, 0},                   /* (format 39: SELECT's, the piece's own; EN_MAC_FILTER's) */
+    {"Chord glide to", 0, EN_NCGT - 1, 0}, {"Chord glide", 0, 100, 0}, {"Chord glide dir", 0, EN_NGDIR - 1, 0},
+    {"Chord glide span", 0, EN_NGSPAN - 1, 0},   /* (format 41: the glide pages, the chord's and the noise's) */
+    {"Noise glide to", 0, EN_NNGT - 1, 0}, {"Noise glide", 0, 100, 0}, {"Noise glide dir", 0, EN_NGDIR - 1, 0},
+    {"Noise glide span", 0, EN_NGSPAN - 1, 0},
 };
+_Static_assert(P_DJF - P_DSTEP0 == EN_DSTEP_W && EN_DSTEP_W * 16 >= EN_NDRUM * 16 * 11, "the steps' words");
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 
 /* the pieces: eight recipes for the whole machine (the FM-1's PRESETS, the web app's cards). Tune and
@@ -129,10 +141,10 @@ const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PAR
  *                  new scale, the classics' median at 50, build/design/REPORT-models2.txt);
  *                  then the filter's slow sweep's pace (format 35: 1, a new place every 6-20 bars)
  * (Dri: Drift, 2 4 8 16 32 64 bars or Hold; ET: Echo time, 1/8 1/8. 1/4 1/4. 1/2 1 bar; Grv: the knob's, Drone,
- *  Offbeat, Dotted, Sync, Roller (GROOVE_NAME); CV, PV, BV, Kit: the voices, EN_CV_NAME ...) */
+ *  Offbeat, Dotted, Sync, Roller, Quadrant (GROOVE_NAME); CV, PV, BV, Kit: the voices, EN_CV_NAME ...) */
 static const struct {
     const char *name;
-    int16_t v[P_NPARAMS];
+    int16_t v[P_DSND];                           /* (format 38: the drums' lanes' and steps' own after them, 0: en_piece) */
 } PIECES[EN_NPIECES] = {
     {"Basic",      {52, 30, 68, 80, 30, 50, 5, 8, 55, 1, 35, 62, 40, 25, 40, 12, 0, 1, 122, 5, 1, 0,
                     0, 0, 1, 20, 5, 50, 3, 8, 50, 55, 30, 0, 0, 0,
@@ -179,7 +191,7 @@ static const struct {
                     0, 4, 20, 4, 0, 55, 63,
                     30, -25, 50, 25, 1}},
     {"Steppers",   {52, 35, 80, 82, 35, 58, 6, 41, 50, 1, 30, 50, 55, 25, 50, 8, 0, 1, 126, 2, 1, 0,
-                    0, 0, 2, 35, 45, 60, 2, 5, 60, 50, 20, 1, 1, 2,
+                    0, 0, 2, 35, 45, 60, 2, 5, 70, 50, 20, 1, 1, 2,
                     0, 0, 0, -30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 31,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
@@ -318,13 +330,17 @@ EN_COLD void en_piece(int i, int16_t *par, uint16_t *pool)
     int p;
     i = (unsigned)i < EN_NPIECES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
-        par[p] = PIECES[i].v[p];
+        par[p] = p < P_DSND ? PIECES[i].v[p] : 0;
     *pool = EN_MODE_POOL[PIECES[i].v[P_MODE]];
 }
 
 const char *const EN_CV_NAME[EN_NCV] = {"Saws", "Keys", "Organ", "Pad", "Bell", "Tonewheel", "Noise"};
 const char *const EN_CLDEST_NAME[EN_NCLDEST] = {"Cutoff", "Reso", "Colour"};
-const char *const EN_NLDEST_NAME[EN_NNLDEST] = {"Filter", "Tone", "Air"};
+const char *const EN_NLDEST_NAME[EN_NNLDEST] = {"Filter", "Tone", "Air", "Pan"};
+const char *const EN_CGT_NAME[EN_NCGT] = {"Cutoff", "Reso", "Colour", "Decay", "Level"};   /* (format 41: the glides') */
+const char *const EN_NGT_NAME[EN_NNGT] = {"Filter", "Tone", "Air", "Level", "Width"};
+const char *const EN_GSPAN_NAME[EN_NGSPAN] = {"Main", "To end", "1st half", "2nd half"};
+const uint8_t EN_GPERIOD[EN_NGSPAN] = {8, 16, 32, 64};   /* (a Wander's Period, bars: in Span's value) */
 const char *const EN_SMODE_NAME[EN_NSMODE] = {"Endless", "Song", "Set"};
 const char *const EN_SKIND_NAME[EN_NSKIND] = {"Ambient", "Pulse"};
 const char *const EN_TRANS_NAME[EN_NTRANS] = {"LP", "Segue", "Mix"};
@@ -337,20 +353,69 @@ static const char *const ETIME_NAME[6] = {"1/8", "1/8.", "1/4", "1/4.", "1/2", "
 static const float ETIME_BEATS[6] = {0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 4.0f};
 /* the Groove knob (P_GROOVE): the five patterns from sparse to busy (GROOVE_PAT: the engine's GROOVE below); Notes
  * (P_BNOTES) how many of its notes play (the rest left out at random, bar by bar); Energy (PERFORM) thins it further,
- * or fills a thin one */
-#define NGROOVE 5
-static const uint8_t GROOVE_PAT[NGROOVE] = {0, 1, 2, 4, 3};
-static const char *const GROOVE_NAME[NGROOVE] = {"Drone", "Offbeat", "Dotted", "Sync", "Roller"};
+ * or fills a thin one. (Format 43) past Quadrant, the reggae grooves: Steppers, Nile, Zion, Satta */
+#define NGROOVE 10
+#define GROOVE_QUAD 5                            /* (format 40, the user's: Quadrant Dub I's bass) its pattern's number */
+#define GROOVE_RIFF EN_GROOVE_RIFF               /* (format 43) the first riff's pattern (Nile; then Zion, Satta) */
+#define NRIFF (NGROOVE - GROOVE_RIFF)
+static const uint8_t GROOVE_PAT[NGROOVE] = {0, 1, 2, 4, 3, GROOVE_QUAD, 6, 7, 8, 9};
+static const char *const GROOVE_NAME[NGROOVE] = {"Drone", "Offbeat", "Dotted", "Sync", "Roller", "Quadrant",
+                                                 "Steppers", "Nile", "Zion", "Satta"};
 /* the bass's grooves (bit i: a note on sixteenth i) and how long each note holds, in sixteenths (Offbeat's
  * held past the next kick, and Roller's nearly to its next note: the kick lands on a bass the duck shapes, not
- * in silence) */
-static const uint16_t GROOVE[5] = {0x0001u, 0x4444u, 0x0909u, 0x4949u, 0x0481u};
-static const float GROOVE_GATE[5] = {15.0f, 3.25f, 2.2f, 1.8f, 2.6f};
-static const float GROOVE_LVL[5] = {1.0f, 0.7f, 1.0f, 0.9f, 1.0f};   /* (the longer ones lower: Offbeat's held more
-                                                                      * than twice as long, and under the kick) */
+ * in silence). (1.6.0, format 40, the user's: Quadrant, x...|..x.|x...|..x., Basic Channel's "Quadrant Dub I" bass,
+ * "the one the genre copied": long-short, long-short, a negra con puntillo (dotted quarter) and a corchea (8th) twice;
+ * its long notes on the beats GROOVE_GATE's, its short ones on the "ands" QUAD_SHORT of that; on the knob after Roller,
+ * its stored number the next, so every piece's Groove keeps its own). (1.6.0, format 43, the user's, 2026-11-29: the
+ * reggae study, REGGAE-1.6.0.md 5.2) Steppers, x...|x...|x...|x..., a note on every negra (Jah Shaka's Verse 1 and 6:
+ * 244 ms at 140, 2.3 semicorcheas), its fifths drawn as every groove's; the riffs (RIFF below) short, as the records'
+ * (52-313 ms): their first bar here, their bars in en_groove_bar */
+static const uint16_t GROOVE[NGROOVE] = {0x0001u, 0x4444u, 0x0909u, 0x4949u, 0x0481u, 0x4141u,
+                                         0x1111u, 0x0510u, 0x5500u, 0x2A80u};
+_Static_assert(NGROOVE == 10, "the Groove knob's range (PARAMS: 0..9) its patterns'");
+static const float GROOVE_GATE[NGROOVE] = {15.0f, 3.25f, 2.2f, 1.8f, 2.6f, 4.4f, 2.3f, 1.0f, 1.5f, 1.25f};
+static const float GROOVE_LVL[NGROOVE] = {1.0f, 0.7f, 1.0f, 0.9f, 1.0f, 0.85f, 0.9f, 1.0f, 1.0f, 1.0f};   /* (the
+                                                                      * longer ones lower: Offbeat's
+                                                                      * held more than twice as long, and under the
+                                                                      * kick; Quadrant's long ones over the second
+                                                                      * and fourth kicks, a little lower; Steppers
+                                                                      * on every kick, as Sync) */
+#define QUAD_SHORT (1.5f / 4.4f)                 /* (Quadrant: an "and"'s gate against a beat's, 1.5 sixteenths) */
+/* (1.6.0, format 43, the user's, 2026-11-29: the reggae study's bass riffs, REGGAE-1.6.0.md 5.2; the notes the
+ * profiles' commonest riffs, classics/<album>/<track>/PROFILE.md) a riff: 1 to 4 bars in turn from the phrase's first
+ * (as the chord's figures), each bar its steps (bit i: a note on semicorchea i) and its notes in order, each a degree
+ * of the key's scale over the chord's root (0 the root, +2 a third up, -3 a fifth down: riff_semi), so it stays in key
+ * for any root and mode and follows the chord as every groove does. Fifth leaves a riff be (its notes written); Density,
+ * Gate, Glide, Octave and Vary's octave note as for every groove; a B bar plays the riff's bar as written (its own last
+ * bar is its turn). One table to edit; a new riff a row (and Groove's range one more: PARAMS, NGROOVE).
+ *   Nile   Augustus Pablo, "East of the River Nile" (111, F minor), two bars, resting on the one (91% of its bars):
+ *          ....|x...|x.x.|....  F2 Ab2 Ab2  /  ....|x...|x.x.|....  F2 C2 C2: the root, a third up twice; the root,
+ *          a fifth down twice (the record's an octave over DUB-1's root: Octave +1 for its register)
+ *   Zion   Mad Professor, "Zion" (115), four bars, the set's most repeated (likeness 0.83), its five notes as degrees
+ *          of D minor (its Bb), the riff round the fifth under the root:
+ *          ....|....|x.x.|x.x.  A1 A1 C2 C2  /  x...|x.x.|x...|....  A1 A1 C2 D2  /
+ *          ....|....|x.x.|xxx.  D2 C2 Bb1 Bb1 A1  /  x...|x.x.|x...|....  G1 G1 A1 D2
+ *   Satta  Augustus Pablo, "Satta" (160), four bars, resting on the one, the phrase in the bar's second half, on A
+ *          (the record tuned between Ab and A: its Ab and Eb read as A and E):
+ *          ....|...x|.x.x|.x..  E1 A1 A1 A1  /  .x..|...x|.x.x|.x..  G1 C#2 E2 E2 E2  /
+ *          ....|..xx|xx.x|.x..  E1 E1 A1 A1 A1 A1  /  ....|...x|.x.x|.x..  E1 A1 A1 A1
+ * (Measured, not heard: the profiles' pYIN notes are good to a semitone; to be checked by ear) */
+static const struct {
+    uint8_t bars;
+    uint16_t bar[4];
+    int8_t deg[4][8];                            /* (each bar's notes in order: degrees over the chord's root) */
+} RIFF[NRIFF] = {
+    {2, {0x0510u, 0x0510u, 0x0510u, 0x0510u},    /* Nile */
+     {{0, 2, 2}, {0, -3, -3}, {0, 2, 2}, {0, -3, -3}}},
+    {4, {0x5500u, 0x0151u, 0x7500u, 0x0151u},    /* Zion */
+     {{-3, -3, -1, -1}, {-3, -3, -1, 0}, {0, -1, -2, -2, -3}, {-4, -4, -3, 0}}},
+    {4, {0x2A80u, 0x2A82u, 0x2BC0u, 0x2A80u},    /* Satta */
+     {{-3, 0, 0, 0}, {-1, 2, 4, 4, 4}, {-3, -3, 0, 0, 0, 0}, {-3, 0, 0, 0}}},
+};
+_Static_assert(NRIFF == 3, "the riffs' rows");
 /* (format 32, the variety plan's step 4: no dead steps) Gate's right: up to twice the groove's length, or (Drone, a bar
  * already) up to the bar's 15.8 sixteenths (before, x2 for all, Drone's at the bar from +4, +4..+50 alike) */
-static const float GROOVE_GSPAN[5] = {0.0750f, 1.0f, 1.0f, 1.0f, 1.0f};
+static const float GROOVE_GSPAN[NGROOVE] = {0.0750f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 static float rel(int p);
 static int gpat(void);
 static float bass_gate(void)                     /* a note's gate, in sixteenths */
@@ -358,18 +423,49 @@ static float bass_gate(void)                     /* a note's gate, in sixteenths
     const float r = rel(P_BLEN);
     return fm_minf(GROOVE_GATE[gpat()] * fm_exp2f(r > 0.0f ? r * GROOVE_GSPAN[gpat()] : r), 15.8f);
 }
+float en_groove_gate(int g, int st)              /* (format 40) a groove step's gate against the groove's: Quadrant's
+                                                  * "ands" short */
+{
+    return g == GROOVE_QUAD && (st & 7) == 6 ? QUAD_SHORT : 1.0f;
+}
+/* (1.6.0, format 40, the user's: the chord's figures, named, as the bass's grooves) Density past 6 (EN_STAB_NCOUNT):
+ * a figure written out, a bar each (bit i: a stab on semicorchea i), its bars in turn from the phrase's first (A, B,
+ * A, B ...). Quadrant: Basic Channel's "Quadrant Dub I", A ..x.|..x.|x...|x..., B ..x.|..x.|x...|..x. (B a slight
+ * variation, kept by the user's ear, 2026-12-02); Loop: "Q-Loop", xxxx|xxxx|xxxx|x..., 13 a bar. One table,
+ * to edit; a new figure is a row (and Density's range one more: PARAMS). (1.6.0, format 43, the user's, 2026-11-29: the
+ * reggae study, REGGAE-1.6.0.md 5.1) Skank, ....|x...|....|x...: the chord on 2 and 4, reggae's chop at the records'
+ * own pulse (seven of the 17 records have it clearly; the counts sit off the beat and can't give it); the bar's first,
+ * on 2, the accent, as the records have it */
+#define STAB_NFIG 3
+static const struct {
+    const char *name;
+    uint8_t bars;
+    uint16_t bar[2];
+} STAB_FIG[STAB_NFIG] = {
+    {"Quadrant", 2, {0x1144u, 0x4144u}},         /* ..x.|..x.|x...|x...  then  ..x.|..x.|x...|..x. */
+    {"Loop", 1, {0x1FFFu, 0x1FFFu}},             /* xxxx|xxxx|xxxx|x... */
+    {"Skank", 1, {0x1010u, 0x1010u}},            /* ....|x...|....|x... (format 43) */
+};
 static const uint8_t DRIFT_BARS[7] = {2, 4, 8, 16, 32, 64, 0};
 
-uint32_t en_groove(int g) { return GROOVE[(unsigned)g < 5u ? g : 0]; }
+uint32_t en_groove(int g) { return GROOVE[(unsigned)g < (unsigned)NGROOVE ? g : 0]; }
+uint32_t en_groove_bar(int g, int pb)            /* (format 43: a riff's bar, in turn from the phrase's first) */
+{
+    if ((unsigned)g < (unsigned)NGROOVE && g >= GROOVE_RIFF)
+        return RIFF[g - GROOVE_RIFF].bar[(unsigned)pb % RIFF[g - GROOVE_RIFF].bars];
+    return en_groove(g);
+}
 int en_groove_pat(int knob) { return GROOVE_PAT[(unsigned)knob < NGROOVE ? knob : 0]; }
 int en_drift_bars(int v) { return DRIFT_BARS[(unsigned)v < 7u ? v : 6]; }
 int en_lfo_bars(int v) { return (unsigned)v < EN_LFO_DRIFT ? 1 << v : 0; }   /* (1, 2, 4 .. 32; Drift 0) */
-EN_COLD float en_filter_hz(int v)                       /* (1.4.0, format 28) a strip's Filter: its cutoff (0: off) */
+EN_COLD static float filter_hzf(float v)        /* (format 41: a glide's, between the steps too) */
 {
-    return v > 0 ? 20.0f * fm_exp2f((float)(v - 1) * (6.966f / 49.0f))      /* (the high-pass: 20 Hz .. 2.5 kHz) */
-         : v < 0 ? 18000.0f * fm_exp2f((float)(-v - 1) * (-6.492f / 49.0f))  /* (the low-pass: 18 kHz .. 200 Hz) */
+    return v > 0.0f ? 20.0f * fm_exp2f((v - 1.0f) * (6.966f / 49.0f))       /* (the high-pass: 20 Hz .. 2.5 kHz) */
+         : v < 0.0f ? 18000.0f * fm_exp2f((-v - 1.0f) * (-6.492f / 49.0f))  /* (the low-pass: 18 kHz .. 200 Hz) */
          : 0.0f;
 }
+EN_COLD float en_filter_hz(int v) { return filter_hzf((float)v); }   /* (1.4.0, format 28) a strip's Filter: its cutoff
+                                                  * (0: off) */
 
 /* (format 32, the variety plan's step 4) a sound page's Tone (-50..+50) around the piece's own (base, 0..100): the room
  * left either side, so its ends are the range's ends: +50 at 100, -50 at 0, 0 the piece's own, every step moving
@@ -464,12 +560,17 @@ EN_COLD void en_param_text(int i, int v, char *b)
         s = v ? "Pattern" : "Auto";
     else if (i == P_GROOVE)
         s = GROOVE_NAME[(unsigned)v < NGROOVE ? v : 0];
+    else if (i == P_STABS && v > EN_STAB_NCOUNT && v <= EN_STAB_NCOUNT + STAB_NFIG)
+        s = STAB_FIG[v - EN_STAB_NCOUNT - 1].name;   /* (format 40: the chord's figures, past the counts) */
     else if (i == P_MODE)
         s = EN_MODE_NAME[(unsigned)v < EN_NMODES ? v : 0];
     else if (i == P_ROOT)
         s = EN_NOTE_NAME[(unsigned)v < 12u ? v : 0];
     else if (i == P_DRIFT && !en_drift_bars(v))
         s = "Hold";
+    else if (i == P_NLRATE && v < 0)
+        s = v == -1 ? "1/2" : "1/4";             /* (format 40, the user's: the noise's LFO a round a minim (half) or a
+                                                  * negra (quarter), the Pan's ping-pong) */
     else if ((i == P_CLRATE || i == P_NLRATE) && !en_lfo_bars(v))
         s = "Wander";                            /* (1.4.0: the LFOs' rates, the last a wander) */
     else if ((i == P_CLRATE || i == P_NLRATE) && en_lfo_bars(v) == 1)
@@ -478,6 +579,14 @@ EN_COLD void en_param_text(int i, int v, char *b)
         s = EN_CLDEST_NAME[(unsigned)v < EN_NCLDEST ? v : 0];   /* (1.4.0: where the chord's LFO goes) */
     else if (i == P_NLDEST)
         s = EN_NLDEST_NAME[(unsigned)v < EN_NNLDEST ? v : 0];   /* (1.4.0: where the noise's LFO goes) */
+    else if (i == P_CGTGT)
+        s = EN_CGT_NAME[(unsigned)v < EN_NCGT ? v : 0];   /* (format 41: the glides' targets, way and span) */
+    else if (i == P_NGTGT)
+        s = EN_NGT_NAME[(unsigned)v < EN_NNGT ? v : 0];
+    else if (i == P_CGDIR || i == P_NGDIR)
+        s = v == EN_GD_WANDER ? "Wander" : v ? "Rise" : "Fall";   /* (the user's, 2026-11-25: Wander, around it) */
+    else if (i == P_CGSPAN || i == P_NGSPAN)
+        s = EN_GSPAN_NAME[(unsigned)v < EN_NGSPAN ? v : 0];
     else if (i == P_SMODE)
         s = EN_SMODE_NAME[(unsigned)v < EN_NSMODE ? v : 0];   /* (1.4.0: song structure) */
     else if (i == P_SKIND)
@@ -514,6 +623,18 @@ EN_COLD void en_param_text(int i, int v, char *b)
         *b++ = '.';
         *b++ = (char)('0' + ds % 10);
         *b++ = ' ';
+        *b++ = 's';
+        *b = 0;
+        return;
+    }
+    if (i == P_KDENS && v == EN_KDROP) {         /* (format 43) the kick's Drop, its own value */
+        b[0] = 'D', b[1] = 'r', b[2] = 'o', b[3] = 'p', b[4] = 0;
+        return;
+    }
+    if (i == P_KPUNCH && v < EN_KSOFT) {         /* (format 42) Punch's Soft zone: the attack's length, "12 ms" */
+        b = itoa_s(EN_KSOFT - v, b);
+        *b++ = ' ';
+        *b++ = 'm';
         *b++ = 's';
         *b = 0;
         return;
@@ -874,6 +995,30 @@ static inline float lcut_step(float x, float a, int lp, float *s1, float *s2)
 /* (1.4.0, format 24, the user's: the kick and the hats apart) sx[3] and lcut[3] the Hats strip's (the shaker, the open hat,
  * the rim, the clap); lcut[5] the Kick strip's Low cut, kick_lvl its level (x1 at 50), kick_snd its Echo and Plate
  * (absolute: the kick sent nothing before); hat_thr the hats' throw, eased (PERFORM's, EN_PF_HATTHROW) */
+/* (1.5.1, the user's: the Kick strip's Echo and Plate made no difference) the kick's and the bass's sends take a copy
+ * driven hard, as a desk's aux into a tape echo: the echo's input high-passes at ~350 Hz (ec_in), which a 50-65 Hz sine
+ * all but missed (its click alone), and a 60 Hz plate tail is hardly heard. The part against its own gain (its level,
+ * fader, the piece's Drums or Bass) times SD_DRV, through sat: clipped square-ish whatever its level, its harmonics above
+ * the wall, then its gain back (the send follows the part's level, as before); a one-pole low-pass (~2 kHz: dark, a
+ * thump, not a buzz) and a one-pole high-pass (~140 Hz: the plate not filled with the fundamental's mud). The gains by
+ * measurement (REPORT-sends): the kick's echo at 100 ~ the rim's at 100 (dBA), its plate as loud, the bass's echo at
+ * 100 as loud as its clean one was. The dry parts untouched; run only while a send is up (0: bit for bit as before,
+ * no cost) */
+#define SD_DRV 8.0f
+#define SD_LP 0.25f
+#define SD_HP 0.02f
+/* (1.5.1, the user's: "only the high initial kick is repeated, which is annoying"; "filter the kick before the
+ * overdrive") the kick's echo its own driven copy, the plate's as above: what got past the echo's wall was mostly the
+ * kick's start (its click, Punch's, and the top of its fast pitch drop), so its repeats were a tick. Now the kick
+ * low-passed first, two one-poles at ~120 Hz (SD_KPRE: the click and the sweep's top out, the body's 45-70 Hz kept),
+ * then driven harder (SD_KDRV, 4 times SD_DRV: the body square-ish, its odd harmonics a few hundred Hz to ~1 kHz past
+ * the wall), the same low-pass after (SD_LP), no high-pass (the echo has its own). The repeats a low, dark "doom":
+ * the share of a repeat's first 15 ms ~58% -> ~24% on Steppers, ~17% -> ~6% on Haze (REPORT-kicksend); its scale
+ * (P_KECHO's) brought down so it is as loud as before (dBA within ~1 dB) */
+#define SD_KPRE 0.017f
+#define SD_KDRV (4.0f * SD_DRV)
+static float bass_sd, bass_sdh;                  /* (the bass's driven copy's low-pass and high-pass; the kick's in
+                                                  * its voice, x2 and lp[0]) */
 static float kick_lvl = 1.0f, kick_snd[2], hat_thr, png_thr, bas_thr, kick_thr;   /* (1.4.0: the pings', the bass's,
                                                   * the kick's throws too, as the hats'; the kick's the noise's before) */
 /* (1.4.0, the user's, zzq: the throws inaudible on the FM-1) PERFORM's six throws, each eased 0..1 (the chord's too,
@@ -888,9 +1033,11 @@ static float kick_lvl = 1.0f, kick_snd[2], hat_thr, png_thr, bas_thr, kick_thr; 
 #define THR_B 6.0f                               /* clap), the kick) */
 #define THR_H 30.0f
 #define THR_K 8.0f
+#define THR_TRIM 0.5f                            /* (the user's, beta4: the Arrangement page's throws "pretty wild, almost
+                                                  * deafening": the whole throws' bus -6 dB into the echo) */
 static float ch_thr, thr_mx;
-static float ec_g = 0.6f, ec_lpc = 0.68f, ec_wide = 1.0f, ec_wd = 1.0f;   /* the echo's Blur, Tone, Width (and the chord's and the
-                                                             * pings': widen) */
+static float ec_g = 0.6f, ec_lpc = 0.68f, ec_wide = 1.0f, ec_wd = 1.0f;   /* the echo's Blur, Tone, Width (1.6.0: the
+                                                             * repeats' spread alone; the dry no longer) */
 static int gpat(void) { return GROOVE_PAT[(unsigned)par[P_GROOVE] < NGROOVE ? par[P_GROOVE] : 0]; }   /* the pattern */
 static int8_t mac[EN_NMAC];                     /* the master actions, -50..50 */
 static int8_t pofs[P_NPARAMS];
@@ -1173,7 +1320,7 @@ typedef struct {
 static stab_t stab[EN_NPAD];
 static float chord_vol, cut_base = 800.0f, st_dec = 0.9995f, st_fdec = 0.99f, st_t60 = 0.3f,
              st_ft = 0.095f;                    /* (format 36) the filter's envelope's time (its -60 dB, s) */
-static float st_env, st_amp, st_fenv, st_throw, throw_dec, st_cofs, st_lc[2], st_lc2[2];
+static float st_env, st_amp, st_fenv, st_throw, throw_dec, st_cofs, st_lc[1], st_lc2[1];   /* (1.6.0: one channel) */
 #ifndef EN_RUMBLE
 #define EN_RUMBLE 1                              /* (the kick's rumble: off in 1.3.0; 1.4.0, the second try: on) */
 #endif
@@ -1183,11 +1330,13 @@ static float rb_amt, rb_g = 0.999f, rb_on = 1.0f;   /* (the kick's rumble: its l
 static void rumble_init(void);
 static float ec_dk, ec_dd;                      /* (the classics pass) a strike ducks the echo's returns: its level,
                                                  * eased; the repeats heard in the gaps, not over the stab */
-static float st_s[4], st_c[4], st_h[2];
+static float st_s[2], st_c[4], st_h[1];   /* (1.6.0: the dry chord one channel) */
 static int32_t st_midi_left;
 static int shape, root_note = 55;               /* the voicing's shape, the chord's root as voiced (MIDI) */
-static const float STAB_PAN[EN_NPAD] = {-0.3f, -0.09f, 0.12f, 0.33f};   /* (1.3.0: 60% of the spread) */
-static float stab_gl[EN_NPAD], stab_gr[EN_NPAD];
+/* (1.6.0, the user's: "the dry sound in the middle, the echoes spreading to the sides") the four voices in the middle,
+ * each at the level it had in each side (cos 45 degrees); before, panned -0.3 .. +0.33 (1.3.0: 60% of the spread) */
+#define CHORD_MID 0.70710678f
+
 static int32_t gate_ctr;                        /* samples since the sixteenth began (the grid's Gate) */
 static float fx_gate, gate_g, gate_dec;
 /* the chord's voices: how it sounds (CV_*), how quickly it strikes (the amplitude's smoothing a sample:
@@ -1252,7 +1401,7 @@ static float bell_vol, btone;
 static int8_t loop_note[EN_NLOOP][EN_LOOP_MAX];
 static uint8_t loop_vel[EN_NLOOP][EN_LOOP_MAX], loop_pos[EN_NLOOP];
 static const uint8_t LOOP_BASE[EN_NLOOP] = {72, 67, 79, 62};     /* each loop's register */
-static const float LOOP_PAN[EN_NLOOP] = {-0.36f, 0.21f, 0.42f, -0.15f};   /* (1.3.0: 60% of the spread) */
+
 static const float RATIO[5] = {1.0f, 2.0f, 3.0f, 3.5f, 4.77f};
 
 /* ----------------------------------------------------------------- drums --- */
@@ -1260,7 +1409,10 @@ typedef struct {
     float ph, inc, inc_end, amp, adec, x1, x2, att, mph[4], pend, clk, lp[2], lc, lc2;   /* (lp: a hat's low-pass; lc: the
                                                   * strip's Low cut's state) */
     int32_t wait;                               /* swing: samples until a hit that waits (pend: its velocity) */
-    uint8_t on, note;
+    float pm;                                   /* (format 38) this hit's pitch, a ratio (1: none) */
+    uint8_t on, note, kit;                      /* (kit: format 38, this hit's sound, a kit's: the lane's or the step's) */
+    uint8_t lgon;                               /* (1.5.1, the rim and the clap: the old voice's envelope still on, its
+                                                 * noise draws kept: render_drums) */
 } drum_t;
 static drum_t drum[EN_NDRUM];
 static uint32_t drum_pat[EN_NDRUM];             /* 0 the kick's (four on the floor), 1 the shaker's, 2 the open hat's */
@@ -1281,7 +1433,7 @@ static float hat_pv = 1.0f;
 static uint32_t sh_part;                         /* (that step, if it's faded: its bit) */
 static uint32_t sh_fade;                         /* (this bar's faded shaker step: in the A bars the last the rests
                                                   * kept, so it's always heard; in a busy B bar, sh_part) */
-static float duck_x, duck_d, duck_depth, duck_rel;
+static float duck_x, duck_d, duck_depth, duck_rel, duck_mc = 0.3f;   /* (duck_mc: the music's share, 1.6.0) */
 static float duck_xb, duck_db, duck_relb;       /* the bass's duck: deeper, and slower to let go (it pumps) */
 /* the kits: the kick (its pitch at the strike, times its note; how quickly it falls; its length; its click;
  * its drive) and the hats (their high-pass, times Hats'; how much noise against the metal; their length) */
@@ -1297,7 +1449,69 @@ static const struct {
     {1.8f, 0.0012f, 0.75f, 0.0f, 1.0f, 0.82f, 0.85f, 1.3f, 0.86f}, /* Soft: a muffled thump */
     {2.6f, 0.0016f, 0.6f, 0.18f, 1.8f, 0.75f, 1.0f, 1.1f, 1.0f},   /* Dusty: darker, noisier hats */
 };
-static int kit;
+/* (1.5.1, the user's: "even at the cost of modifying existing pieces") each kit its own rim and clap; before, the
+ * same in every kit but for the kit's gain, so a lane's or a step's Sound only changed their level. The same voices,
+ * the values the kit's. The rim: two tones (f1, f2, Hz; their levels a1, a2) and noise through a wide band (hf the
+ * SVF's f, ~2 sin(pi fc / SR); tones and band times the step's pitch): a click of it at the strike (clk, falling by
+ * cdec a sample) and a share riding the envelope (hn); the envelope's attack (ain a sample) and T60 (t60, s); then drv
+ * (sat at drv times; 0 none) and hold (samples held: a rate drop, lo-fi grit; 1 none); lvl its level on the kit's gain
+ * (each kit's rim as loud as it was, dBA a hit, within 1 dB: REPORT-kits). The clap: noise through a band (bw, the SVF's
+ * f; q its damping, the more the wider), nb bursts sp samples apart, each falling over bd samples, then the tail at tl,
+ * its T60 tail (s); drv, hold and lvl as the rim's. Tight: a dry wood crack, a tight dry clap; Deep: a low wooden tok, a
+ * dark, long clap; Punch: a snap on a loud click, a driven, punchy clap; Soft: a round tok, an airy clap; Dusty: a
+ * gritty noise crack (a shaker's), a crunchy clap */
+static const struct {
+    float f1, f2, a1, a2, clk, cdec, hn, hf, ain, t60, drv, lvl;
+    int hold;
+} RIM[EN_NKIT] = {
+    {950.0f, 2800.0f, 0.45f, 0.45f, 1.3f, 0.82f, 0.0f, 0.6f, 0.5f, 0.025f, 0.0f, 1.4f, 1},     /* Tight */
+    {340.0f, 1150.0f, 0.6f, 0.4f, 0.5f, 0.94f, 0.0f, 0.2f, 0.3f, 0.13f, 0.0f, 0.86f, 1},       /* Deep */
+    {480.0f, 1500.0f, 0.55f, 0.4f, 2.2f, 0.78f, 0.12f, 0.35f, 0.6f, 0.06f, 2.2f, 1.27f, 1},      /* Punch */
+    {430.0f, 860.0f, 0.75f, 0.2f, 0.1f, 0.9f, 0.0f, 0.15f, 0.04f, 0.075f, 0.0f, 1.24f, 1},       /* Soft */
+    {650.0f, 1500.0f, 0.3f, 0.25f, 0.8f, 0.9f, 0.9f, 0.55f, 0.4f, 0.05f, 2.5f, 1.36f, 2},        /* Dusty */
+};
+static const struct {
+    float bw, q, sp, bd, tl, tail, drv, lvl;
+    int nb, hold;
+} CLAP[EN_NKIT] = {
+    {0.22f, 0.6f, 280.0f, 70.0f, 0.75f, 0.05f, 0.0f, 1.4f, 3, 1},     /* Tight */
+    {0.10f, 0.75f, 500.0f, 170.0f, 0.9f, 0.42f, 0.0f, 1.04f, 4, 1},    /* Deep */
+    {0.10f, 0.9f, 330.0f, 300.0f, 0.8f, 0.22f, 2.5f, 1.5f, 2, 1},     /* Punch */
+    {0.28f, 1.2f, 520.0f, 160.0f, 0.55f, 0.16f, 0.0f, 1.23f, 3, 1},    /* Soft */
+    {0.13f, 0.7f, 420.0f, 130.0f, 0.9f, 0.22f, 3.5f, 1.23f, 3, 4},     /* Dusty */
+};
+static uint32_t rnoise = 7777u;                  /* (1.5.1) the rim's and the clap's own noise: the shared stream's draws
+                                                  * kept as the old voices made them (lgon), so the rest is bit for bit */
+/* (format 38, the user's: the Pattern page's steps their own) the next hit's sound and pitch, a lane's (dprep: Auto
+ * the lane's sound, no pitch; Pattern the step's, if it has its own), taken by drum_fire (a hit that waits, its own) */
+static uint8_t hit_kit[EN_NDRUM];
+static float hit_pm[EN_NDRUM] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+static int hit_semi[EN_NDRUM];                   /* (the kick's in semitones: its note's) */
+const uint8_t EN_DS_CH[EN_DS_NCH] = {0, 10, 25, 33, 50, 66, 75, 100};
+EN_COLD int en_dstep(const int16_t *p, int d, int st)
+{
+    const uint32_t b = 11u * (16u * (uint32_t)(d & 7) + (uint32_t)(st & 15)), i = b >> 4, s = b & 15u;
+    uint32_t v = (uint16_t)p[P_DSTEP0 + i];
+    if (i + 1u < EN_DSTEP_W)
+        v |= (uint32_t)(uint16_t)p[P_DSTEP0 + i + 1u] << 16;
+    return (int)(v >> s & 0x7FFu);
+}
+EN_COLD void en_dstep_put(int16_t *p, int d, int st, int f)
+{
+    const uint32_t b = 11u * (16u * (uint32_t)(d & 7) + (uint32_t)(st & 15)), i = b >> 4, s = b & 15u;
+    uint32_t v = (uint16_t)p[P_DSTEP0 + i];
+    if (i + 1u < EN_DSTEP_W)
+        v |= (uint32_t)(uint16_t)p[P_DSTEP0 + i + 1u] << 16;
+    v = (v & ~(0x7FFu << s)) | ((uint32_t)f & 0x7FFu) << s;
+    p[P_DSTEP0 + i] = (int16_t)(uint16_t)v;
+    if (i + 1u < EN_DSTEP_W)
+        p[P_DSTEP0 + i + 1u] = (int16_t)(uint16_t)(v >> 16);
+}
+EN_COLD int en_dlane_kit(const int16_t *p, int d)
+{
+    const int s = p[P_DSND] >> (3 * d) & 7, k = s ? s - 1 : p[P_KIT];
+    return (unsigned)k < EN_NKIT ? k : 0;
+}
 
 /* ------------------------------------------------------------------ space --- */
 static float echo_send, rev_send, echo_len, echo_len_t, echo_fb = 0.6f, ein_gain = 1.0f, echo_t60 = 6.0f;
@@ -1312,9 +1526,13 @@ static uint32_t sixteenth, bar, chord_bars;    /* bars since the start, since th
 static uint8_t sec, sec_next, fill;
 static uint8_t lay_kick = 1, lay_hats = 1, lay_open = 1, lay_bass = 1, lay_stabs = 1;
 /* the kick's shape, a phrase at a time (1.3.0, REPORT2's proposal 2): none, the downbeat, 1 and 3, four with 2 and 4
- * ghosted (-10 dB), four on the floor. The Drums page's Density is where they centre; Vary how far they wander */
-enum { KS_NONE, KS_ONE, KS_HALF, KS_GHOST, KS_FOUR, KS_N };
-static const uint16_t KSHAPE[KS_N] = {0x0000u, 0x0001u, 0x0101u, 0x1111u, 0x1111u};
+ * ghosted (-10 dB), four on the floor. The Drums page's Density is where they centre; Vary how far they wander.
+ * (1.6.0, format 43, the user's, 2026-11-29: the reggae study's one drop, REGGAE-1.6.0.md 5.4) Drop, 3 alone,
+ * ....|....|X...|...., between One and Half: only where the knob is on it (kick_draw), so every other piece's kick is
+ * as it was */
+enum { KS_NONE, KS_ONE, KS_DROP, KS_HALF, KS_GHOST, KS_FOUR, KS_N };
+static const uint16_t KSHAPE[KS_N] = {0x0000u, 0x0001u, 0x0100u, 0x0101u, 0x1111u, 0x1111u};
+#define KICK_DROP() (par[P_KDENS] == EN_KDROP)  /* (format 43: the knob on Drop) */
 static uint8_t kick_shape = KS_FOUR;
 static uint8_t lock;                             /* (PERFORM's Lock: the phrases keep what they have) */
 static uint8_t kick_next = KS_FOUR, ph_new_next; /* (the next phrase's kick and plan, decided a bar before it) */
@@ -1406,6 +1624,21 @@ EN_COLD static void voice_chord(void)
 static int bass_note(int pc)                    /* E1..Eb2, an octave up or down (E0..Eb1: felt more than heard) */
 {
     return 28 + ((pc - 4) % 12 + 12) % 12 + 12 * par[P_BASSOCT];
+}
+/* (1.6.0, format 43, the user's: the reggae riffs) a riff's note, degree d of the key's scale over the chord's root, in
+ * semitones from the root's bass note: the scale's step d away from the chord's degree, up or down (an octave past the
+ * scale's ends), so every note is the key's; a chord written on a root outside the key (the Chords page) keeps its
+ * root, its other notes the key's nearest (its degree's: en_deg_of) */
+static int8_t riff_off[16];                      /* (this bar's riff notes, ph_bar's: 0 for the other grooves) */
+static int riff_semi(int d)
+{
+    const int n = nsteps > 0 ? nsteps : 1, dg = deg % n, a = dg + d, q = a >= 0 ? a / n : -((n - 1 - a) / n);
+    const int base = steps[dg], st = steps[a - q * n] + 12 * q;
+    int r = ((par[P_ROOT] + base - chord_pcs[0]) % 12 + 12) % 12;   /* (the degree's note against the chord's root:
+                                                  * 0 when the root is the key's) */
+    if (r > 6)
+        r -= 12;
+    return d ? st - base + r : 0;
 }
 
 /* the chords' slots: how far the progression runs (to its last filled slot; 0: none, or Play at Random), a
@@ -1600,10 +1833,21 @@ static void slot_play(int k)                    /* slot k sounds: its chord as w
     chord_bars = 0;
 }
 
-EN_COLD static void chord_change(void)
+EN_COLD static void chord_change(int home)       /* home: (1.5.1) the song's outro, the key's own chord (bar_start) */
 {
     int k;
+    if (home && chord_slot < 0 && deg == 0) {   /* (home already: it stays) */
+        chord_bars = 0;
+        return;
+    }
     if (PLAY_LOOP) {                            /* Loop: the slots in turn, a gap holding the chord before it */
+        if (home) {                             /* (the key's I, the slots left as written, the voicing as it is) */
+            chord_slot = -1;
+            deg = 0;
+            voice_chord();
+            chord_bars = 0;
+            return;
+        }
         int n = prog_len();
         if (n) {
             prog_pos = (prog_pos + 1) % n;
@@ -1620,6 +1864,12 @@ EN_COLD static void chord_change(void)
         par[P_CX0 + k] = par[P_CX0 + k + 1];
     }
     slot_walk_set(EN_NPROG - 1, walk_from(walk_last));
+    if (home) {                                  /* (slot 1 the walk's degree 1: the key's I) */
+        if (par[P_CQ0])
+            par[P_CX0] = (int16_t)walk_shape;
+        par[P_CQ0] = 0;
+        par[P_CR0] = 1;
+    }
     prog_pos = 0;
     en_prog_pos = 0;
     prog_publish();
@@ -1778,7 +2028,7 @@ static const struct {
 EN_COLD static void bell_voice(int l, int n, float vel, int32_t wait)
 {
     int i, best = 0, ri, pv;
-    float lo = 9.0f, t60, p;
+    float lo = 9.0f, t60;
     bell_t *v;
     for (i = 0; i < NBELL; i++) {               /* a free voice, or the quietest */
         float a = bell[i].on ? bell[i].amp : -1.0f;
@@ -1820,9 +2070,8 @@ EN_COLD static void bell_voice(int l, int n, float vel, int32_t wait)
     }
     v->att = 0.0f;
     v->lc = v->lc2 = 0.0f;
-    p = (LOOP_PAN[l] + 1.0f) * (FM_PI / 4.0f);
-    v->gl = fm_cosf(p);
-    v->gr = fm_sinf(p);
+    v->gl = v->gr = CHORD_MID;                   /* (1.6.0, the user's: the pings' dry in the middle too, their echo
+                                                  * wide; before, each loop its place, -0.36 .. +0.42) */
     v->wait = wait;
     en_loop_glow[l] = 1.0f;
     hit(1, vel);
@@ -1844,16 +2093,60 @@ static uint32_t stab_home;                      /* the pattern, before this bar'
  * played */
 volatile uint32_t en_stab_turns;
 
+static int stab_fig = -1;                        /* (the figure playing, -1: a count) */
+static uint16_t stab_fbar[2];                    /* (its bars as Vary has them now: the figure's, or one stab moved or
+                                                  * left out) */
+static int stab_count(void)                      /* (Density as heard: a count 1..6 moved by Energy; a figure itself) */
+{
+    return par[P_STABS] > EN_STAB_NCOUNT ? par[P_STABS] : pe(P_STABS);
+}
+
 EN_COLD static void stabs_home(void)                    /* Stabs: one a bar .. six, off the beat */
 {
-    stab_kb = stab_k = pe(P_STABS);              /* (format 32, the variety plan's step 4: the count itself, 1..6; it was
+    stab_kb = stab_k = stab_count();             /* (format 32, the variety plan's step 4: the count itself, 1..6; it was
                                                   * 0..100, a stab every twenty steps, the steps between alike) */
     stab_rot = 2;
+    stab_fig = stab_k > EN_STAB_NCOUNT ? stab_k - EN_STAB_NCOUNT - 1 : -1;
+    if (stab_fig >= 0) {                         /* (format 40: a figure, as written) */
+        stab_fbar[0] = STAB_FIG[stab_fig].bar[0], stab_fbar[1] = STAB_FIG[stab_fig].bar[1];
+        stab_home = stab_fbar[0];
+        return;
+    }
     stab_home = en_euclid(stab_k, 16, stab_rot);
+}
+
+/* (format 40) a figure's change, Vary's: from the figure as written, never further, one of its bars with one stab
+ * moved a semicorchea either way (to a free step) or left out (never the bar's first), or the figure as written again */
+EN_COLD static void figure_evolve(void)
+{
+    const int f = stab_fig, b = STAB_FIG[f].bars > 1 && frand() < 0.5f, how = (int)(frand() * 3.0f);
+    uint32_t m = STAB_FIG[f].bar[b], fst = m & (0u - m), o;
+    int i, n = __builtin_popcount(m) - 1, k = (int)(frand() * (float)(n > 0 ? n : 1)), d = frand() < 0.5f ? -1 : 1;
+    en_stab_turns++;
+    stab_fbar[0] = STAB_FIG[f].bar[0], stab_fbar[1] = STAB_FIG[f].bar[1];
+    if (how == 0 || n <= 0)                      /* (as written) */
+        return;
+    o = m & ~fst;                                /* (the k-th stab after the first) */
+    for (i = 0; i < k; i++)
+        o &= o - 1u;
+    o &= 0u - o;
+    if (how == 1) {                              /* (left out) */
+        stab_fbar[b] = (uint16_t)(m & ~o);
+        return;
+    }
+    {                                            /* (moved a semicorchea, if the step is free and in the bar) */
+        const int at = __builtin_ctz(o) + d;
+        if (at > __builtin_ctz(fst) && at < 16 && !(m >> at & 1u))
+            stab_fbar[b] = (uint16_t)((m & ~o) | 1u << at);
+    }
 }
 
 EN_COLD static void stabs_evolve(void)                  /* the pattern turns a step, or gains or loses a stab */
 {
+    if (stab_fig >= 0) {                         /* (format 40: a figure changes slightly, never turns) */
+        figure_evolve();
+        return;
+    }
     en_stab_turns++;
     if (frand() < 0.6f) {
         stab_rot = (stab_rot + (frand() < 0.5f ? 1 : 15)) % 16;
@@ -1867,7 +2160,8 @@ EN_COLD static void stabs_evolve(void)                  /* the pattern turns a s
 
 EN_COLD static void stabs_bar(void)                     /* this bar's stabs: the pattern, with gaps */
 {
-    uint32_t p = stab_home, out = 0;
+    uint32_t p = stab_fig >= 0 ? stab_fbar[STAB_FIG[stab_fig].bars > 1 ? (int)(bar & 1u) : 0] : stab_home, out = 0;   /* (format
+                                                  * 40: a figure's bar, A on the phrase's first, B on its second ...) */
     int i, first = 1;
     if (!lay_stabs)
         p = 0;
@@ -1949,7 +2243,9 @@ EN_COLD static void hats_publish(void)
     drum_pat[1] = c;
     drum_pat[2] = o;
     drum_pat[0] = KSHAPE[kick_shape];
-    drum_pat[3] = k >= 70 ? 0x1010u : 0u;       /* the rim, with many hits: on two and four */
+    drum_pat[3] = k >= 70 ? (KICK_DROP() ? 0x0100u : 0x1010u) : 0u;   /* the rim, with many hits: on two and four;
+                                                  * (format 43) with the kick on Drop, on 3 with it: the one drop (its
+                                                  * wanders too: on One the kick 1 and the rim 3, on Half rockers) */
     drum_pat[4] = 0x1010u;                       /* the clap: two and four, now and then (clap_auto) */
     en_drum_pat[0] = drum_pat[0];
     en_drum_pat[1] = c;
@@ -1998,17 +2294,38 @@ int en_kick_note(int root)
 EN_COLD static void drum_fire(int d, float vel)
 {
     drum_t *v = &drum[d];
+    const int kit = hit_kit[d];                  /* (format 38: the hit's sound, the lane's or its step's; P_KIT read
+                                                  * through en_dlane_kit, its own static gone) */
     v->on = 1;
     v->amp = vel;
     v->att = 0.0f;
+    v->kit = (uint8_t)kit, v->pm = hit_pm[d];
     switch (d) {
-    case 0: {                                   /* kick: a sine falling fast from ~5x to its note */
-        float f = mtof((float)(kick_note(par[P_ROOT]) + par[P_KTUNE])), pu = rel(P_KPUNCH);
+    case 0: {                                   /* kick: a sine falling fast from ~5x to its note (format 38: and its
+                                                 * step's pitch) */
+        float f = mtof((float)(kick_note(par[P_ROOT]) + par[P_KTUNE] + hit_semi[0])), pu = rel(P_KPUNCH);
         v->note = DRUM_GM[0];
+        v->mph[2] = v->mph[3] = 0.0f, v->pend = 1.0f;   /* (the soft attack's ramp and step; the fall's share) */
+        if (par[P_KPUNCH] < EN_KSOFT) {          /* (1.6.0, format 42, the user's: "the typical dub kick is not
+                                                  * snappy": Punch's Soft zone, left of -50) the body swells in over
+                                                  * -50 - Punch ms (1..40), on a smooth S (smoothstep: no step, no
+                                                  * corner, so no pop), the click gone; the start's pitch back towards
+                                                  * the kit's own and its fall slower, as the zone goes (at its end
+                                                  * the kit's start, falling 0.4 as fast): the references' kick peaks
+                                                  * ~30 ms in, gliding from ~200 Hz (REPORT-kickattack) */
+            const float ta = (float)(EN_KSOFT - par[P_KPUNCH]) * 0.001f, s = ta * (1000.0f / (float)(EN_KSOFT - EN_KSOFT_LO));
+            v->mph[3] = 1.0f / (ta * EN_SR);
+            v->pend = 1.0f - 0.6f * s;
+            pu = s - 1.0f;
+        }
         v->inc = f * KIT[kit].start * fm_exp2f(0.8f * pu) * (1.0f / EN_SR);
         v->inc_end = f * (1.0f / EN_SR);
         v->adec = fm_expf(-6.9f / (KIT[kit].t60 * fm_exp2f(1.2f * rel(P_KLEN)) * EN_SR));
-        v->clk = KIT[kit].click * 2.0f * fm_maxf(1.0f + pu, 0.0f);   /* (Tight: 1, as before) */
+        v->clk = v->mph[3] > 0.0f ? 0.0f : KIT[kit].click * 2.0f * fm_maxf(1.0f + pu, 0.0f);   /* (Tight: 1, as before;
+                                                  * the Soft zone none) */
+        if (v->mph[3] > 0.0f)                    /* (what the decay takes over half the swell given back: about as
+                                                  * loud a hit) */
+            v->amp = vel * fm_expf(3.45f / (v->mph[3] * EN_SR * KIT[kit].t60 * fm_exp2f(1.2f * rel(P_KLEN))));
         duck_x = duck_xb = 1.0f;
         break;
     }
@@ -2022,15 +2339,24 @@ EN_COLD static void drum_fire(int d, float vel)
         v->note = DRUM_GM[2];
         v->adec = fm_expf(-6.9f / (hat_open * KIT[kit].hat_t * fm_exp2f(1.2f * rel(P_HLEN)) * EN_SR));
         break;
-    case 3:                                     /* the rim: a short wooden tok, thrown into the echo */
+    case 3:                                     /* the rim: a short tok, thrown into the echo (its two tones: format
+                                                 * 38, at the step's pitch; 1.5.1, the kit's own) */
         v->note = DRUM_GM[3];
-        v->adec = fm_expf(-6.9f / (0.06f * EN_SR));
-        v->clk = 1.0f;
+        v->adec = fm_expf(-6.9f / (RIM[kit].t60 * EN_SR));
+        v->clk = RIM[kit].clk;
+        v->inc = (RIM[kit].f1 / EN_SR) * v->pm, v->inc_end = (RIM[kit].f2 / EN_SR) * v->pm;
+        v->lp[0] = vel, v->lp[1] = fm_expf(-6.9f / (0.06f * EN_SR)), v->lgon = 1;   /* (the old rim's envelope: its
+                                                  * noise draws) */
+        v->mph[1] = 0.0f;                        /* (its hold's count) */
         break;
-    default:                                    /* the clap: three quick bursts and a tail, into the plate */
+    default:                                    /* the clap: quick bursts and a tail, into the plate (1.5.1: the kit's) */
         v->note = DRUM_GM[4];
         v->ph = 0.0f;                            /* (its time, in samples) */
-        v->adec = fm_expf(-6.9f / (0.22f * EN_SR));
+        v->inc = fm_minf(CLAP[kit].bw * v->pm, 0.9f);   /* (its band's, format 38: at the step's pitch; capped: the
+                                                  * SVF stable at the widest damping) */
+        v->adec = fm_expf(-6.9f / (CLAP[kit].tail * EN_SR));
+        v->lp[0] = vel, v->lp[1] = fm_expf(-6.9f / (0.22f * EN_SR)), v->lgon = 1;   /* (the old clap's envelope) */
+        v->mph[1] = v->mph[3] = 0.0f;            /* (its hold's count; the old clap's time) */
         break;
     }
     en_drum_glow[d] = 1.0f;
@@ -2081,7 +2407,8 @@ EN_COLD static void bass_hit(int first, int up, int st)
     if (chord_nt >= 3 && bar_fifth >> st & 1u)  /* the fifth (with Drone: a whole bar of it); (1.4.0) from the phrase's
                                                   * plan, the same each A bar, not drawn at each note: the screen shows it */
         pc = chord_pcs[2];
-    n = bass_note(pc);
+    n = bass_note(pc) + riff_off[st & 15];      /* (format 43: a riff's note, its degree over the root; 0 for the
+                                                  * other grooves) */
     if (!first && up)
         n += 12;                                /* now and then, an octave up */
     if (bass.env < 0.05f)
@@ -2089,7 +2416,8 @@ EN_COLD static void bass_hit(int first, int up, int st)
     bass.target = (float)n;
     if (bass.gate > 0 || bass.midi_note)
         midi(0x82, bass.midi_note, 0);
-    bass.gate = (int32_t)(bass_gate() * step_len);
+    bass.gate = (int32_t)(bass_gate() * en_groove_gate(gpat(), st) * step_len);   /* (format 40: Quadrant's "ands"
+                                                  * short) */
     bass.vel = bass_part >> st & 1u ? bass_pv : 1.0f;   /* (format 32: Density's faded note) */
     bass_bite = 1.0f;
     {
@@ -2163,6 +2491,60 @@ static uint8_t song_thr;                         /* the outro's last bars: every
 volatile uint8_t en_song_ph;
 volatile uint32_t en_song_b0, en_song_bo, en_song_be;
 volatile uint8_t en_song_ask;                    /* (an outro asked by hand, HOME held + PLAY: again, back to the main) */
+/* (1.6.0, format 41, the user's: Quadrant Dub I's dissolve, "the strikes shorter and fainter till they're ghostly
+ * noises, the noise rising") the glides, the chord's (0) and the noise's (1): a knob of the piece's moved one way across
+ * the song's main, as a hand would over the whole piece; the engine's alone (par never written: a save, the knob's
+ * own value, as they were). gl_x how far across its Span the song is, 0..1, a sixteenth at a time (gl_tick: the rest
+ * of the way shared over the sixteenths left, so a main made longer or an outro called early bends it, never jumps);
+ * gl_o what it puts on its target's knob now, in the knob's steps, eased to Direction x Amount (a share of the room
+ * left to the knob's end that way) x gl_x (~40 ms: as the
+ * DJ filter's, no click: a new piece, PLAY again, Endless, each back to the piece's own that way); gl_t the target
+ * gl_o is on (another chosen: the old one's offset home first, then the new one's out). Every recipe's Amount 0: none
+ * of it runs, the music bit for bit */
+static const uint8_t GL_PAR[2][EN_NCGT] = {{P_CCUT, P_CRES, P_CCOL, P_DECAY, P_CHORD},
+                                           {P_NLOW, P_NCOL, P_NROOM, P_CRACKLE, P_NWIDTH}};   /* (the noise's Width:
+                                                  * read as it's used, render_crackle) */
+static float gl_x[2], gl_o[2];
+static uint8_t gl_t[2];
+volatile float en_glide_x[2], en_glide_o[2], en_glide_w[2];
+/* (the user's, 2026-11-25) a Wander: Direction's third, a slow random walk around the piece's value on the glide's own
+ * Target (the LFO's Drift's wander on a knob of its choosing), Amount how far either way, KNOB 4 its Period (bars, in
+ * Span's value: EN_GPERIOD): a new place, -1..1 at random, every Period, the way to it a smooth S (as the LFO's
+ * drift: lfo_dr). gl_w the places (two past, the one it leaves, the one it goes to), gl_wp how far between those two
+ * (0..1), gl_wv where it is now (-1..1), gl_wd the Direction it last had (a Wander chosen: from the piece's own). From
+ * the piece's own again (0, its next place drawn) on PLAY, a new piece, a new Target or a Wander chosen; its own random
+ * stream (en_seed's too: each play its own path, the same for the same seed) */
+static float gl_w[2][4], gl_wp[2], gl_wv[2];
+static uint8_t gl_wd[2];
+static uint32_t gl_rng[2] = {0x2545F491u, 0x9E3779B9u};
+EN_COLD static void gl_wreset(int k)
+{
+    gl_w[k][0] = gl_w[k][1] = gl_w[k][2] = gl_wv[k] = gl_wp[k] = en_glide_w[k] = 0.0f;
+    gl_rng[k] = gl_rng[k] * 1664525u + 1013904223u;
+    gl_w[k][3] = (float)(int32_t)gl_rng[k] * (1.0f / 2147483648.0f);
+}
+EN_COLD void en_glide_walk(int k, float *w4, float *ph)   /* (the picture's: the places and how far between) */
+{
+    int i;
+    k &= 1;
+    for (i = 0; i < 4; i++)
+        w4[i] = gl_w[k][i];
+    *ph = gl_wp[k];
+}
+EN_COLD int en_glide_par(int k, int t)
+{
+    return k ? GL_PAR[1][(unsigned)t < EN_NNGT ? t : 0] : GL_PAR[0][(unsigned)t < EN_NCGT ? t : 0];
+}
+EN_COLD static float gl_at(int p)                /* what the glides put on parameter p now (its steps) */
+{
+    return gl_o[0] != 0.0f && GL_PAR[0][gl_t[0]] == p ? gl_o[0] : gl_o[1] != 0.0f && GL_PAR[1][gl_t[1]] == p ? gl_o[1]
+                                                                                                         : 0.0f;
+}
+EN_COLD static float relg(int p)                 /* (a sound page's value, -1..1, as rel(), the glide on it) */
+{
+    return fm_clampf(((float)par[p] + gl_at(p)) * 0.02f, -1.0f, 1.0f);
+}
+EN_COLD static void gl_tick(float t);
 /* (1.4.0, the user's) Transition, a Set's hand-over (amb.h): its mode and the next piece's tempo and echo time (tempo
  * 0: none next, it rests); the app's next piece asked (tr_go: set, the cue answered); waiting past the outro for it;
  * a Mix's glide under way (its tempo and echo time from, the echo's beats now: 0 the knob's); a Mix's new piece, its
@@ -2227,6 +2609,8 @@ EN_COLD static void song_start(void)                     /* PLAY from the top: E
     song_end_now = song_fixed = song_ask = 0;
     song_co = 0.0f, song_wet = 1.0f, song_hits = 1.0f, song_nthr = 0.0f, song_thr = 0;
     song_b0 = 0u;
+    gl_x[0] = gl_x[1] = 0.0f;                    /* (format 41: the glides from the piece's own again) */
+    gl_wreset(0), gl_wreset(1);
     if (!song_mode) {
         song_ph = EN_SG_OFF, song_bo_on = 0;
         faders_full();
@@ -2282,15 +2666,17 @@ static int song_kick(void)
     const float b = (float)bar;
     if (song_ph == EN_SG_INTRO) {
         const float x = (b - song_ent[3]) / fm_maxf((float)song_b0 - song_ent[3], 1.0f);
-        return x < 0.4f && !song_mx ? KS_ONE : x < 0.75f ? KS_HALF : KS_FOUR;   /* (a Mix's: one and three from
-                                                  * the downbeat, the beat under the old echo) */
+        return x < 0.4f && !song_mx ? (KICK_DROP() ? KS_DROP : KS_ONE) : x < 0.75f ? KS_HALF : KS_FOUR;   /* (a
+                                                  * Mix's: one and three from the downbeat, the beat under the old
+                                                  * echo; format 43: a Drop piece's starts on its drop) */
     }
     if (song_ph == EN_SG_OUTRO && song_be > song_bo) {
         const float o = (b - (float)song_bo) / (float)(song_be - song_bo);
         if (tr_on())                             /* (a hand-over's: the piece's own longer, then one and three to the
                                                   * end, never the lone downbeat) */
             return o < 0.5f ? -1 : KS_HALF;
-        return o < 0.4f ? -1 : o < 0.6f ? KS_HALF : KS_ONE;
+        return o < 0.4f ? -1 : o < 0.6f ? KS_HALF : KICK_DROP() ? KS_DROP : KS_ONE;   /* (format 43: a Drop
+                                                  * piece's thins to its drop) */
     }
     return -1;
 }
@@ -2315,6 +2701,7 @@ EN_COLD static void song_tick(void)                      /* each sixteenth: the 
     const float t = (float)sixteenth * (1.0f / 16.0f);
     uint32_t q = 0u;
     int i;
+    gl_tick(t);                                  /* (format 41: the glides, a sixteenth on; Endless: none) */
     if (song_ph == EN_SG_OFF)
         return;
     if (song_ph == EN_SG_INTRO) {
@@ -2850,7 +3237,9 @@ EN_COLD static void ph_bar(int pb)
     const int b = pb == 3 || pb == 7;
     const float lo = loose(), e = (float)mac[EN_MAC_ENERGY] * (1.0f / 50.0f), d0 = (float)par[P_BNOTES] * 0.01f;
     const float d = fm_clampf(e < 0.0f ? d0 * (1.0f + 0.6f * e) : d0 + (1.0f - d0) * e, 0.0f, 1.0f);
-    uint32_t g = en_groove(gpat()), f = g & (0u - g);   /* (the groove; its first note, always kept) */
+    const int riff = gpat() >= GROOVE_RIFF;      /* (format 43: a riff, its bar as written) */
+    uint32_t g = en_groove_bar(gpat(), pb), f = g & (0u - g);   /* (the groove (a riff's bar, in turn from the
+                                                  * phrase's first); its first note, always kept) */
     uint32_t k = drum_pat[0], sh = drum_pat[1], op = drum_pat[2];
     {   /* Density: the same notes out. (Format 32: from the first alone to all, 1 + (n - 1) x Density, the last drawn
          * faded in by the fraction; before, n x Density rounded, the steps between alike) */
@@ -2860,7 +3249,8 @@ EN_COLD static void ph_bar(int pb)
         bass_pv = cnt > 1 ? fm_minf(t - (float)(cnt - 1), 1.0f) : 1.0f;
         bass_part = bass_pv < 0.996f ? ph_last : 0u;
     }
-    if (b && ph.busy && d >= 0.2995f) {          /* (B, busy: the whole groove and a pickup into the next bar; format
+    if (riff) {                                  /* (format 43: a riff's B bar as written: its last bar is its turn) */
+    } else if (b && ph.busy && d >= 0.2995f) {   /* (B, busy: the whole groove and a pickup into the next bar; format
                                                   * 32: from 30 itself, the zone's start: a float's 30 x 0.01 under
                                                   * 0.3 had it from 31) */
         bar_bass = g | 1u << 14;
@@ -2872,14 +3262,26 @@ EN_COLD static void ph_bar(int pb)
     {   /* (1.4.0) the bass's fifths, drawn from the phrase's seed (Fifth: how many), the same each A bar; each groove
          * step's note against the root's, for the screen */
         const uint32_t fst = bar_bass & (0u - bar_bass);
-        const int root = bass_note(chord_pcs[0]), drone = par[P_GROOVE] == 0;
-        int i, k = 0, cnt = pcount(bar_bass) > 1 ? pcount(bar_bass) : 1;
+        const int root = bass_note(chord_pcs[0]), drone = par[P_GROOVE] == 0, quad = gpat() == GROOVE_QUAD;
+        int i, k = 0, j = 0, cnt = pcount(bar_bass) > 1 ? pcount(bar_bass) : 1;
         bar_fifth = 0u;
         for (i = 0; i < 16; i++) {
             int off = 0;
-            if (g >> i & 1u || bar_bass >> i & 1u) {
-                if (chord_nt >= 3 && (drone || !(fst >> i & 1u)) &&
-                    (float)(ph_hash(ph.seed ^ 0xF1F7u * (uint32_t)(i + 1)) >> 8) * (1.0f / 16777216.0f) < (float)par[P_FIFTH] * 0.01f)
+            riff_off[i] = 0;
+            if (riff && g >> i & 1u) {           /* (format 43: a riff's notes as written, Fifth leaving them be) */
+                off = riff_off[i] = (int8_t)riff_semi(RIFF[gpat() - GROOVE_RIFF].deg[pb % RIFF[gpat() - GROOVE_RIFF].bars][j < 8 ? j : 7]);
+                j++;
+                if (bar_bass >> i & 1u) {
+                    if (ph.oct >= 0 && k == ph.oct % cnt && i)
+                        off += 12;
+                    k++;
+                }
+            } else if (!riff && (g >> i & 1u || bar_bass >> i & 1u)) {
+                /* (format 40, the user's: Quadrant's fifths placed, not drawn: the root on the beats, the fifth on the
+                 * "ands" (E B E B on E), whenever Fifth is up at all; Fifth 0 all roots) */
+                if (chord_nt >= 3 && (quad ? (i & 3) == 2 && par[P_FIFTH] > 0 :
+                                      (drone || !(fst >> i & 1u)) &&
+                                      (float)(ph_hash(ph.seed ^ 0xF1F7u * (uint32_t)(i + 1)) >> 8) * (1.0f / 16777216.0f) < (float)par[P_FIFTH] * 0.01f))
                     bar_fifth |= 1u << i, off = bass_note(chord_pcs[2]) - root;
                 if (bar_bass >> i & 1u) {
                     if (ph.oct >= 0 && k == ph.oct % cnt && i)
@@ -2906,7 +3308,7 @@ EN_COLD static void ph_bar(int pb)
         sh_fade = sh_part;
     } else if (b) {                              /* (B, sparse: the kick's downbeat, the shaker on the eighths) */
         if (pe(P_KDENS) < 100)
-            bar_k = k & 1u;
+            bar_k = k & (0u - k);                /* (its first: the downbeat; format 43, Drop's, its 3) */
         bar_sh &= 0x5555u;
         bar_op = 0;
         sh_fade &= bar_sh;
@@ -3002,9 +3404,21 @@ EN_COLD static void bar_start(void)
         }
         en_change_next = (uint8_t)(ph_new_next | (kick_next != kick_shape) << 1 | (sec_next != sec) << 2);
     }
-    if (!en_frozen && (change_pending || (db && bar > 0 && chord_bars >= (uint32_t)db))) {
-        change_pending = 0;
-        chord_change();
+    {   /* (1.5.1, the user's, beta6: "que las canciones terminen en el acorde de tonica") a song's outro (Song and Set
+         * modes, a Transition's too) lands on the key's own chord, the I, by its half: its chord changes there go
+         * home and stay; if none would come by the outro's half (a Change longer than it), home on its first bar,
+         * a phrase line. Change on Hold: its one chord kept. EDIT held (the next chord) as ever */
+        static uint8_t out_seen;
+        const int out = song_ph == EN_SG_OUTRO && song_be > song_bo && db,
+                  due = db && bar > 0 && chord_bars >= (uint32_t)db,
+                  early = out && !out_seen && !due &&
+                          bar + ((uint32_t)db - chord_bars) > song_bo + (song_be - song_bo) / 2u;
+        out_seen = (uint8_t)(song_ph == EN_SG_OUTRO);
+        if (!en_frozen && (change_pending || due || early)) {
+            const int home = out && !change_pending;
+            change_pending = 0;
+            chord_change(home);
+        }
     }
     en_drift = db ? fm_clampf((float)chord_bars / (float)db, 0.0f, 1.0f) : 0.0f;
     chord_bars++;
@@ -3034,26 +3448,31 @@ EN_COLD static void bar_start(void)
  * and after a Break the kick comes back whole (the user: start on four on the floor, then let it evolve) */
 EN_COLD static int kick_draw(int next)
 {
-    const int v = pe(P_KDENS);
+    const int v = pe(P_KDENS), drop = KICK_DROP();
     const uint32_t phr = (bar + 1u >= song_b0 ? bar + 1u - song_b0 : 0u) >> 3;   /* (the next phrase's number: 0 at
                                                   * the top, the song's main's: 1.4.0) */
-    float x = (float)v * 0.04f, lam = 1.4f - fm_minf(ev_of(VY_DRUMS), 1.0f), w[KS_N], t = 0.0f, r;
+    /* (format 43) Drop: the ladder a rung longer, Drop between One and Half (its neighbours), Energy moving it as it
+     * moves the others (30 of 100 at +-50: 1.2 rungs); else the ladder as it was, Drop not on it */
+    const float top = drop ? 5.0f : 4.0f;
+    float x = drop ? 2.0f + (float)mac[EN_MAC_ENERGY] * (1.2f / 50.0f) : (float)v * 0.04f,
+          lam = 1.4f - fm_minf(ev_of(VY_DRUMS), 1.0f), w[KS_N], t = 0.0f, r;
     int k;
     if (!kick_hand && (phr < 2u || (sec == SEC_BREAK && next != SEC_BREAK && next != SEC_THIN)))
         return KS_FOUR;                          /* (the piece's opening on four, the kick whole after a Break: till the
                                                   * knob is turned) */
-    if (v >= 90) {                               /* (the classics pass: the dub pieces' density, four in Full and in a
+    if (v >= 90 && !drop) {                      /* (the classics pass: the dub pieces' density, four in Full and in a
                                                   * Groove; a Thin, ghosted or half) */
         if (next != SEC_THIN)
             return KS_FOUR;
         return frand() < 0.5f ? KS_GHOST : KS_HALF;
     }
     if (phr < 8u && !kick_hand)
-        x += (4.0f - x) * (float)(8u - phr) * (1.0f / 6.0f);
+        x += (top - x) * (float)(8u - phr) * (1.0f / 6.0f);
     if (next == SEC_THIN)
         x -= 1.0f;
     for (k = 0; k < KS_N; k++) {
-        w[k] = fm_expf(-fm_fabsf((float)k - x) * lam) * (k == KS_NONE ? 0.5f : 1.0f);
+        const float at = (float)(drop || k <= KS_ONE ? k : k - 1);   /* (the rung: Drop's own only on Drop) */
+        w[k] = k == KS_DROP && !drop ? 0.0f : fm_expf(-fm_fabsf(at - x) * lam) * (k == KS_NONE ? 0.5f : 1.0f);
         t += w[k];
     }
     r = frand() * t;
@@ -3068,14 +3487,18 @@ EN_COLD static int kick_draw(int next)
 /* a lane's steps as they play: the pattern page's (Play: Pattern), or the generated ones */
 static uint32_t dpat(int d) { return par[P_DMODE] ? (uint32_t)(uint16_t)par[P_DPAT0 + d] : drum_pat[d]; }
 
+/* (format 43) a fill's kick out from halfway, or (Drop) just after its drop on 3: a Drop bar keeps its one kick */
+static int fill_cut(void) { return kick_shape == KS_DROP ? 9 : 8; }
+
 /* the screen's lanes, the bar as it plays: what is muted or at level 0, gone at once */
 EN_COLD static void lanes(void)
 {
     const uint32_t mu = mutes | fd_quiet;   /* (1.4.0: a part the song has out, as muted) */
     const int kick = lay_kick && !kd_left && !(mu & EN_M_KICK) && !(perf & EN_PF_KICKDROP) && par[P_DRUMS] > 0,
               hats = !(mu & EN_M_HATS) && par[P_DRUMS] > 0;
-    en_lane[0] = (uint16_t)(mu & EN_M_CHORD || !par[P_CHORD] ? 0u : en_stab_pat);
-    en_lane[1] = (uint16_t)(kick ? bar_k & (fill ? 0x00FFu : 0xFFFFu) : 0u);
+    en_lane[0] = (uint16_t)(mu & EN_M_CHORD || chord_vol <= 0.0f ? 0u : en_stab_pat);   /* (format 41: its level as
+                                                  * heard, a glide's up from 0 too) */
+    en_lane[1] = (uint16_t)(kick ? bar_k & (fill ? (1u << fill_cut()) - 1u : 0xFFFFu) : 0u);
     en_lane[2] = (uint16_t)(hats ? (lay_hats ? bar_sh : 0u) | (lay_open || fill ? bar_op : 0u) : 0u);
     en_lane[3] = (uint16_t)(hats && lay_hats ? dpat(3) : 0u);
     en_lane[4] = (uint16_t)(hats && (sec == SEC_FULL || sec == SEC_GROOVE || par[P_DMODE]) ? dpat(4) : 0u);
@@ -3102,12 +3525,26 @@ EN_COLD static void lanes(void)
     }
 }
 
-/* a pattern's hit: its chance (Play: Pattern only, so Auto's music stays as it was), its accent */
+/* (format 38) lane d's next hit, on step st: its sound and its pitch (Auto: the lane's sound, as the kit was; Pattern:
+ * the step's own, if it has them). 2^(n/12) only for a pitch: 1 exactly without, the hit as before */
+EN_COLD static void dprep(int d, int st)
+{
+    const int f = par[P_DMODE] ? en_dstep(par, d, st) : 0, sn = EN_DS_SND(f), n = EN_DS_PITCH(f);
+    const int semi = n < -EN_DS_PMAX ? -EN_DS_PMAX : n > EN_DS_PMAX ? EN_DS_PMAX : n;
+    hit_kit[d] = (uint8_t)(sn >= 1 && sn <= EN_NKIT ? sn - 1 : en_dlane_kit(par, d));
+    hit_semi[d] = semi;
+    hit_pm[d] = semi ? fm_exp2f((float)semi * (1.0f / 12.0f)) : 1.0f;
+}
+
+/* a pattern's hit: its chance (Play: Pattern only, so Auto's music stays as it was; format 38: the step's own, if it
+ * has one), its accent */
 static int dhit(int d, int st, float *vel)
 {
     if (!par[P_DMODE])
         return 1;
-    if (par[P_DCH0 + d] < 100 && frand() * 100.0f >= (float)par[P_DCH0 + d])
+    const int c = EN_DS_CHN(en_dstep(par, d, st)), ch = c ? EN_DS_CH[c] : par[P_DCH0 + d];   /* (format 38: the
+                                                  * step's own, else the lane's) */
+    if (ch < 100 && frand() * 100.0f >= (float)ch)
         return 0;
     if (!((uint32_t)(uint16_t)par[P_DACC0 + d] >> st & 1u))
         *vel *= 1.0f - 0.006f * (float)par[P_DACCENT];   /* (the unaccented, quieter as Accent turns up) */
@@ -3146,6 +3583,8 @@ EN_COLD static void tick(void)
     mixer_tick();                                /* (1.4.0: the dub mixer: its rides' targets, its moves) */
     const int kick = lay_kick && !kd_left && !(mutes & EN_M_KICK) && !(perf & EN_PF_KICKDROP), hats = !(mutes & EN_M_HATS);
     lanes();
+    for (d = 0; d < EN_NDRUM; d++)               /* (format 38: each lane's hit, its sound and pitch) */
+        dprep(d, st);
     {
         const float fv = (float)ph.vel[st] * (1.0f / 255.0f);   /* (the phrase's feel: this step's accent) */
         float v0 = st ? 0.88f : 1.0f, v1 = fv, v2 = 0.55f + 0.35f * fv, v3 = 0.75f + 0.15f * r;
@@ -3154,7 +3593,7 @@ EN_COLD static void tick(void)
             v0 *= 0.45f;                         /* (the busy B bar's pickup: a ghost) */
         if (!par[P_DMODE] && kick_shape == KS_GHOST && (st == 4 || st == 12))
             v0 *= 0.32f;                         /* (two and four ghosted, -10 dB) */
-        if (kick && bar_k >> st & 1u && !(fill && st >= 8) && dhit(0, st, &v0))
+        if (kick && bar_k >> st & 1u && !(fill && st >= fill_cut()) && dhit(0, st, &v0))
             drum_hit(0, v0, 0);
         else if (!(st & 3) && par[P_DRUMS] > 0) {   /* the ghost duck: the music breathes on every beat, the kick
                                                     * or not (lighter without one; lightest in a Break) */
@@ -3354,8 +3793,23 @@ EN_COLD static void plate_init(void)
 #define TAPE_SR 11025.0f
 static int16_t tape[TAPE_N] EN_POOL;
 static int tape_w, tape_ph;
-static float tape_acc, tape_lp, tape_hp, tape_p1, tape_p2, tape_c1, tape_c2, tape_p3, tape_c3;   /* (3: the right's, a
-                                                 * few ms behind the left: Width) */
+static float tape_acc, tape_lp, tape_hp, tape_p1, tape_p2, tape_c1, tape_c2, tape_p3, tape_c3;   /* (3: the side, the
+                                                 * repeats spreading: Width) */
+/* (1.6.0, the user's: "have the echoes dissolve progressively to the sides") each repeat wider than the one before: the
+ * loop is mono, so the side is the tape read a loop and more earlier (2, 3 and 4 echo times back: what the repeats now
+ * sounding were one or more passes before), EC_SD later still (a few ms: the side a delayed copy, so it widens rather
+ * than pans), added to the left and taken from the right. Each read brought to the repeats' level by their envelopes
+ * (what a pass really loses, the filters, the blur, the drive, the throws, measured: never louder than it is), then
+ * its share: the first repeat none (nothing two loops back), the second the first read's, the third two reads', the
+ * fourth on all three: EC_W of Width a repeat (ec_wd 1 at 50: 0.3, 0.6, then 0.7 of the repeat's level), at most
+ * EC_TMAX. The mono sum the repeats alone, whatever Width */
+#define EC_SD 88.0f                              /* (8 ms at the tape's rate) */
+#define EC_W 0.3f
+#define EC_TMAX 0.7f                             /* (the widest: S/M about -3 dB measured; a cap of 0.9 let the late
+                                                  * repeats' reads, alike, add up past the repeat itself, S/M +2..+5) */
+#define EC_EK 0.003f                             /* (the envelopes, ~30 ms at the tape's rate) */
+static float ec_sw[3], ec_env[4];                /* (the three reads' gains, heads_step's; the repeats' envelope and the
+                                                  * reads') */
 static const float HEAD2[5] = {0.75f, 0.6667f, 0.5f, 0.375f, 0.25f};    /* the second head's parts */
 static float head2 = 0.75f, head2_t = 0.75f, head2_v;   /* its place (of the loop), target, speed */
 static float fb_lean;                            /* 0..1: how much of the feedback is the second head's */
@@ -3432,13 +3886,25 @@ static void heads_step(uint32_t n)
                                                   * heads moving, not jumping) */
     for (i = 0; i < 2; i++) {
         /* (1.3.0: the first head near the middle, drifting with Motion; the second, on throws, to the right; Width
-         * spreads them: 0 mono, 2 as wide as before) */
-        p = fm_clampf(ec_wd * ((i ? 0.4f : 0.0f) + (i ? 0.2f : 0.25f) * (0.4f + 0.6f * mv_e) * mod[6 + i].v), -1.0f, 1.0f);
+         * spreads them: 0 mono, 2 as wide as before. 1.6.0: the first's drift 0.1 of Width, was 0.25: the first repeat
+         * near the middle, the later ones the side's) */
+        p = fm_clampf(ec_wd * ((i ? 0.4f : 0.0f) + (i ? 0.2f : 0.1f) * (0.4f + 0.6f * mv_e) * mod[6 + i].v), -1.0f, 1.0f);
         p = (p + 1.0f) * (FM_PI / 4.0f);
         hg[2 * i] = fm_cosf(p);
         hg[2 * i + 1] = fm_sinf(p);
     }
     fb_lean = 0.3f * mv_e * (1.0f + mod[8].v);
+    {   /* (1.6.0) the side's reads: each repeat's width (T2, T3, T4 of Width), each read brought to the repeats' level
+         * (their envelopes: never louder) */
+        const float c = EC_W * fm_minf(ec_wd, 2.0f), t2 = fm_minf(c, EC_TMAX), t3 = fm_minf(2.0f * c, EC_TMAX),
+                    t4 = fm_minf(3.0f * c, EC_TMAX), e0 = ec_env[0] + 1e-6f;
+        ec_sw[0] = t2 * fm_minf(e0 / (ec_env[1] + 1e-6f), 1.0f);
+        ec_sw[1] = (t3 - t2) * fm_minf(e0 / (ec_env[2] + 1e-6f), 1.0f);
+        ec_sw[2] = (t4 - t3) * fm_minf(e0 / (ec_env[3] + 1e-6f), 1.0f);
+        hg[0] *= 1.0f - 0.16f * t4 * t4;         /* (the side adds its power to each channel: the returns a little
+        hg[1] *= 1.0f - 0.16f * t4 * t4;          * lower as they spread, -0.7 dB from Width 40, so they sound as loud
+                                                  * as before; the mono sum still more than before, no comb in it) */
+    }
     if (head_left <= n) {
         head_left = (uint32_t)((16.0f + 32.0f * head_u()) * EN_SR);
         if (en_playing && !en_frozen && head_u() < mv_e * 0.6f)
@@ -3521,8 +3987,20 @@ static inline void echoes(float in, float *el, float *er, float *xl, float *xr)
         if (d > (float)(TAPE_N - 4))
             d = (float)(TAPE_N - 4);
         h1 = tape_read(d);                       /* (the heads: what comes out, on its time) */
-        h3 = tape_read(fm_minf(d + 88.0f * fm_minf(ec_wd, 2.0f), (float)(TAPE_N - 4)));   /* (the classics pass: the
-                                                  * right's 8 ms later at Width 50, 16 at 100: the repeats wide) */
+        h3 = 0.0f;                               /* (1.6.0: the side, the repeats spreading; before, the right's head
+                                                  * 8 ms later at Width 50, 16 at 100: every repeat as wide) */
+        if (ec_sw[0] > 0.0f || ec_env[1] > 0.0f) {
+            const float e2 = 2.0f * d + EC_SD, e3 = 3.0f * d + EC_SD, e4 = 4.0f * d + EC_SD, lim = (float)(TAPE_N - 4),
+                        r2 = e2 < lim ? tape_read(e2) : 0.0f, r3 = e3 < lim ? tape_read(e3) : 0.0f,
+                        r4 = e4 < lim ? tape_read(e4) : 0.0f;
+            ec_env[0] += EC_EK * (fm_fabsf(h1) - ec_env[0]);
+            ec_env[1] += EC_EK * (fm_fabsf(r2) - ec_env[1]);
+            ec_env[2] += EC_EK * (fm_fabsf(r3) - ec_env[2]);
+            ec_env[3] += EC_EK * (fm_fabsf(r4) - ec_env[3]);
+            h3 = ec_sw[0] * r2 + ec_sw[1] * r3 + ec_sw[2] * r4;
+            if (ec_sw[0] <= 0.0f && ec_env[1] < 1e-6f)   /* (Width 0: the envelopes let go, then nothing read) */
+                ec_env[0] = ec_env[1] = ec_env[2] = ec_env[3] = 0.0f;
+        }
         f1 = tape_read(fm_maxf(d - (float)EAP_FB, 2.0f));   /* (and what goes round, the diffusers' delay earlier) */
         if (st_throw > 1e-4f) {                  /* (the second head: only while a throw rings) */
             h2 = tape_read(d * head2);
@@ -3561,9 +4039,8 @@ static inline void echoes(float in, float *el, float *er, float *xl, float *xr)
         float f = (float)tape_ph * 0.25f;
         float h1 = tape_p1 + (tape_c1 - tape_p1) * f, h2 = tape_p2 + (tape_c2 - tape_p2) * f;
         float h3 = tape_p3 + (tape_c3 - tape_p3) * f;
-        *el = hg[0] * h1 + hg[2] * h2 * st_throw;   /* (the second head: only while a throw rings) */
-        *er = hg[1] * (h1 + fm_minf(0.6f * ec_wd, 1.0f) * (h3 - h1)) + hg[3] * h2 * st_throw;   /* (the later head
-                                                  * blended in: 60% at Width 50, all from 84) */
+        *el = hg[0] * (h1 + h3) + hg[2] * h2 * st_throw;   /* (the second head: only while a throw rings) */
+        *er = hg[1] * (h1 - h3) + hg[3] * h2 * st_throw;   /* (1.6.0: the side, h3, left plus, right minus) */
     }
 }
 
@@ -3694,7 +4171,7 @@ EN_COLD int en_fm_alg(int layer)
 void en_env_shape(int layer, float *lvl, float *aux, int n, float *secs)
 {
     int i;
-    float T = 1.0f, a = 0.035f, t60 = 0.3f, ft = 0.1f, fe = 0.0f, rel_s = 0.02f, hold = 0.0f;
+    float T = 1.0f, a = 0.035f, t60 = 0.3f, ft = 0.1f, fe = 0.0f, rel_s = 0.02f, hold = 0.0f, soft = 0.0f;
     switch (layer) {
     case 0: {                                   /* the chord: the strike (or swell), the decay; the filter's envelope */
         float xa = (float)par[P_CATT] * 0.01f;   /* (1.3.0: 0 the voice's strike, 100 a swell) */
@@ -3723,16 +4200,28 @@ void en_env_shape(int layer, float *lvl, float *aux, int n, float *secs)
         break;
     }
     default: {                                  /* the kick: its decay; its pitch falling */
+        const int kit = en_dlane_kit(par, 0);    /* (format 38: the kick lane's sound) */
+        float pu = rel(P_KPUNCH), fs = 1.0f;
         t60 = KIT[kit].t60 * fm_exp2f(1.2f * rel(P_KLEN));
         a = 0.05f;
-        ft = 1.0f / (KIT[kit].fall * EN_SR);
-        fe = fm_clampf(KIT[kit].start * fm_exp2f(0.8f * rel(P_KPUNCH)) / 10.0f, 0.0f, 1.0f);
+        if (par[P_KPUNCH] < EN_KSOFT) {          /* (format 42: Punch's Soft zone, as drum_fire plays it: the swell,
+                                                  * the start's pitch, its slower fall) */
+            soft = (float)(EN_KSOFT - par[P_KPUNCH]) * 0.001f;
+            pu = soft * (1000.0f / (float)(EN_KSOFT - EN_KSOFT_LO)) - 1.0f;
+            fs = 1.0f - 0.6f * (pu + 1.0f);
+        }
+        ft = 1.0f / (KIT[kit].fall * fs * EN_SR);
+        fe = fm_clampf(KIT[kit].start * fm_exp2f(0.8f * pu) / 10.0f, 0.0f, 1.0f);
         T = fm_clampf(t60 * 1.2f, 0.25f, 2.0f);
         break;
     }
     }
     for (i = 0; i < n; i++) {
         float t = T * (float)i / (float)(n - 1), up = 1.0f - fm_expf(-a * EN_SR * t), v;
+        if (soft > 0.0f) {                       /* (format 42: the kick's Soft zone, its smooth S) */
+            const float u = fm_minf(t / soft, 1.0f);
+            up = u * u * (3.0f - 2.0f * u);
+        }
         if (layer == 2)
             v = t < hold ? up : up * fm_expf(-(t - hold) / rel_s);
         else
@@ -3772,7 +4261,7 @@ static float lfo_ch, lfo_n, lfo_nreach;                      /* the chord's, in 
 #define LFO_KNOB (2.0f / 5.5f)
 static float cc_col(void)
 {
-    return par[P_CLDEST] == EN_CLD_COLOUR ? fm_clampf(rel(P_CCOL) + LFO_KNOB * lfo_ch, -1.0f, 1.0f) : rel(P_CCOL);
+    return par[P_CLDEST] == EN_CLD_COLOUR ? fm_clampf(relg(P_CCOL) + LFO_KNOB * lfo_ch, -1.0f, 1.0f) : relg(P_CCOL);
 }
 /* (format 30, the variety plan's step 2) each LFO's amount: Form's Drift times its Trim (x1 at 0, none at -50, x2 at
  * +50), 0..2; its reach either way, the wave's and the wander's together, shared by its Wave (layout B: 0 the
@@ -3796,6 +4285,16 @@ volatile float en_lfo_at[EN_NCLDEST];
 volatile float en_lfo_now, en_lfo_reach;
 volatile float en_nlfo_at[EN_NNLDEST];           /* (1.4.0, for tests) what the noise's LFO puts on each destination now */
 volatile float en_nlfo_now, en_nlfo_reach;       /* (the noise's LFO now and its reach, 0..2: the moving knob) */
+#define NL_PAN 1.5f                              /* (format 40) the noise's place: its swing a unit of the reach */
+static float nz_pan;                             /* (format 40) the noise's place as heard, -1 left .. 1 right */
+/* (1.6.0, beta4 on the device, the user's: "the drift makes the noise rest heavily on one side only") on Pan the
+ * wander is the middle drifting a little, no more than NL_PANW of the way to a side (its reach's first unit), not a
+ * place of its own: before, the wander's share of the reach moved the place as far as the wave's, for 8-32 bars at a
+ * time, a side for minutes (Wave 18, Drift 0: whole 8-bar stretches at -0.9 or +0.99), and a Width glide scaled it up
+ * with the ping-pong (Drift -40: to a side from bar 100). So the LFO's two parts apart, as lfo_n has them together
+ * (the same easing; at Wave 100 lfo_nwv is lfo_n to the bit) */
+#define NL_PANW 0.1f
+static float lfo_nwv, lfo_nwd;                   /* (the noise's LFO: its wave's part, its wander's, eased as lfo_n) */
 #define NL_KNOB 0.25f                            /* (a unit of the noise's reach as far along Tone's or Air's knob: a
                                                   * quarter of its sweep; Tone's -1..1 twice Air's 0..1) */
 static float dr_rand(int k)
@@ -3817,7 +4316,7 @@ static void lfo_reset(void)
         lfo_dr[k].left = 1;                      /* (its first place on the first sixteenth) */
         lfo_dr[k].rng = k ? 0x6C8E9CF5u : 0x3C6EF372u;
     }
-    lfo_ch = lfo_n = 0.0f;
+    lfo_ch = lfo_n = lfo_nwv = lfo_nwd = 0.0f;
 }
 /* a sixteenth on (tick): the drifts a step, a new place when one's due; the trace, as heard */
 EN_COLD static void lfo_tick(void)
@@ -3841,8 +4340,10 @@ EN_COLD static void lfo_tick(void)
         }
     }
     {
-        const float c = 127.0f * lfo_ch / LFO_CR_MAX, nn = 127.0f * lfo_n / LFO_NR_MAX;   /* (the trace: the
-                                                  * most it can reach, so the Trim and Drift are seen) */
+        const int pan = par[P_NLDEST] == EN_NLD_PAN;   /* (Pan: the place's own, the wander the middle's drift) */
+        const float c = 127.0f * lfo_ch / LFO_CR_MAX,
+                    nn = 127.0f * (pan ? lfo_nwv + (NL_PANW / NL_PAN) * fm_clampf(lfo_nwd, -1.0f, 1.0f) : lfo_n) /
+                         LFO_NR_MAX;   /* (the trace: the most it can reach, so the Trim and Drift are seen) */
         en_lfo_tr[0][en_lfo_w % EN_LFO_N] = (int8_t)fm_clampf(c + (c < 0.0f ? -0.5f : 0.5f), -127.0f, 127.0f);
         en_lfo_tr[1][en_lfo_w % EN_LFO_N] = (int8_t)fm_clampf(nn + (nn < 0.0f ? -0.5f : 0.5f), -127.0f, 127.0f);
         for (k = 0; k < 2; k++) {                /* (the picture's: the wave's part and the wander's, apart; nothing
@@ -3850,7 +4351,8 @@ EN_COLD static void lfo_tick(void)
             const float a = lfo_amt(par[k ? P_NLTRIM : P_CLTRIM]), re = k ? a : lfo_creach(a),
                         sw = (en_lfo_solo ? 1.0f : (float)par[k ? P_NLWAVE : P_CLWAVE] / 100.0f) * re,
                         u = 127.0f / (k ? LFO_NR_MAX : LFO_CR_MAX),
-                        wv = u * en_lfo_wave_part(k, sixteenth - 1u), wd = u * (re - sw) * dr_at(k, lfo_dr[k].t);
+                        wv = u * en_lfo_wave_part(k, sixteenth - 1u),
+                        wd = u * (k && pan ? (NL_PANW / NL_PAN) * fm_minf(re - sw, 1.0f) : re - sw) * dr_at(k, lfo_dr[k].t);
             en_lfo_wv[k][en_lfo_w % EN_LFO_N] = (int8_t)fm_clampf(wv + (wv < 0.0f ? -0.5f : 0.5f), -127.0f, 127.0f);
             en_lfo_wd[k][en_lfo_w % EN_LFO_N] = (int8_t)fm_clampf(wd + (wd < 0.0f ? -0.5f : 0.5f), -127.0f, 127.0f);
         }
@@ -3947,7 +4449,8 @@ static float lfo_wave(int rate, float fr)       /* the wave's place now, -1..1, 
                                                   * quarter in (layout B, the user's: the other shapes, unused in dub,
                                                   * gone) */
 {
-    const uint32_t n = 16u << (rate < 0 ? 0 : rate);   /* (the cycle, in sixteenths) */
+    const uint32_t n = rate < 0 ? 16u >> -rate : 16u << rate;   /* (the cycle, in sixteenths; format 40, the noise's:
+                                                  * 1/2 and 1/4 a bar, -1 and -2) */
     const float ph = ((float)((sixteenth - 1u) & (n - 1u)) + fr) / (float)n;   /* (0..1) */
     return fm_sinf(6.2831853f * ph);
 }
@@ -3959,7 +4462,7 @@ EN_COLD float en_lfo_wave_part(int k, uint32_t s)
     const int rate = par[k ? P_NLRATE : P_CLRATE];
     const float a = lfo_amt(par[k ? P_NLTRIM : P_CLTRIM]), re = k ? a : lfo_creach(a),
                 sh = en_lfo_solo ? 1.0f : (float)par[k ? P_NLWAVE : P_CLWAVE] / 100.0f;
-    const uint32_t n = 16u << (rate < 0 ? 0 : rate);
+    const uint32_t n = rate < 0 ? 16u >> -rate : 16u << rate;   /* (format 40: the noise's fast ones) */
     if (sh <= 0.0f || re <= 0.0f)
         return 0.0f;
     return sh * re * fm_sinf(6.2831853f * (float)(s & (n - 1u)) / (float)n);
@@ -3984,8 +4487,12 @@ static void lfo_step(void)
                lfo_ch) * 0.2f;
     en_lfo_now = lfo_ch;
     en_lfo_reach = rch;
-    lfo_n += ((dn > 0.0f ? dn * lfo_wave(par[P_NLRATE], fr) : 0.0f) + wn * dr_at(1, lfo_dr[1].t + fr) -
-              lfo_n) * 0.2f;
+    {
+        const float nv = dn > 0.0f ? dn * lfo_wave(par[P_NLRATE], fr) : 0.0f, nd = wn * dr_at(1, lfo_dr[1].t + fr);
+        lfo_n += (nv + nd - lfo_n) * 0.2f;
+        lfo_nwv += (nv - lfo_nwv) * 0.2f;        /* (Pan's: the ping-pong and the middle's drift apart) */
+        lfo_nwd += (nd - lfo_nwd) * 0.2f;
+    }
     en_nlfo_now = lfo_n;
     en_nlfo_reach = dn + wn;
                                                  /* (the noise's: a filter on the whole noise, render_crackle) */
@@ -3997,6 +4504,155 @@ EN_COLD static void tempo_set(void)
     bpm_now = (float)par[P_TEMPO];
     en_bpm = bpm_now;
     step_len = EN_SR * 60.0f / (bpm_now * 4.0f);
+}
+
+/* (1.6.0, format 41, the user's) the glides: a knob as heard, the piece's (with the master actions' offsets) and what a
+ * glide puts on it now, within the knob's ends (the steps between too: the engine's values follow it smoothly) */
+EN_COLD static float gl_val(int p)
+{
+    return fm_clampf((float)pe(p) + gl_at(p), (float)PARAMS[p].lo, (float)PARAMS[p].hi);
+}
+EN_COLD static void nlow_set(float v)            /* the Noise strip's Filter (its value, or a glide's between the steps) */
+{
+    const float fc = filter_hzf(v > -0.5f && v < 0.5f ? 0.0f : v),
+                a = fc > 0.0f ? 1.0f - fm_expf(-2.0f * FM_PI * fc * (1.0f / EN_SR)) : 0.0f,
+                a4 = fc > 0.0f ? fm_minf(1.0f - fm_expf(-2.0f * FM_PI * fc * (1.0f / TAPE_SR)), 1.0f) : 0.0f;
+    lpf[4] = (uint8_t)(fc > 0.0f && v < 0.0f);   /* (the noise: a high-pass on its rings and clicks as before; a
+                                                  * low-pass in its own filters, the hiss's too, as its LFO's) */
+    lcut[4] = fc > 0.0f && v > 0.0f ? a : 0.0f;
+    lcut4 = fc > 0.0f && v > 0.0f ? a4 : 0.0f;
+    nz_lpa = fc > 0.0f && v < 0.0f ? a : 1.0f;
+    nz_lpa4 = fc > 0.0f && v < 0.0f ? a4 : 1.0f;
+}
+/* what a knob sets in the engine, from its value as heard (gl_val): apply's, and a glide's as it moves. Only the knobs a
+ * glide can take; Reso and Colour are read as they're used (relg) */
+EN_COLD static void gl_apply(int p)
+{
+    switch (p) {
+    case P_CUTOFF: case P_CCUT:                  /* 110 Hz .. 5.4 kHz (1.4.0, the user's: the knob around the piece's
+                                                  * own, P_CUTOFF the recipe's; the filter's own ends past them) */
+        cut_base = 110.0f * fm_exp2f(((float)pe(P_CUTOFF) + gl_val(P_CCUT)) * 0.055f);
+        break;
+    case P_DECAY: case P_CVOICE: case P_CEDEC:   /* 60 ms .. 1.5 s (times the voice's); the filter's envelope, quicker.
+                                                  * (Format 41: a glide on Decay, the stabs' rings shortening to stubs or
+                                                  * lengthening, each strike as it's struck, its filter's envelope tied) */
+        cvoice = (unsigned)par[P_CVOICE] < EN_NCV ? par[P_CVOICE] : 0;
+        st_t60 = 0.06f * fm_exp2f(gl_val(P_DECAY) * 0.0464f) * CV[cvoice].dec;
+        st_dec = fm_expf(-6.9f / (st_t60 * EN_SR));
+        st_ft = (0.25f * st_t60 + 0.02f) * fm_exp2f((float)pe(P_CEDEC) * 0.08f);   /* (1.3.0: a shorter strike; format
+                                                  * 36, REPORT-stabenv: Env decay, its own time around that tie) */
+        st_fdec = fm_expf(-6.9f * 32.0f / (st_ft * EN_SR));
+        break;
+    case P_CHORD: {                              /* (the level squared; format 41: a glide's, eased a block at a time) */
+        const float g = gl_val(P_CHORD), was = chord_vol;
+        chord_vol = g * g * 0.0001f;
+        if ((was > 0.0f) != (chord_vol > 0.0f))
+            lanes();                             /* (the chord's stabs on or off with it: a glide up from 0 too) */
+        break;
+    }
+    case P_NLOW: nlow_set(gl_val(P_NLOW)); break;
+    case P_NCOL: nctl.colour = gl_val(P_NCOL) * 0.02f; break;   /* the noise's controls, -1..+1 (render_crackle) */
+    case P_NROOM: {                              /* (1.4.0, format 18: Air 0..100, 0 none; the hiss's gain, 2.3 at 100,
+                                                  * on a square: as a level is heard) */
+        const float a = gl_val(P_NROOM);
+        nctl.room = 2.3f * a * a * 1e-4f;
+        break;
+    }
+    case P_CRACKLE:                              /* (1.3.0: straight, not squared: a bed at 15 too; 35 as before,
+                                                  * 100 -9 dB; the palette widening as it turns up) */
+        crackle_vol = gl_val(P_CRACKLE) * 0.0035f;
+        break;
+    default: break;
+    }
+}
+/* a sixteenth on (song_tick): each glide's way across its Span, the song's main (Song and Set; Endless, the intro: 0;
+ * past its end, the outro and the silence: 1, the end value held). The rest of the way shared over the sixteenths left,
+ * so it is a straight line while nothing moves the main's end, and still lands on the end when Main is turned or the
+ * outro is called early (HOME held + PLAY); a new piece (regrow) starts again from 0, the piece's own, to the end */
+EN_COLD static void gl_tick(float t)
+{
+    int k;
+    for (k = 0; k < 2; k++) {
+        float x = gl_x[k];
+        const int d = par[k ? P_NGDIR : P_CGDIR];
+        if (d != gl_wd[k]) {                     /* (a Wander chosen: from the piece's own) */
+            if (d == EN_GD_WANDER)
+                gl_wreset(k);
+            gl_wd[k] = (uint8_t)d;
+        }
+        if (d == EN_GD_WANDER) {                 /* (a Wander: Endless too, it needs no song) a sixteenth on its way;
+                                                  * at the next place, a new one drawn. Period turned: the same place,
+                                                  * the rest of the way at the new pace, never a jump */
+            const int pi = par[k ? P_NGSPAN : P_CGSPAN];
+            float f;
+            gl_wp[k] += 1.0f / (16.0f * (float)EN_GPERIOD[(unsigned)pi < EN_NGSPAN ? pi : 0]);
+            if (gl_wp[k] >= 1.0f) {
+                gl_wp[k] = fm_minf(gl_wp[k] - 1.0f, 0.999f);
+                gl_w[k][0] = gl_w[k][1], gl_w[k][1] = gl_w[k][2], gl_w[k][2] = gl_w[k][3];
+                gl_rng[k] = gl_rng[k] * 1664525u + 1013904223u;
+                gl_w[k][3] = (float)(int32_t)gl_rng[k] * (1.0f / 2147483648.0f);
+            }
+            f = gl_wp[k];
+            gl_wv[k] = gl_w[k][2] + (gl_w[k][3] - gl_w[k][2]) * f * f * (3.0f - 2.0f * f);
+            en_glide_w[k] = gl_wv[k];
+        }
+        if (song_ph == EN_SG_OFF || song_ph == EN_SG_INTRO || !song_bo_on) {
+            x = 0.0f;
+        } else if (song_ph == EN_SG_END) {
+            x = 1.0f;
+        } else {
+            const int sp = par[k ? P_NGSPAN : P_CGSPAN];
+            const float b0 = (float)song_b0, bo = (float)song_bo, mid = b0 + 0.5f * (bo - b0),
+                        ws = sp == EN_GS_SECOND ? mid : b0,
+                        we = sp == EN_GS_END ? (float)song_be : sp == EN_GS_FIRST ? mid : bo;
+            if (t <= ws)
+                x = 0.0f;
+            else if (t >= we)
+                x = 1.0f;
+            else                                 /* (from the last sixteenth's place: its share of what's left) */
+                x += (1.0f - x) * (1.0f / 16.0f) / fm_maxf(we - t + (1.0f / 16.0f), 1.0f / 16.0f);
+        }
+        gl_x[k] = x;
+        en_glide_x[k] = x;
+    }
+}
+/* a block on (render_chunk): each glide's offset eased towards Direction x Amount x the room x its way across (a
+ * Wander's: Amount x where it is; ~40 ms, as the DJ
+ * filter's sweep: a jump, a new piece's or Endless's, glides home without a click), and its knob set again while it
+ * moves; another Target chosen, the old one's offset home first */
+EN_COLD static void gl_step(uint32_t n)
+{
+    int k;
+    for (k = 0; k < 2; k++) {
+        const int tp = par[k ? P_NGTGT : P_CGTGT], want = (unsigned)tp < (unsigned)(k ? EN_NNGT : EN_NCGT) ? tp : 0;
+        const int d = par[k ? P_NGDIR : P_CGDIR];
+        float goal = 0.0f, o = gl_o[k];
+        if (gl_t[k] == want && d == EN_GD_WANDER) {   /* (a Wander: Amount either way, no further than the knob's
+                                                  * nearer end, so it stays balanced around the piece's own) */
+            const int p = GL_PAR[k][want];
+            const float v = (float)pe(p), a = fm_minf((float)par[k ? P_NGAMT : P_CGAMT],
+                                                      fm_minf(v - (float)PARAMS[p].lo, (float)PARAMS[p].hi - v));
+            goal = fm_maxf(a, 0.0f) * gl_wv[k];
+        } else if (gl_t[k] == want) {            /* (the user's, 2026-11-25: Amount a share of the room left to the
+                                                  * knob's end that way: 100 lands on it at the Span's end, 50 half way
+                                                  * there; so a glide always takes its whole Span) */
+            const int p = GL_PAR[k][want];
+            const float v = (float)pe(p), room = d ? (float)PARAMS[p].hi - v : v - (float)PARAMS[p].lo;
+            goal = (d ? 0.01f : -0.01f) * (float)par[k ? P_NGAMT : P_CGAMT] * fm_maxf(room, 0.0f) * gl_x[k];
+        }
+        if (o == goal) {
+            if (gl_t[k] != want && d == EN_GD_WANDER)
+                gl_wreset(k);                    /* (a new Target: its Wander from the piece's own) */
+            gl_t[k] = (uint8_t)want;             /* (home: the new target's, if one was chosen) */
+            continue;
+        }
+        o += (goal - o) * fm_minf((float)n * (1.0f / (0.04f * EN_SR)), 1.0f);
+        if (fm_fabsf(goal - o) < 0.002f)
+            o = goal;
+        gl_o[k] = o;
+        en_glide_o[k] = o;
+        gl_apply(GL_PAR[k][gl_t[k]]);
+    }
 }
 
 static void macro(int i, int v);
@@ -4011,7 +4667,7 @@ EN_COLD static void apply(int p, int v)
     macro(-1 - p, 0);                            /* (format 32: a master action's offset on it, from its room now) */
     v = pe(p);                                   /* (as the master actions move it) */
     switch (p) {
-    case P_CHORD: chord_vol = (float)(v * v) * 0.0001f; lanes(); break;
+    case P_CHORD: gl_apply(P_CHORD); lanes(); break;   /* (format 41: the level as a glide has it, gl_apply) */
     case P_PINGS: bell_vol = (float)(v * v) * 0.0001f; break;
     case P_BASS: bass_vol = (float)(v * v) * 0.0001f; lanes(); break;
     case P_DRUMS: pulse_vol = (float)(v * v) * 0.0001f; lanes(); break;
@@ -4030,17 +4686,10 @@ EN_COLD static void apply(int p, int v)
     case P_REVERB: rev_send = (float)(v * v) * 0.0001f; break;
     case P_FEEDBACK: echo_t60 = 1.5f * fm_exp2f((float)v * (1.0f / 30.0f)); break;   /* the tail: 1.5 s .. 15 s (heads_step) */
     case P_SIZE: pl_decay_t = 0.5f + 0.0045f * (float)v; break;      /* to 0.95 */
-    case P_CUTOFF: case P_CCUT:                  /* 110 Hz .. 5.4 kHz (1.4.0, the user's: the knob around the piece's
-                                                  * own, P_CUTOFF the recipe's; the filter's own ends past them) */
-        cut_base = 110.0f * fm_exp2f((float)(pe(P_CUTOFF) + pe(P_CCUT)) * 0.055f);
-        break;
-    case P_DECAY: case P_CVOICE: case P_CEDEC:   /* 60 ms .. 1.5 s (times the voice's); the filter's envelope, quicker */
-        cvoice = (unsigned)par[P_CVOICE] < EN_NCV ? par[P_CVOICE] : 0;
-        st_t60 = 0.06f * fm_exp2f((float)pe(P_DECAY) * 0.0464f) * CV[cvoice].dec;
-        st_dec = fm_expf(-6.9f / (st_t60 * EN_SR));
-        st_ft = (0.25f * st_t60 + 0.02f) * fm_exp2f((float)pe(P_CEDEC) * 0.08f);   /* (1.3.0: a shorter strike; format
-                                                  * 36, REPORT-stabenv: Env decay, its own time around that tie) */
-        st_fdec = fm_expf(-6.9f * 32.0f / (st_ft * EN_SR));
+    case P_CUTOFF: case P_CCUT:                  /* the stab's filter, its length (format 41: the knobs a glide may move:
+                                                  * gl_apply sets them, the glide's offset in) */
+    case P_DECAY: case P_CVOICE: case P_CEDEC:
+        gl_apply(p);
         break;
     case P_PTONE: case P_PTON: btone = en_tone_at(par[P_PTONE], par[P_PTON]) * 0.01f; break;   /* (format 32: as the
                                                   * hats' Tone, the room either side) */
@@ -4062,25 +4711,21 @@ EN_COLD static void apply(int p, int v)
         {
             const int k = p == P_KLOW ? 5 : p - P_CLOW;
             const float fc = v > 0 ? en_filter_hz(v) : v < 0 ? en_filter_hz(v) : 0.0f,
-                        a = v ? 1.0f - fm_expf(-2.0f * FM_PI * fc * (1.0f / EN_SR)) : 0.0f,
-                        a4 = v ? fm_minf(1.0f - fm_expf(-2.0f * FM_PI * fc * (1.0f / TAPE_SR)), 1.0f) : 0.0f;
+                        a = v ? 1.0f - fm_expf(-2.0f * FM_PI * fc * (1.0f / EN_SR)) : 0.0f;
             lpf[k] = (uint8_t)(v < 0);
-            if (p == P_NLOW) {                   /* (the noise: a high-pass on its rings and clicks as before; a
-                                                  * low-pass in its own filters, the hiss's too, as its LFO's) */
-                lcut[4] = v > 0 ? a : 0.0f;
-                lcut4 = v > 0 ? a4 : 0.0f;
-                nz_lpa = v < 0 ? a : 1.0f;
-                nz_lpa4 = v < 0 ? a4 : 1.0f;
+            if (p == P_NLOW) {                   /* (the noise's: nlow_set, a glide's offset in; format 41) */
+                gl_apply(P_NLOW);
             } else {
                 lcut[k] = a;
             }
         }
         break;
-    case P_CRACKLE:                              /* (1.3.0: straight, not squared: a bed at 15 too; 35 as before,
-                                                  * 100 -9 dB; the palette widening as it turns up) */
-        crackle_vol = (float)v * 0.0035f;
+    case P_CRACKLE: gl_apply(P_CRACKLE); break;   /* (the noise's level: gl_apply, format 41) */
+    case P_DUCK:   /* the bass to -12 dB at 50; the music light to 50, as before, then deeper: -12 dB at 100 (1.6.0,
+                    * the user's, beta6: "the ducking doesn't work", the music dipping 2.2 dB at most) */
+        duck_depth = (float)v * 0.0075f;
+        duck_mc = v > 50 ? 0.3f + 0.014f * (float)(v - 50) : 0.3f;
         break;
-    case P_DUCK: duck_depth = (float)v * 0.0075f; break;   /* to -12 dB */
     case P_CLOUD: cloud_amt = (float)v * 0.01f; break;
     case P_CR0: case P_CR1: case P_CR2: case P_CR3: case P_CR4: case P_CR5: case P_CR6: case P_CR7:
     case P_CQ0: case P_CQ1: case P_CQ2: case P_CQ3: case P_CQ4: case P_CQ5: case P_CQ6: case P_CQ7:
@@ -4101,11 +4746,10 @@ EN_COLD static void apply(int p, int v)
         en_prog_pos = (int8_t)prog_pos;
         prog_publish();
         break;
-    case P_KIT: kit = (unsigned)v < EN_NKIT ? v : 0; break;
-    case P_NCOL: nctl.colour = (float)v * 0.02f; break;   /* the noise's controls, -1..+1 (render_crackle) */
+    case P_NCOL: gl_apply(P_NCOL); break;        /* the noise's controls, -1..+1 (render_crackle; Tone and Air
+                                                  * gl_apply's, format 41) */
     case P_NGRAIN: nz_dens(); nz_now = 1; break;   /* (1.4.0: 0..100, its hits from the next bar) */
-    case P_NROOM: nctl.room = 2.3f * (float)v * (float)v * 1e-4f; break;   /* (1.4.0, format 18: Air 0..100, 0 none;
-                                                  * the hiss's gain, 2.3 at 100, on a square: as a level is heard) */
+    case P_NROOM: gl_apply(P_NROOM); break;
     case P_NDRIFT: nctl.drift = (float)v * 0.02f; break;
     case P_NCHAR: nctl.character = (uint8_t)((unsigned)v < EN_NNCHAR ? v : 0); nz_dens(); break;
     case P_CTHROW:                               /* the stabs' throws: x0 .. x1 (50) .. x3 */
@@ -4114,12 +4758,16 @@ EN_COLD static void apply(int p, int v)
     case P_PGHOST:                               /* the pings' dry: 0 dB (0), -6 dB (50), -20 dB (100) */
         ping_dry = 0.5f * fm_exp2f((v <= 50 ? 6.0f * (float)(50 - v) : -14.0f * (float)(v - 50)) * 0.02f * 0.16609640f);
         break;
+    case P_DJF: macro(EN_MAC_FILTER, v); break;  /* (format 39: SELECT's DJ filter, the piece's; the sweep eased as the
+                                                  * knob's, so a new piece's moves it without a click) */
     case P_HATSLVL: hats_lvl = fm_exp2f((float)(v - 50) * 0.04f); break;   /* x1 at 50, -12 .. +12 dB */
     case P_KLVL: kick_lvl = v == 50 ? 1.0f : fm_exp2f((float)(v - 50) * 0.04f); break;   /* (1.4.0: the Kick strip's, as
                                                   * Hats level; 50 exactly x1) */
     case P_KECHO: case P_KPLATE:                 /* (1.4.0: the Kick strip's sends: 0 none, as before; 100 a full send,
                                                   * as the rim's into the echo, the clap's into the plate) */
-        kick_snd[p - P_KECHO] = (float)v * (p == P_KECHO ? 0.008f : 0.006f);
+        kick_snd[p - P_KECHO] = (float)v * (p == P_KECHO ? 0.0035f : 0.0033f);   /* (1.5.1: of the driven copy, SD_DRV's;
+                                                  * 0.008 and 0.006 of the clean kick before; the echo's 0.0055, then
+                                                  * 0.0035 of its own pre-filtered copy, SD_KDRV's: as loud) */
         break;
     /* (P_MIXER: format 31, retired: its moves Motion's, its rides Drift's (30); kept in the format, read by no one but
      * the upgrades) */
@@ -4257,6 +4905,8 @@ EN_COLD static void pool_set(uint32_t p)
 EN_COLD static void regrow(void)                        /* a new piece: fresh loops, home chord, patterns home */
 {
     int l, k;
+    gl_x[0] = gl_x[1] = 0.0f;                    /* (format 41: its glides from its own values, to the end) */
+    gl_wreset(0), gl_wreset(1);
     for (l = 0; l < EN_NLOOP; l++) {
         loop_regrow(l);
         loop_rest[l] = 0;
@@ -4462,7 +5112,7 @@ EN_COLD static void quiet(void)
     for (i = 0; i < NBELL; i++)
         bell[i].on = 0;
     for (i = 0; i < EN_NDRUM; i++)
-        drum[i].on = 0, drum[i].wait = 0;
+        drum[i].on = 0, drum[i].wait = 0, drum[i].lgon = 0;
     st_env = st_amp = 0.0f;
     bass.env = 0.0f;
     bass.gate = 0;
@@ -4500,9 +5150,6 @@ EN_COLD void en_init(void)
         mod[i].left = 0;
     }
     for (i = 0; i < EN_NPAD; i++) {
-        float p = (STAB_PAN[i] + 1.0f) * (FM_PI / 4.0f);
-        stab_gl[i] = fm_cosf(p);
-        stab_gr[i] = fm_sinf(p);
         stab[i].ph[0] = 0.13f * (float)i;
         stab[i].ph[1] = 0.37f + 0.21f * (float)i;
     }
@@ -4515,6 +5162,10 @@ EN_COLD void en_init(void)
     arc_tgt = 0.0f, arc_tau = 1.0f, arc_left = 0u;   /* (the sweep's place and timer as at boot: a test's engine,
                                                   * started again, as the device's) */
     lfo_reset();
+    gl_rng[0] = 0x2545F491u, gl_rng[1] = 0x9E3779B9u;   /* (format 41: the glides as at boot, the Wanders' streams
+                                                  * too: the same seed, the same path) */
+    gl_wd[0] = gl_wd[1] = gl_t[0] = gl_t[1] = 0;
+    gl_o[0] = gl_o[1] = en_glide_o[0] = en_glide_o[1] = en_glide_x[0] = en_glide_x[1] = 0.0f;
     mixer_reset();
     for (i = 0; i < P_NPARAMS; i++)
         apply(i, PARAMS[i].def);
@@ -4639,8 +5290,14 @@ static void macro(int i, int v)
     /* (format 32, the variety plan's step 4: no dead steps) at most the room the parameter has that way: its end
      * reached at +-50, not before (Energy +25 had Density, Hits and Stabs at their top on most pieces, the steps past
      * it alike) */
-#define MAC_OFS(k, v) ((v) * (MOVE[k].at50 < ((v) > 0 ? PARAMS[MOVE[k].p].hi - par[MOVE[k].p] : par[MOVE[k].p] - PARAMS[MOVE[k].p].lo) \
-                              ? MOVE[k].at50 : (v) > 0 ? PARAMS[MOVE[k].p].hi - par[MOVE[k].p] : par[MOVE[k].p] - PARAMS[MOVE[k].p].lo) / 50)
+#define MAC_HI(p) ((p) == P_STABS ? (par[p] > EN_STAB_NCOUNT ? par[p] : EN_STAB_NCOUNT) : \
+                   (p) == P_KDENS && par[p] < 0 ? par[p] : PARAMS[p].hi)   /* (format
+                                                  * 40: Stabs' counts end at 6; a figure past them Energy leaves be) */
+#define MAC_LO(p) ((p) == P_KDENS ? (par[p] < 0 ? par[p] : 0) : PARAMS[p].lo)   /* (format 43: Kick density's
+                                                  * ladder from 0, as before; on Drop, its own value under it, Energy
+                                                  * leaves it be: kick_draw moves Drop by Energy itself) */
+#define MAC_OFS(k, v) ((v) * (MOVE[k].at50 < ((v) > 0 ? MAC_HI(MOVE[k].p) - par[MOVE[k].p] : par[MOVE[k].p] - MAC_LO(MOVE[k].p)) \
+                              ? MOVE[k].at50 : (v) > 0 ? MAC_HI(MOVE[k].p) - par[MOVE[k].p] : par[MOVE[k].p] - MAC_LO(MOVE[k].p)) / 50)
     if (i < 0) {                                 /* (parameter -1 - i turned: its offset again, from its new value; apply
                                                   * hears it) */
         for (k = 0; k < sizeof OF; k++)
@@ -4657,6 +5314,8 @@ static void macro(int i, int v)
                 apply(MOVE[k].p, par[MOVE[k].p]);
         }
 #undef MAC_OFS
+#undef MAC_HI
+#undef MAC_LO
 }
 
 /* (1.4.0, the FM-1's peaks: a piece change was every parameter and the regrow in one block, the peak to 100%) the
@@ -4704,7 +5363,7 @@ EN_COLD static void drain(void)
             if (en_playing)
                 change_pending = 1;
             else
-                chord_change();
+                chord_change(0);
             break;
         case C_FREEZE: en_frozen = (uint8_t)(a != 0); break;
         case C_SEED:
@@ -4713,6 +5372,8 @@ EN_COLD static void drain(void)
                 rng = 1u;
             lfo_dr[0].rng ^= (uint32_t)(b & 0xFFFF) * 2246822519u;   /* (the drifts too: each play its own path) */
             lfo_dr[1].rng ^= (uint32_t)(b & 0xFFFF) * 3266489917u;
+            gl_rng[0] ^= (uint32_t)(b & 0xFFFF) * 2654435789u;   /* (format 41: a glide's Wander too) */
+            gl_rng[1] ^= (uint32_t)(b & 0xFFFF) * 3266489941u;
             mx_rng ^= (uint32_t)(b & 0xFFFF) * 2654435769u;   /* (the dub mixer's too) */
             mo_rng ^= (uint32_t)(b & 0xFFFF) * 2246822507u;   /* (format 31: Motion's moves too) */
             break;
@@ -4901,50 +5562,8 @@ static void rumble_block(uint32_t n)
     rb_sc = fm_flush(rb_sc), rb_c = fm_flush(rb_c), rb_p = fm_flush(rb_p);
 }
 
-/* (the classics pass) the chord's and the pings' dry, wider: each side a little of the other's, 5 and 8 ms later and
- * drifting slowly (a chorus crossed), so the two sides differ without the voices panned further; Width (0 none,
- * 50 0.4, 100 0.8) */
-#define WD_N 448                                /* (to 10 ms: the pool's headroom) */
-static int16_t wd_buf[2 * WD_N] EN_POOL;
-static int wd_w;
-static float wd_ph;
-static inline float wd_read(const int16_t *b, float d)
-{
-    float r = (float)wd_w - d, a;
-    int i0, i1;
-    if (r < 0.0f)
-        r += (float)WD_N;
-    i0 = (int)r;
-    i1 = i0 + 1 < WD_N ? i0 + 1 : 0;
-    a = r - (float)i0;
-    return ((float)b[i0] + a * (float)(b[i1] - b[i0])) * (1.0f / 12000.0f);
-}
-static float wd_c;                             /* (its amount, eased: off while shedding) */
-static void widen(uint32_t n)
-{
-    float c, tl, tr, dl, dr;
-    uint32_t j;
-    wd_c += ((SHED ? 0.0f : 0.4f * fm_minf(ec_wide, 2.0f)) - wd_c) * 0.25f;
-    c = wd_c;
-    if (c < 0.004f)
-        return;
-    wd_ph += (float)n * (0.21f / EN_SR);
-    if (wd_ph >= 1.0f)
-        wd_ph -= 1.0f;
-    tl = (0.005f + 0.001f * fm_sinf(6.2831853f * wd_ph)) * EN_SR;
-    tr = (0.008f + 0.001f * fm_cosf(6.2831853f * wd_ph + 1.3f)) * EN_SR;
-    for (j = 0; j < n; j++) {
-        float l = mixl[j], r = mixr[j];
-        wd_buf[wd_w] = s16(l), wd_buf[WD_N + wd_w] = s16(r);
-        dl = wd_read(wd_buf + WD_N, tl);         /* (the left: the right's, 5 ms on) */
-        dr = wd_read(wd_buf, tr);                /* (the right: the left's, 8 ms on) */
-        if (++wd_w >= WD_N)
-            wd_w = 0;
-        mixl[j] = l + c * dl;
-        mixr[j] = r + c * dr;
-    }
-}
-
+/* (1.6.0, the user's: the dry in the middle) the classics pass's widener (the chord's and the pings' dry, each side a
+ * little of the other's, 5 and 8 ms later, Width's) gone: the dry stays in the middle, Width spreads the echo */
 static float tapb[BLK];                          /* the layer the screen listens to, alone (en_view_layer) */
 /* (1.4.0) the meters: a part's peak, every 4th sample (a buffer of its own; or the mix's difference across its render,
  * against a snapshot of the mix before it) */
@@ -4987,13 +5606,14 @@ static void render_stabs(uint32_t n)
     const int dst = par[P_CLDEST];
     const float xa = (float)par[P_CATT] * 0.01f, xc = cc_col(), up = fm_clampf(1.0f + xc, 0.0f, 2.0f), fx = fm_exp2f(1.5f * xc),
                 lco = dst == EN_CLD_CUTOFF ? lfo_ch : 0.0f,
-                xr = dst == EN_CLD_RESO ? fm_clampf(rel(P_CRES) + LFO_KNOB * lfo_ch, -1.0f, 1.0f) : rel(P_CRES);
+                xr = dst == EN_CLD_RESO ? fm_clampf(relg(P_CRES) + LFO_KNOB * lfo_ch, -1.0f, 1.0f) : relg(P_CRES);   /* (format
+                                                  * 41: a glide on Reso or Colour: relg, the LFO around it) */
     const float g = chord_vol * 0.5f * CV[cv].gain * fd_g[0] * mx_g[0],
                 k = fm_clampf(1.1f - 0.6f * fm_clampf(0.5f + 0.5f * arcm, 0.0f, 1.0f) - 0.55f * xr -
                                  0.22f * fm_maxf(perf_sw, 0.0f), 0.12f, 2.0f);   /* (Open: it sings) */
     en_lfo_at[EN_CLD_CUTOFF] = lco;              /* (for tests: what the LFO puts on each, now) */
-    en_lfo_at[EN_CLD_RESO] = xr - rel(P_CRES);
-    en_lfo_at[EN_CLD_COLOUR] = xc - rel(P_CCOL);
+    en_lfo_at[EN_CLD_RESO] = xr - relg(P_CRES);
+    en_lfo_at[EN_CLD_COLOUR] = xc - relg(P_CCOL);
     const float att = fm_clampf(CV[cv].att * fm_exp2f(-(xa > 0.0f ? CV_ATT_SPAN[cv] : 3.0f) * xa), 0.00004f, 0.3f),
                 fe = CV[cv].fenv * fm_maxf(1.0f + rel(P_CENV), 0.0f);
     float pc = 0.0f, ck = click;
@@ -5001,8 +5621,9 @@ static void render_stabs(uint32_t n)
     const fmpatch_t *pt = cv_patch(cv);
     const int alg = pt ? fm_alg_of(P_CALG, pt) : 0;
     const float cfb = pt ? fm_fb(P_CFB, pt) : 0.0f;
-    float s0 = st_s[0], s1 = st_s[1], s2 = st_s[2], s3 = st_s[3], env = st_env, amp = st_amp, thr = st_throw;
-    float hl = st_h[0], hr = st_h[1], ll = st_lc[0], lr = st_lc[1], l2l = st_lc2[0], l2r = st_lc2[1];
+    float s0 = st_s[0], s1 = st_s[1], env = st_env, amp = st_amp, thr = st_throw;   /* (1.6.0: one channel, the
+                                                  * filters' right halves unused) */
+    float hl = st_h[0], ll = st_lc[0], l2l = st_lc2[0];
     const int flp = LPF_MODE(0);
     const float lc = lcut[0], ce = 0.8f * sx[0][0] * mx_e[0], cp = 0.35f * sx[0][1] * mx_p[0],   /* (the strip: its Filter, its sends) */
                 tc = THR_C * ch_thr,             /* (PERFORM's throw, its bus) */
@@ -5029,7 +5650,8 @@ static void render_stabs(uint32_t n)
         }
     }
     for (j = 0; j < n; j++) {
-        float l = 0.0f, r = 0.0f, v1, v2, v3, yl, yr, e;
+        float l = 0.0f, ro = 0.0f, v1, v2, v3, yl, yr, e;   /* (1.6.0, the user's: the dry chord in the middle,
+                                                  * one channel, filtered once; the Tonewheel's rotor after it) */
         if (!(j & 31u)) {                        /* the filter: its base, its envelope, the sweep */
             float fc = cut_base * fm_exp2f(fe * st_fenv + 1.6f * arcm + st_cofs + lco + perf_sw + 0.3f * sl_ds * mod[0].v +
                                            song_co + mx_co);   /* (the song's intro: darker, opening) */
@@ -5044,7 +5666,7 @@ static void render_stabs(uint32_t n)
         amp += (env - amp) * att;               /* the strike, without a click (or a swell, for the Pad) */
         if (cv == CV_NOISE) {                   /* one noise for all four: the filter gives it its pitch */
             noise = noise * 1664525u + 1013904223u;
-            l = r = (float)(int32_t)noise * (1.0f / 2147483648.0f) * 1.6f * (1.0f - 0.5f * xc);
+            l = (float)(int32_t)noise * (1.0f / 2147483648.0f) * 1.6f * (1.0f - 0.5f * xc);
         }
         for (i = 0; i < EN_NPAD; i++) {
             stab_t *v = &stab[i];
@@ -5076,46 +5698,33 @@ static void render_stabs(uint32_t n)
             v->ph[1] += v->inc[1];
             if (v->ph[1] >= 1.0f)
                 v->ph[1] -= 1.0f;
-            l += x * stab_gl[i];
-            r += x * stab_gr[i];
+            l += x * CHORD_MID;
         }
         if (cv == CV_WHEEL) {                   /* the click, and the rotor: left and right in turn */
-            float ro;
             noise = noise * 1664525u + 1013904223u;
             ck *= 0.996f;
             l += ck * (float)(int32_t)noise * (1.0f / 2147483648.0f);
-            r += ck * (float)(int32_t)noise * (1.0f / 2147483648.0f);
             rotor += 5.6f / EN_SR;              /* the fast speed, ~5.6 turns a second */
             if (rotor >= 1.0f)
                 rotor -= 1.0f;
-            ro = 0.3f * sine(rotor);
-            l *= 1.0f + ro;
-            r *= 1.0f - ro;
+            ro = 0.3f * sine(rotor);             /* (1.6.0: on the filtered chord, below: the voice's own swirl,
+                                                  * the only width the dry chord keeps) */
         }
-        v3 = l - s1;                             /* the low-pass, left */
+        v3 = l - s1;                             /* the low-pass */
         v1 = st_c[0] * s0 + st_c[1] * v3;
         v2 = s1 + st_c[1] * s0 + st_c[2] * v3;
         s0 = 2.0f * v1 - s0;
         s1 = 2.0f * v2 - s1;
         yl = v2;
-        v3 = r - s3;                             /* and right */
-        v1 = st_c[0] * s2 + st_c[1] * v3;
-        v2 = s3 + st_c[1] * s2 + st_c[2] * v3;
-        s2 = 2.0f * v1 - s2;
-        s3 = 2.0f * v2 - s3;
-        yr = v2;
         e = amp * g;
         yl = sat(yl * e * 3.0f) * 0.4f;
-        yr = sat(yr * e * 3.0f) * 0.4f;
         hl += 0.0225f * (yl - hl);               /* a gentle high-pass, ~160 Hz: the stabs out of the low-mids */
-        hr += 0.0225f * (yr - hr);
         yl -= hl;
-        yr -= hr;
-        if (lc > 0.0f) {                         /* (the strip's Filter, after the stabs' own: a high-pass or a
+        if (lc > 0.0f)                           /* (the strip's Filter, after the stabs' own: a high-pass or a
                                                   * low-pass) */
             yl = lcut_step(yl, lc, flp, &ll, &l2l);
-            yr = lcut_step(yr, lc, flp, &lr, &l2r);
-        }
+        yr = yl * (1.0f - ro);
+        yl *= 1.0f + ro;
         if (fx_gate > 0.001f) {                  /* the grid's Gate: the chord in sixteenths */
             float gt = (float)(gate_ctr + j) < 0.5f * step_len ? 1.0f : 0.0f, gg;
             gate_g += (gt - gate_g) * 0.05f;
@@ -5133,14 +5742,9 @@ static void render_stabs(uint32_t n)
     gate_ctr += (int32_t)n;
     st_s[0] = fm_flush(s0);
     st_s[1] = fm_flush(s1);
-    st_s[2] = fm_flush(s2);
-    st_s[3] = fm_flush(s3);
     st_h[0] = fm_flush(hl);
-    st_h[1] = fm_flush(hr);
     st_lc[0] = lc > 0.0f ? fm_flush(ll) : 0.0f;
-    st_lc[1] = lc > 0.0f ? fm_flush(lr) : 0.0f;
     st_lc2[0] = lc > 0.0f && flp ? fm_flush(l2l) : 0.0f;
-    st_lc2[1] = lc > 0.0f && flp ? fm_flush(l2r) : 0.0f;
     st_env = env;
     st_amp = amp;
     st_throw = thr;
@@ -5164,8 +5768,11 @@ static void render_bass(uint32_t n)
     float ph = bass.ph, env = bass.env, inc, bite = bass_bite, bl = bass_lc, bl2 = bass_lc2;
     int32_t gate = bass.gate;
     const int flp = LPF_MODE(2);
-    const float lc = lcut[2], be = 0.35f * sx[2][0] * mx_e[2], bp = 0.04f * sx[2][1] * mx_p[2];   /* (the strip: Low cut, sends; its
-                                                  * echo none before: 0) */
+    const float lc = lcut[2], be = 0.22f * sx[2][0] * mx_e[2], bp = 0.04f * fm_minf(sx[2][1], 1.0f) * mx_p[2],
+                bpd = 0.22f * fm_maxf(sx[2][1] - 1.0f, 0.0f) * mx_p[2];   /* (the strip: Low cut, sends; its echo none
+                                                  * before: 0. 1.5.1: be of the driven copy, 0.35 of the clean bass
+                                                  * before; Plate up to 50 clean as before, the recipes' 50 to the bit,
+                                                  * past 50 the driven copy added, bpd, all of it at 100) */
     if (env < 1e-5f && gate <= 0) {
         bass.env = 0.0f;
         en_bass_level = 0.0f;
@@ -5215,9 +5822,21 @@ static void render_bass(uint32_t n)
     }
     for (j = 0; j < n; j++)
         rsend[j] += bassb[j] * bp;
-    if (be > 0.0f)                               /* (its echo: none in every piece, unless turned up) */
-        for (j = 0; j < n; j++)
-            esend[j] += bassb[j] * be;
+    if (be > 0.0f || bpd > 0.0f) {               /* (its echo: none in every piece, unless turned up; 1.5.1, the
+                                                  * user's: both of the driven copy, SD_DRV's, the echo's wall passed) */
+        const float bn = g > 1e-6f ? SD_DRV / g : 0.0f, ge = be * g, gp = bpd * g;
+        float d = bass_sd, dh = bass_sdh;
+        for (j = 0; j < n; j++) {
+            d += SD_LP * (sat(bassb[j] * bn) - d);
+            dh += SD_HP * (d - dh);
+            esend[j] += (d - dh) * ge;
+            rsend[j] += (d - dh) * gp;
+        }
+        bass_sd = fm_flush(d);
+        bass_sdh = fm_flush(dh);
+    } else {
+        bass_sd = bass_sdh = 0.0f;
+    }
     if (bas_thr > 0.0f) {                        /* (PERFORM's throw: slammed in, driven: the echo's input takes the
                                                   * lows away, a Sub's nearly all, so the send overdriven as a desk's
                                                   * aux, its harmonics heard) */
@@ -5289,7 +5908,10 @@ static void render_hat(drum_t *v, uint32_t n, float g, float pl, float pr, float
 {
     uint32_t j;
     int k;
-    float x1, x2, amp, att, lp, lp2, l1, l2, hf = fm_minf(hat_f * KIT[kit].hat_f, 1.2f);
+    /* (format 38: the hit's own kit and pitch: the metal's squares and the high-pass moved together) */
+    const float pm = v->pm, kn = KIT[v->kit].noise, hi[4] = {HAT_INC[0] * pm, HAT_INC[1] * pm, HAT_INC[2] * pm,
+                                                              HAT_INC[3] * pm};
+    float x1, x2, amp, att, lp, lp2, l1, l2, hf = fm_minf(hat_f * KIT[v->kit].hat_f * pm, 1.2f);
     const int flp = LPF_MODE(3);
     const float lc = lcut[3], rs = 0.15f * sx[3][1] * mx_p[4];   /* (the drums' strip: its
                                                   * Filter, the plate's send; es the echo's) */
@@ -5299,13 +5921,13 @@ static void render_hat(drum_t *v, uint32_t n, float g, float pl, float pr, float
     for (j = 0; j < n; j++) {
         float in = 0.0f, hp, x;
         for (k = 0; k < 4; k++) {
-            v->mph[k] += HAT_INC[k];
+            v->mph[k] += hi[k];
             if (v->mph[k] >= 1.0f)
                 v->mph[k] -= 1.0f;
             in += v->mph[k] < 0.5f ? 0.25f : -0.25f;
         }
         noise = noise * 1664525u + 1013904223u;
-        in = metal * (1.1f - KIT[kit].noise) * in + KIT[kit].noise * (float)(int32_t)noise * (1.0f / 2147483648.0f);
+        in = metal * (1.1f - kn) * in + kn * (float)(int32_t)noise * (1.0f / 2147483648.0f);
         hp = in - x2 - 0.8f * x1;
         x1 += hf * hp;
         x2 += hf * x1;
@@ -5339,17 +5961,25 @@ static void render_drums(uint32_t n)
     uint32_t j;
     /* (1.4.0, the user's: the kick and the hats apart) the Hats strip's: its Low cut, its sends' shares, the throw
      * (the hats, the rim and the clap into the echo while held, whatever their send: ht, added to each one's) */
-    const float g = pulse_vol * KIT[kit].gain, fall = KIT[kit].fall, drive = KIT[kit].drive,
-                lc = lcut[3], de = sx[3][0] * mx_e[4], dp = sx[3][1] * mx_p[4], ht = THR_H * hat_thr, gh = g * fd_g[4] * mx_g[4];   /* (gh: the hats' part,
-                                                  * its fader) */
+    /* (format 38: each voice its hit's kit: the kick's fall, drive and gain; the others' gain, GH) */
+    const float g = pulse_vol * KIT[drum[0].kit].gain, fall = KIT[drum[0].kit].fall, drive = KIT[drum[0].kit].drive,
+                lc = lcut[3], de = sx[3][0] * mx_e[4], dp = sx[3][1] * mx_p[4], ht = THR_H * hat_thr;
+#define GH(d) (pulse_vol * KIT[drum[d].kit].gain * fd_g[4] * mx_g[4])   /* (the hats' part, its fader: as g * .. was) */
     const int flp = LPF_MODE(3), klp = LPF_MODE(5);   /* (the Filters' low-pass side: the Hats strip's, the Kick's) */
     drum_t *v = &drum[0];
     kick_cut = 0;
     if (v->on) {                                 /* the kick: its own bus, ducked by nothing; the Kick strip's level,
                                                   * Low cut and sends (none unless turned up) */
-        float ph = v->ph, inc = v->inc, amp = v->amp, att = v->att, clk = v->clk, cl = v->x1, l1 = v->lc, l2 = v->lc2;
+        float ph = v->ph, inc = v->inc, amp = v->amp, att = v->att, clk = v->clk, cl = v->x1, l1 = v->lc, l2 = v->lc2,
+              dk = v->x2, dkh = v->lp[0], ek1 = v->lp[1], ek2 = v->mph[0], ek = v->mph[1];   /* (1.5.1: the
+                                                  * echo's own driven copy, its pre-filter's and low-pass's states) */
         const float gk = g * kick_lvl * fd_g[3] * mx_g[3], kc = lcut[5], ke = kick_snd[0] * mx_e[3], tk = THR_K * kick_thr,
-                    kp = kick_snd[1] * mx_p[3];   /* (its throw: the echo send pushed; 0 off, its sends as before) */
+                    kp = kick_snd[1] * mx_p[3],   /* (its throw: the echo send pushed; 0 off, its sends as before) */
+                    kn = (ke > 0.0f || kp > 0.0f) && gk > 1e-6f ? SD_DRV / gk : 0.0f,   /* (1.5.1: the driven copy's) */
+                    kne = kn * (SD_KDRV / SD_DRV), gke = gk * ke,   /* (1.5.1: the echo's, its own) */
+                    du = v->mph[3], fl = fall * v->pend;   /* (format 42: the Soft zone's step and its slower fall;
+                                                  * 0 and x1 out of it, the same to the bit) */
+        float su = v->mph[2];
         kick_cut = kc > 0.0f;
         for (j = 0; j < n; j++) {
             float x;
@@ -5363,49 +5993,100 @@ static void render_drums(uint32_t n)
                 x = lcut_step(x, kc, klp, &l1, &l2);
             }
             kickb[j] += x;
-            if (ke > 0.0f || kp > 0.0f) {        /* (its sends: none before 1.4.0's Kick strip) */
-                esend[j] += x * ke;
-                rsend[j] += x * kp;
+            if (ke > 0.0f) {                     /* (its sends: none before 1.4.0's Kick strip; 1.5.1, the user's:
+                                                  * the echo's the body alone, low-passed before the drive: SD_KPRE) */
+                ek1 += SD_KPRE * (x - ek1);
+                ek2 += SD_KPRE * (ek1 - ek2);
+                ek += SD_LP * (sat(ek2 * kne) - ek);
+                esend[j] += ek * gke;
+            }
+            if (kp > 0.0f) {                     /* (the plate's: driven, SD_DRV's, as in 9ba96a4; the user: good) */
+                dk += SD_LP * (sat(x * kn) - dk);
+                dkh += SD_HP * (dk - dkh);
+                rsend[j] += (dk - dkh) * gk * kp;
             }
             tsend[j] += x * tk;                  /* (PERFORM's throw) */
             ph += inc;
             if (ph >= 1.0f)
                 ph -= 1.0f;
-            inc += (v->inc_end - inc) * fall;
+            inc += (v->inc_end - inc) * fl;
             amp *= v->adec;
-            att += (1.0f - att) * 0.05f;          /* (in over ~0.5 ms: softer) */
+            if (du > 0.0f) {                     /* (format 42: Punch's Soft zone, a smooth S over its ms) */
+                su = su + du < 1.0f ? su + du : 1.0f;
+                att = su * su * (3.0f - 2.0f * su);
+            } else {
+                att += (1.0f - att) * 0.05f;      /* (in over ~0.5 ms: softer) */
+            }
             clk *= 0.985f;
         }
         v->ph = ph;
         v->inc = inc;
         v->amp = amp;
         v->att = att;
+        v->mph[2] = su;
         v->clk = fm_flush(clk);                 /* (1.4.0: a click long done no denormal on the FM-1) */
         v->x1 = fm_flush(cl);
+        v->x2 = kp > 0.0f ? fm_flush(dk) : 0.0f;   /* (the driven copies': none while unsent) */
+        v->lp[0] = kp > 0.0f ? fm_flush(dkh) : 0.0f;
+        v->lp[1] = ke > 0.0f ? fm_flush(ek1) : 0.0f;   /* (1.5.1: the echo's; the kick's lp[1] and mph a hat's or the
+                                                  * rim's, unused by the kick) */
+        v->mph[0] = ke > 0.0f ? fm_flush(ek2) : 0.0f;
+        v->mph[1] = ke > 0.0f ? fm_flush(ek) : 0.0f;
         v->lc = kc > 0.0f ? fm_flush(l1) : 0.0f;
         v->lc2 = kc > 0.0f ? fm_flush(l2) : 0.0f;
         v->on = amp > 0.0005f;
     }
     {   /* (Energy: the hats -6 dB down to +6 dB up) */
         const float hl = fm_exp2f((float)mac[EN_MAC_ENERGY] * (1.0f / 50.0f)) * hats_lvl;   /* (and Hats: +-12 dB) */
-        render_hat(&drum[1], n, gh * 0.16f * hl, 0.6f, 1.0f, 0.2f * de, ht, 0.6f, 0.02f);   /* shaker: a little right, soft, into the echo */
-        render_hat(&drum[2], n, gh * 0.17f * hl, 1.0f, 0.7f, 0.2f * de, ht, 1.0f, 0.3f);   /* open: a little left, some echo */
+        render_hat(&drum[1], n, GH(1) * 0.16f * hl, 0.6f, 1.0f, 0.2f * de, ht, 0.6f, 0.02f);   /* shaker: a little right, soft, into the echo */
+        render_hat(&drum[2], n, GH(2) * 0.17f * hl, 1.0f, 0.7f, 0.2f * de, ht, 1.0f, 0.3f);   /* open: a little left, some echo */
     }
-    v = &drum[3];                                /* the rim: two tones (~520 Hz, ~1.7 kHz) and a click of noise */
-    if (v->on) {
-        float amp = v->amp, att = v->att, clk = v->clk, l1 = v->lc, l2 = v->lc2;
-        const float re = 1.2f * de, rp = 0.5f * dp;
+    v = &drum[3];                                /* the rim: two tones and a click of noise (1.5.1: the kit's, RIM) */
+    if (v->lgon) {                               /* (1.5.1) the old rim's draws on the shared noise, as many as it made
+                                                  * (a whole block while its 60 ms envelope was on): the kick's click,
+                                                  * the hats and the rest bit for bit as before */
+        float lg = v->lp[0];
+        const float lgd = v->lp[1];
         for (j = 0; j < n; j++) {
-            float x;
-            v->ph += 520.0f / EN_SR;
+            noise = noise * 1664525u + 1013904223u;
+            lg *= lgd;
+        }
+        v->lp[0] = lg;
+        v->lgon = lg > 0.0005f;
+    }
+    if (v->on) {
+        float amp = v->amp, att = v->att, clk = v->clk, l1 = v->lc, l2 = v->lc2, np = v->x1, hv = v->x2;
+        int hc = (int)v->mph[1];
+        const int k = v->kit, hold = RIM[k].hold;
+        const float re = 1.2f * de, rp = 0.5f * dp, gh = GH(3) * 0.3f * RIM[k].lvl, i1 = v->inc, i2 = v->inc_end,
+                    a1 = RIM[k].a1, a2 = RIM[k].a2, hn = RIM[k].hn, cd = RIM[k].cdec, ain = RIM[k].ain,
+                    drv = RIM[k].drv, idrv = drv > 0.0f ? 1.0f / drv : 1.0f,   /* (its tones' steps: drum_fire's) */
+                    hf = fm_minf(RIM[k].hf * v->pm, 1.0f);   /* (its noise's band: at the step's pitch too) */
+        float nb = v->mph[2];
+        for (j = 0; j < n; j++) {
+            float x, w;
+            v->ph += i1;
             if (v->ph >= 1.0f)
                 v->ph -= 1.0f;
-            v->mph[0] += 1710.0f / EN_SR;
+            v->mph[0] += i2;
             if (v->mph[0] >= 1.0f)
                 v->mph[0] -= 1.0f;
-            noise = noise * 1664525u + 1013904223u;
-            x = (sine(v->ph) * 0.55f + sine(v->mph[0]) * 0.45f + (float)(int32_t)noise * (1.0f / 2147483648.0f) * clk) *
-                amp * att * gh * 0.3f;
+            rnoise = rnoise * 1664525u + 1013904223u;
+            w = (float)(int32_t)rnoise * (1.0f / 2147483648.0f);
+            np += hf * (w - nb - np);           /* (a Chamberlin SVF, damping 1: a wide band at hf) */
+            nb += hf * np;
+            x = (sine(v->ph) * a1 + sine(v->mph[0]) * a2 + np * (clk + hn)) * amp * att;   /* (the click through the
+                                                  * band too: at the step's pitch, as the tones) */
+            if (drv > 0.0f)
+                x = sat(x * drv) * idrv;
+            if (hold > 1) {                      /* (a rate drop: held hold samples, lo-fi) */
+                if (hc == 0)
+                    hv = x;
+                x = hv;
+                if (++hc >= hold)
+                    hc = 0;
+            }
+            x *= gh;
             if (lc > 0.0f) {
                 x = lcut_step(x, lc, flp, &l1, &l2);
             }
@@ -5415,34 +6096,63 @@ static void render_drums(uint32_t n)
             tsend[j] += x * ht;
             rsend[j] += x * rp;
             amp *= v->adec;
-            att += (1.0f - att) * 0.4f;
-            clk *= 0.9f;
+            att += (1.0f - att) * ain;
+            clk *= cd;
         }
         v->amp = amp;
         v->att = att;
         v->clk = fm_flush(clk);
+        v->x1 = fm_flush(np), v->mph[2] = fm_flush(nb), v->x2 = hv, v->mph[1] = (float)hc;
         v->lc = lc > 0.0f ? fm_flush(l1) : 0.0f;
         v->lc2 = lc > 0.0f ? fm_flush(l2) : 0.0f;
         v->on = amp > 0.0005f;
     }
-    v = &drum[4];                                /* the clap: noise through a band-pass (~1.1 kHz), its envelope */
-    if (v->on) {                                 /* three bursts 9 ms apart, then the tail */
-        float amp = v->amp, t = v->ph, x1 = v->x1, x2 = v->x2, l1 = v->lc, l2 = v->lc2;
-        const float ke = 0.5f * de, kp = 1.4f * dp;
+    v = &drum[4];                                /* the clap: noise through a band-pass, its bursts, its tail (1.5.1:
+                                                  * the kit's, CLAP) */
+    if (v->lgon) {                               /* (1.5.1) the old clap's draws, as the rim's: its envelope (1200
+                                                  * samples, then 0.22 s) on its own time */
+        float lg = v->lp[0], t = v->mph[3];
+        const float lgd = v->lp[1];
         for (j = 0; j < n; j++) {
-            float w, hp, bp, e, x, tb = t < 1200.0f ? (t - 400.0f * (float)(int)(t * (1.0f / 400.0f))) : 1e9f;
             noise = noise * 1664525u + 1013904223u;
-            w = (float)(int32_t)noise * (1.0f / 2147483648.0f);
-            hp = w - x2 - 0.7f * x1;            /* (a Chamberlin SVF: the band) */
-            x1 += 0.16f * hp;
-            x2 += 0.16f * x1;
-            bp = x1;
-            /* a burst: ~3 ms, in over ~0.3 ms (from nothing at once, the ringing band stepped: a click each burst,
-             * which the plate and the echo repeated) */
-            e = tb < 1e8f ? (1.0f - fm_expf(-tb * (1.0f / 6.0f))) * fm_expf(-tb * (1.0f / 130.0f)) : 0.0f;
             if (t >= 1200.0f)
-                e = amp * 0.9f;
-            x = bp * e * gh * 1.1f;
+                lg *= lgd;
+            t += 1.0f;
+        }
+        v->lp[0] = lg, v->mph[3] = t;
+        v->lgon = lg > 0.0005f;
+    }
+    if (v->on) {                                 /* nb bursts sp samples apart, then the tail */
+        float amp = v->amp, t = v->ph, x1 = v->x1, x2 = v->x2, l1 = v->lc, l2 = v->lc2, hv = v->mph[2];
+        int hc = (int)v->mph[1];
+        const int k = v->kit, hold = CLAP[k].hold;
+        const float ke = 0.5f * de, kp = 1.4f * dp, gh = GH(4) * 1.1f * CLAP[k].lvl, bw = v->inc, q = CLAP[k].q,
+                    sp = CLAP[k].sp, isp = 1.0f / sp, tend = sp * (float)CLAP[k].nb, ibd = 1.0f / CLAP[k].bd,
+                    tl = CLAP[k].tl, drv = CLAP[k].drv, idrv = drv > 0.0f ? 1.0f / drv : 1.0f;   /* (bw: drum_fire's) */
+        for (j = 0; j < n; j++) {
+            float w, hp, bp, e, x, tb = t < tend ? (t - sp * (float)(int)(t * isp)) : 1e9f;
+            rnoise = rnoise * 1664525u + 1013904223u;
+            w = (float)(int32_t)rnoise * (1.0f / 2147483648.0f);
+            hp = w - x2 - q * x1;               /* (a Chamberlin SVF: the band) */
+            x1 += bw * hp;
+            x2 += bw * x1;
+            bp = x1;
+            /* a burst: in over ~0.3 ms (from nothing at once, the ringing band stepped: a click each burst, which
+             * the plate and the echo repeated), falling over bd samples */
+            e = tb < 1e8f ? (1.0f - fm_expf(-tb * (1.0f / 6.0f))) * fm_expf(-tb * ibd) : 0.0f;
+            if (t >= tend)
+                e = amp * tl;
+            x = bp * e;
+            if (drv > 0.0f)
+                x = sat(x * drv) * idrv;
+            if (hold > 1) {
+                if (hc == 0)
+                    hv = x;
+                x = hv;
+                if (++hc >= hold)
+                    hc = 0;
+            }
+            x *= gh;
             if (lc > 0.0f) {
                 x = lcut_step(x, lc, flp, &l1, &l2);
             }
@@ -5451,7 +6161,7 @@ static void render_drums(uint32_t n)
             rsend[j] += x * kp;                  /* (into the plate, most of it) */
             esend[j] += x * ke;
             tsend[j] += x * ht;
-            if (t >= 1200.0f)
+            if (t >= tend)
                 amp *= v->adec;
             t += 1.0f;
         }
@@ -5459,11 +6169,13 @@ static void render_drums(uint32_t n)
         v->ph = t;
         v->x1 = fm_flush(x1);
         v->x2 = fm_flush(x2);
+        v->mph[1] = (float)hc, v->mph[2] = hv;
         v->lc = lc > 0.0f ? fm_flush(l1) : 0.0f;
         v->lc2 = lc > 0.0f ? fm_flush(l2) : 0.0f;
         v->on = amp > 0.0005f;
     }
 }
+#undef GH
 
 /* Crackle: a small palette of noises, each mono, each drifting on its own over minutes (its level, and the
  * hiss its colour), so the bed never settles into one static noise (1.3.0; it was a garnish of hiss and clicks):
@@ -5736,6 +6448,75 @@ EN_COLD static void noise_step(int s)
 static float nzl_s[4];                           /* (the strip's Low cut's state: the rings', the clicks') */
 static float nzf_s[2];                           /* (the noise's LFO filter's state: the rings', l and r) */
 static inline float svf_lp(const float *c, float *s, float x, float *bp);
+/* (1.6.0, format 41, the user's: "from mid to sides, the soundscape's amplitude changing gradually") a glide on the
+ * noise's Width moves its ping-pong's reach with it: the swing's furthest (k, as heard lately: nz_ppk) scaled from none
+ * at Width 0, through the piece's own at its Width, to the sides at 100, in a straight line either side; so the pan's
+ * multiplier, the piece's Width w0 and the Width as heard w. The swing's shape kept (a sine stays a sine); past the
+ * piece's own only as far as the sides */
+static float nz_ppk;                             /* (the ping-pong's furthest lately, either way: a slow follower) */
+EN_COLD static float nz_wreach(float w0, float w, float k)
+{
+    if (w <= w0)
+        return w0 > 0.0f ? w / w0 : 1.0f;
+    if (k < 0.01f)                               /* (no swing to widen) */
+        return 1.0f;
+    return (k + (1.0f - k) * (w - w0) / fm_maxf(100.0f - w0, 1.0f)) / k;
+}
+/* (beta4) the second hiss, for a Width glide past the piece's own: its own noise through the same Air filters (the
+ * chunk's lpc), into the left and, turned over, the right (L = a h + b h2, R = hr (a h - b h2): two noises, not one
+ * spread and delayed, so nothing phasey), and the plate as the first's. g its level (b x the Air's), d
+ * the duck's. In the flash: it runs only while the glide widens */
+static float h2_lp, h2_lp2, h2_hp;
+static uint32_t h2_n = 0x2545F491u;
+EN_COLD static void nz_hiss2(uint32_t n, float lpc, float g, float hr, float d)
+{
+    uint32_t j, cn = h2_n;
+    float lp1 = h2_lp, lp2 = h2_lp2, hp1 = h2_hp;
+    const float gl = g * d, gr = hr * g * d;
+    for (j = 0; j < n; j++) {
+        float h;
+        cn = cn * 1664525u + 1013904223u;
+        lp1 += lpc * ((float)(int32_t)cn * (1.0f / 2147483648.0f) - lp1);
+        lp2 += lpc * (lp1 - lp2);
+        hp1 += 0.15f * (lp2 - hp1);
+        h = lp2 - hp1;
+        crl[j] += gl * h;
+        crr[j] -= gr * h;
+        rsend[j] += h * g * 0.4f;
+    }
+    h2_n = cn, h2_lp = fm_flush(lp1), h2_lp2 = fm_flush(lp2), h2_hp = fm_flush(hp1);
+}
+/* (beta4) the Width glide's numbers for the rest of the noise (render_crackle's wk), from the piece's Width w0 and the
+ * Width as heard wd: k[0] the way past the piece's own to 100 (0..1), k[1] and k[2] the dry clicks' spread and its
+ * start (0.4 and 0.3 as ever: 0.3..0.7; to 0..1 at 100; none at 0), k[3] the hiss's right (0.9 as ever, 1 at 0: the
+ * same both sides), k[4] the second hiss's share and k[5] the first's (their powers summing to 1) */
+EN_COLD static void nz_wset(float w0, float wd, float *k)
+{
+    const float ws = wd > w0 ? (wd - w0) / fm_maxf(100.0f - w0, 1.0f) : 0.0f,
+                wc = wd < w0 && w0 > 0.0f ? wd / w0 : 1.0f;
+    k[0] = ws;
+    k[1] = 0.4f * wc * (1.0f + 1.5f * ws);
+    k[2] = 0.5f - 0.5f * k[1];
+    k[3] = 1.0f - 0.1f * wc;
+    k[4] = fm_sqrtf(0.5f * ws);
+    k[5] = fm_sqrtf(1.0f - 0.5f * ws);
+}
+/* (format 40, 41; beta4, the user's) the noise's place now, -1..1: the wave's ping-pong (NL_PAN of its share of the
+ * reach, the sides at 1), the wander a little drift of its middle (NL_PANW at most); with a Width glide (gw), the
+ * ping-pong's reach with the Width (nz_wreach: none at 0, the page's own at the piece's Width, the sides at 100), the
+ * middle's drift gathered in under the piece's own Width, never widened. At Wave 100 as before 1.6.0-beta5. The
+ * ping-pong's furthest followed (nz_ppk), the drift's lean not taken for a swing */
+EN_COLD static float nz_place(float gw, float w0, float wd)
+{
+    const int pan = par[P_NLDEST] == EN_NLD_PAN;
+    const float pw = pan ? fm_clampf(NL_PAN * lfo_nwv, -1.0f, 1.0f) : 0.0f,
+                pd = pan ? NL_PANW * fm_clampf(lfo_nwd, -1.0f, 1.0f) : 0.0f,
+                p0 = fm_clampf(pw + pd, -1.0f, 1.0f),
+                p1 = gw != 0.0f && p0 != 0.0f ? fm_clampf(pw * nz_wreach(w0, wd, nz_ppk) + pd * (wd < w0 ? wd / w0 : 1.0f),
+                                                          -1.0f, 1.0f) : p0;
+    nz_ppk = fm_maxf(fm_fabsf(pw), nz_ppk * 0.9995f);   /* (-8% a second: held across a round at 1/4, 1/2) */
+    return p1;
+}
 static void render_crackle(uint32_t n)
 {
     uint32_t j, thr;
@@ -5755,10 +6536,12 @@ static void render_crackle(uint32_t n)
          * quarter of the knob's sweep a unit of its reach (Depth and Drift together, 0..2); the Filter below */
         const int nld = par[P_NLDEST];
         const float ta = nld == EN_NLD_TONE ? fm_clampf(nctl.colour + NL_KNOB * 2.0f * lfo_n, -1.0f, 1.0f) : nctl.colour,
-                    aa = nld == EN_NLD_AIR ? fm_clampf((float)par[P_NROOM] * 0.01f + NL_KNOB * lfo_n, 0.0f, 1.0f) : 0.0f;
+                    ar = ((float)par[P_NROOM] + gl_at(P_NROOM)) * 0.01f,   /* (format 41: a glide on Air, the LFO
+                                                  * around it) */
+                    aa = nld == EN_NLD_AIR ? fm_clampf(ar + NL_KNOB * lfo_n, 0.0f, 1.0f) : 0.0f;
         en_nlfo_at[EN_NLD_FILTER] = nld == EN_NLD_FILTER ? lfo_n : 0.0f;   /* (for tests: what it puts on each, now) */
         en_nlfo_at[EN_NLD_TONE] = ta - nctl.colour;
-        en_nlfo_at[EN_NLD_AIR] = nld == EN_NLD_AIR ? aa - (float)par[P_NROOM] * 0.01f : 0.0f;
+        en_nlfo_at[EN_NLD_AIR] = nld == EN_NLD_AIR ? aa - ar : 0.0f;
         nc = nz_tone(ta, c);                     /* Tone (format 32: the room either side of the character's) */
         room = nld == EN_NLD_AIR ? 2.3f * aa * aa : nctl.room;   /* (as P_NROOM's curve) */
     }
@@ -5832,10 +6615,25 @@ static void render_crackle(uint32_t n)
         /* (the combs at the music's own depth: ducked deeper, a hit on the beat swelled late, REPORT6 9.1) */
         const float dnr = 1.0f - fm_minf(duck_depth, 0.85f) * duck_d;
         /* (the second page: Width, Plate, Echo; PERFORM's Wet, -50..+50: the dry x2 .. x0.5, the sends x0.5 .. x2) */
-        const float wv = (float)par[P_NWIDTH] * 0.02f, wa = 0.6f + 0.25f * wv, wb = 0.6f - 0.25f * wv,
+        const float gw = gl_at(P_NWIDTH), w0 = (float)par[P_NWIDTH],   /* (format 41: a glide on Width, the user's:
+                                                  * the noise's spread from the middle out, or back) */
+                    wd = gw != 0.0f ? fm_clampf(w0 + gw, 0.0f, 100.0f) : w0,
+                    wv = wd * 0.02f, wa = 0.6f + 0.25f * wv, wb = 0.6f - 0.25f * wv,
                     wm = (float)mac[EN_MAC_DUB] * (1.0f / 50.0f), nw = fm_exp2f(-wm),
                     np = (float)par[P_NPLATE] * 0.02f * fm_exp2f(wm) * mx_p[5], ne = (float)par[P_NECHO] * 0.02f * fm_exp2f(wm) * (1.0f + 3.0f * song_nthr) * mx_e[5];
+        /* (beta4, the user's: "Width much less noticeable than Level, Tone or Air") a Width glide moves the whole
+         * noise, not only its rings: past the piece's own Width (ws, 0..1 of the way to 100) the hiss turns to two,
+         * the left's and the right's apart (a second hiss of its own, nz_hiss2: at 100 nothing alike; each side as
+         * loud, the hiss's mono sum 3 dB lower, as any two noises), the dry clicks scatter to the very sides; under it (wc, 1..0) the clicks and the hiss gather into the
+         * middle, at 0 the noise mono. Without the glide, or at the piece's own Width, as ever (0.3, 0.4, 0.9) */
+        float wk[6] = {0.0f, 0.4f, 0.3f, 0.9f, 0.0f, 1.0f};   /* (ws, the clicks' spread and start, the hiss's right,
+                                                  * the second hiss's share, the first's) */
+        const float gh0 = gh;
         int ph = nz_ph, w = nz_w;
+        if (gw != 0.0f)
+            nz_wset(w0, wd, wk);
+        const float ws = wk[0], kr = wk[1], kc = wk[2], hr = wk[3], hb = wk[4];
+        gh *= wk[5];
 #define CRU() (cn = cn * 1664525u + 1013904223u, (float)(cn >> 8) * (1.0f / 16777216.0f))
         for (j = 0; j < n; j++) {
             float wn, h, x, l, r, f;
@@ -5850,7 +6648,7 @@ static void render_crackle(uint32_t n)
                 nz_D[0] = nz_wD[0], nz_D[1] = nz_wD[1], nz_D[2] = nz_wD[2];
             }
             if (j == 0 && nz_gck > 0.0f) {       /* a dry click on the tick */
-                float s1 = CRU() < 0.5f ? -1.0f : 1.0f, pn = 0.3f + 0.4f * CRU(), a = nz_gck;
+                float s1 = CRU() < 0.5f ? -1.0f : 1.0f, pn = kc + kr * CRU(), a = nz_gck;
                 cc = 0.05f + 0.3f * CRU();
                 a *= 1.8f - 0.8f * cc;
                 cl += a * s1 * (1.0f - pn);
@@ -5859,7 +6657,7 @@ static void render_crackle(uint32_t n)
                 nz_gck = 0.0f;
             }
             if (cn < thr) {                      /* a dry vinyl click, now and then (dull, near the middle) */
-                float a = CRU(), s1 = CRU() < 0.5f ? -1.0f : 1.0f, pn = 0.3f + 0.4f * CRU();
+                float a = CRU(), s1 = CRU() < 0.5f ? -1.0f : 1.0f, pn = kc + kr * CRU();
                 cc = 0.05f + 0.3f * CRU();
                 a = (0.03f + 0.4f * a * a * a) * (1.8f - 0.8f * cc);
                 cl += a * s1 * (1.0f - pn);
@@ -5937,15 +6735,37 @@ static void render_crackle(uint32_t n)
                 cl1 = fl - k2;
                 cr1 = fr - k3;
                 l += (h * gh + vg * cl1) * dn;
-                r += (0.9f * h * gh + vg * cr1) * dn;
+                r += (hr * h * gh + vg * cr1) * dn;
             } else {
                 l += (h * gh + vg * fl) * dn;
-                r += (0.9f * h * gh + vg * fr) * dn;
+                r += (hr * h * gh + vg * fr) * dn;
             }
             crl[j] = l;
             crr[j] = r;
         }
 #undef CRU
+        if (hb > 0.0f)
+            nz_hiss2(n, lpc, hb * gh0, hr, dn);
+        if (par[P_NLDEST] == EN_NLD_PAN || nz_pan != 0.0f) {   /* (1.6.0, format 40, the user's: Quadrant Dub I's noise
+                                                  * panned left and right, a round a negra) the LFO and the drift on the
+                                                  * noise's place: NL_PAN of the reach either way, the sides at 1 (past
+                                                  * them held: a deeper reach, a squarer ping-pong); a balance, the
+                                                  * other side's share moved over (the sum the same, mono loses nothing),
+                                                  * a little lower at the sides (-1.4 dB: the noise much alike left and
+                                                  * right); glided across the chunk. Back to the middle when another
+                                                  * target is chosen */
+            const float p1 = nz_place(gw, w0, wd), dp = (p1 - nz_pan) / (float)n,
+                        kd = 0.15f * (1.0f - ws);   /* (the sides' dip: none once the glide has made the two sides
+                                                  * apart, nothing alike left to jump out) */
+            float pp = nz_pan;
+            for (j = 0; j < n; j++) {
+                const float l = crl[j], r = crr[j], a = fm_fabsf(pp += dp), k = 1.0f - kd * a;
+                crl[j] = k * (pp > 0.0f ? (1.0f - a) * l : l + a * r);
+                crr[j] = k * (pp > 0.0f ? r + a * l : (1.0f - a) * r);
+            }
+            nz_pan = fm_fabsf(p1) < 1e-4f && par[P_NLDEST] != EN_NLD_PAN ? 0.0f : p1;
+            en_nlfo_at[EN_NLD_PAN] = p1;
+        }
         nzf_s[0] = fm_flush(rl), nzf_s[1] = fm_flush(rr);
         if (lc > 0.0f)
             nzl_s[0] = fm_flush(k0), nzl_s[1] = fm_flush(k1), nzl_s[2] = fm_flush(k2), nzl_s[3] = fm_flush(k3);
@@ -6267,10 +7087,14 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     const float cl_in = rev_send > 0.0001f ? fm_maxf(rev_send, 0.4f) / rev_send : 0.0f;
     const float push = perf_echo;
     float eg = (echo_send + (1.0f - echo_send) * push) * ein_gain * song_wet, ca = cloud_amt * (sec == SEC_BREAK ? 1.4f : 1.0f);   /* more in a Break */
-    const float tg = ein_gain;                   /* (the throws' bus: the piece's Echo and the song's left out) */
+    const float tg = ein_gain * THR_TRIM;        /* (the throws' bus: the piece's Echo and the song's left out) */
     /* PERFORM's Open and Shut on the music, the kick left out on top: Shut a low-pass down to ~230 Hz, Open a
      * resonant high-pass up to ~400 Hz (thin and bright), both swept with perf_sw */
     const float shut = fm_maxf(-perf_sw, 0.0f), open = fm_maxf(perf_sw, 0.0f);
+    int mb_prime = shut > 0.01f && mb_s[0] == 0.0f && mb_s[1] == 0.0f && mb_s[2] == 0.0f && mb_s[3] == 0.0f;   /* (format
+                                                  * 39: the low-pass coming in from Off, its state primed with the
+                                                  * music as it is, not 0: a piece's filter set as it's chosen, or a
+                                                  * click of SELECT off Off, no click) */
     if (shut > 0.01f)
         svf_coefs(mb_c, 14000.0f * fm_exp2f(-1.9f * shut), 0.55f);
     else if (open > 0.01f)
@@ -6284,6 +7108,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     fader_step(n);                               /* (1.4.0: the parts' faders, the song's) */
     mixer_step(n);                               /* (1.4.0: the dub mixer's rides) */
     lfo_step();
+    gl_step(n);                                  /* (format 41: the glides, eased a block at a time) */
     PROF_E(2, pf);
     }
     {   /* (a layer's own part of the dry mix: what its render adds; the bass, the kick and the noise their own) */
@@ -6301,7 +7126,6 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         { PROF_B(p5); render_bells(n); PROF_E(5, p5); }
         if (mo)
             mpk[EN_MT_BASS] = mt_pk(bassb, bassb, n), mpk[EN_MT_PINGS] = mt_diff(n, 0);
-        { PROF_B(p6); widen(n); PROF_E(6, p6); }                                /* (the chord's and the pings' dry, wider) */
         if (tl == 2)
             for (j = 0; j < n; j++)
                 tapb[j] += mixl[j] + mixr[j];
@@ -6338,10 +7162,10 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         rumble_init();
     PROF_B(p11);
     for (j = 0; j < n; j++) {
-        float wl, wr, l, r, el, er, xl, xr, dg, dgb, rin, cl, cr, sd, dry = 1.0f - 0.75f * fx_wash;
+        float wl, wr, l, r, el, er, xl, xr, dg, dgb, rin, cl, cr, sd, nl, nr, dry = 1.0f - 0.75f * fx_wash;
         duck_d += (duck_x - duck_d) * 0.08f;
         duck_x *= duck_rel;
-        dg = 1.0f - 0.3f * duck_depth * duck_d;  /* the duck split: the wash ducked lightly, the bass deep (it pumps) */
+        dg = 1.0f - duck_mc * duck_depth * duck_d;  /* the duck split: the wash ducked lightly, the bass deep (it pumps) */
         duck_db += (duck_xb - duck_db) * 0.08f;
         duck_xb *= duck_relb;
         dgb = 1.0f - fm_minf(2.0f * duck_depth, 0.9f) * duck_db;
@@ -6398,22 +7222,30 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         sd = ms_lp1 + ms_lp2;
         l = (l - sd) * dg + bassb[j] * dry * dgb;
         r = (r + sd) * dg + bassb[j] * dry * dgb;
+        nl = crl[j], nr = crr[j];                /* (the noise: after the kick, or, while the filter works, in it) */
         if (shut > 0.01f) {
-            float bp;
+            float bp;                            /* (1.5.1: the noise and the kick still round it, as in beta6: the
+                                                  * user tried them in it, "beta6 was enough") */
+            if (mb_prime)
+                mb_s[1] = l, mb_s[3] = r, mb_prime = 0;
             l = svf_lp(mb_c, mb_s, l, &bp);
             r = svf_lp(mb_c, mb_s + 2, r, &bp);
         } else if (open > 0.01f) {               /* (the high-pass: what the low-pass and its band leave) */
-            float bp, lp = svf_lp(mb_c, mb_s, l, &bp);
+            float bp, lp;
+            l += nl, r += nr, nl = nr = 0.0f;    /* (1.5.1, the user's, beta6: Open "almost nothing": the noise went
+                                                  * round it, and in the sets' pieces (Crackle 50-80) it carried most of
+                                                  * the highs: in it now. Off, the sum as before, to the bit) */
+            lp = svf_lp(mb_c, mb_s, l, &bp);
             l -= lp + mb_c[3] * bp;
             lp = svf_lp(mb_c, mb_s + 2, r, &bp);
             r -= lp + mb_c[3] * bp;
         }
-        l = (l + kickb[j] * (1.0f - 0.5f * fx_wash) + crl[j]) * 0.75f * gain;   /* (1.3.0: +1.5 dB, what the
+        l = (l + kickb[j] * (1.0f - 0.5f * fx_wash) + nl) * 0.75f * gain;   /* (1.3.0: +1.5 dB, what the
                                                                                   * re-balance took, from the headroom;
                                                                                   * the classics pass: +2 dB more, the
                                                                                   * user's ear; the loop held, the
                                                                                   * level steadier) */
-        r = (r + kickb[j] * (1.0f - 0.5f * fx_wash) + crr[j]) * 0.75f * gain;
+        r = (r + kickb[j] * (1.0f - 0.5f * fx_wash) + nr) * 0.75f * gain;
         if (mf_lp < 14.15f || mf_hp > 4.35f || mf_wah > 0.001f) {   /* the master filter */
             l = mfx(l, mf_s);
             r = mfx(r, mf_s + 6);
@@ -6536,8 +7368,13 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
             int k;
             thr_mx = 0.0f;
             for (k = 0; k < 5; k++) {
-                const int on = (perf & TB[k]) != 0;
-                *tv[k] += ((on ? 1.0f : 0.0f) - *tv[k]) * fm_minf((float)n / ((on ? 0.015f : 0.06f) * EN_SR), 1.0f);
+                /* (1.5.1, the user's, beta6: the Echo key "does nothing": the send to full and +0.12 feedback, the
+                 * echo 15-20 dB under the mix in the sets' pieces. Now it throws every part but the kick at a fifth
+                 * of a throw (14 dB under a black key's; beta7's half "maybe too loud now", beta8's third "still too
+                 * loud"), the feedback with it) */
+                const float tg = perf & TB[k] ? 1.0f : perf & EN_PF_ECHO && TB[k] != EN_PF_KTHROW ? 0.2f : 0.0f;
+                const int on = tg > 0.0f;
+                *tv[k] += (tg - *tv[k]) * fm_minf((float)n / ((on ? 0.015f : 0.06f) * EN_SR), 1.0f);
                 if (!on && *tv[k] < 1e-4f)
                     *tv[k] = 0.0f;
                 thr_mx = fm_maxf(thr_mx, *tv[k]);

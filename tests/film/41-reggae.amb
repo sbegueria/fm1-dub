@@ -1,0 +1,43 @@
+# (1.6.0) "Uptown" (a working name): the ready-made reggae dub set of six pieces, each after one record
+# (build/design/REGGAESET-1.6.0.md), written by tools/make_reggaeset.py into build/reggaeset/reggaeset-work.dub1 (that
+# WORK taken as the FM-1 takes one at a boot: Set mode, Transition Mix, piece 1 chosen; pieces 7 and 8 a fresh FM-1's,
+# outside the set). tools/make_sets.sh (ONLY=reggae) runs this up to `splash` and makes sets/uptown.dub1 of the six;
+# run whole, it plays the first 30 seconds of pieces 1, 3 and 6 into 41-reggae-N.wav (each from its intro: Set mode;
+# the FM-1 boots playing, so PLAY first stops it).
+dub1in build/reggaeset/reggaeset-work.dub1
+wait 300
+expect piece 0
+expectname 0 Zion
+expectname 1 In My Empire
+expectname 2 Keep Dubbing
+expectname 3 Verse 1
+expectname 4 Voodoo Curse
+expectname 5 Satta
+splash 0
+expect playing 1
+tap PLAY
+wait 300
+expect playing 0
+piece 0
+wait 800
+wav 41-reggae-1.wav
+tap PLAY
+wait 30000
+wavstop
+tap PLAY
+wait 3000
+piece 2
+wait 800
+wav 41-reggae-3.wav
+tap PLAY
+wait 30000
+wavstop
+tap PLAY
+wait 3000
+piece 5
+wait 800
+wav 41-reggae-6.wav
+tap PLAY
+wait 30000
+wavstop
+tap PLAY

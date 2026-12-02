@@ -1,0 +1,244 @@
+# (1.6.0, format 43, the user's, 2026-11-29: the reggae study, build/design/REGGAE-1.6.0.md 5) values 42 didn't have:
+# the Chord page's Skank figure (Density past Loop: ....|x...|....|x...); the Bass page's Steppers and riffs (Groove
+# past Quadrant: Steppers, Nile, Zion, Satta); Tempo to 160; the Drums page's Kick on Drop (between Half and One: the
+# kick on 3 alone, the Rim zone's rim on 3 with it). A piece using any of them is written as 43; one using none as
+# before (42, ..., 37), so 1.6.0 and the betas still read it, and refuse a 43 whole. Each alone makes a 43
+listen
+wait 600
+tap PLAY
+wait 300
+# the Chord page (ENV): Density past Loop, Skank; the end
+tap ENV
+wait 300
+spin K1 -10
+spin K1 8
+wait 300
+said Density Skank
+expect par28 9
+spin K1 1
+wait 300
+expect par28 9
+# the Bass page (LFO): Groove past Quadrant: Steppers, Nile, Zion, Satta; the end
+tap LFO
+wait 300
+spin K1 -10
+spin K1 6
+wait 300
+said Groove Steppers
+expect par24 6
+spin K1 1
+wait 300
+said Groove Nile
+expect par24 7
+spin K1 1
+wait 300
+said Groove Zion
+expect par24 8
+spin K1 1
+wait 300
+said Groove Satta
+expect par24 9
+spin K1 1
+wait 300
+expect par24 9
+spin K1 -1
+wait 3000
+said Groove Zion
+shot reggae_zion.png
+# the Drums page (SEQ): Kick from Four: Ghost, Half, Drop, One (Kick density 100, 75, 50, -1, 25)
+tap SEQ
+wait 300
+spin K1 -10
+wait 300
+expect par116 100
+spin K1 3
+wait 300
+said Kick Drop
+expect par116 -1
+spin K1 1
+wait 300
+said Kick One
+expect par116 25
+spin K1 1
+wait 300
+expect par116 25
+spin K1 -1
+wait 300
+said Kick Drop
+expect par116 -1
+spin K1 -1
+wait 300
+said Kick Half
+expect par116 50
+spin K1 1
+wait 300
+expect par116 -1
+# Hits to 80, the Rim zone: with Drop, the rim on three (its help says so)
+spin K2 100
+wait 300
+spin K2 -20
+wait 300
+expect par7 80
+said Hits 80, Rim
+expect helpfit 0
+wait 4000
+shot reggae_drop.png
+# the Key page (HOME three times): Tempo to 160, the end
+tap HOME
+tap HOME
+tap HOME
+wait 300
+expect view 18
+spin K1 100
+wait 300
+expect par18 160
+said Tempo 160
+spin K1 5
+wait 300
+expect par18 160
+wait 3000
+shot reggae_160.png
+# saved (GLO held): written as 43; a set of other pieces as before (37)
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/work.dub1
+expect outfmt 43
+setfile build/scenarios/reggae/set43.dub1 0,1 Reggae
+expect outfmt 43
+setfile build/scenarios/reggae/plain.dub1 2,3 Plain
+expect outfmt 37
+# saved, rebooted: kept
+wait 60000
+expect dirty 0
+reboot
+wait 300
+workcheck
+expect par28 9
+expect par24 8
+expect par116 -1
+expect par18 160
+# read back
+dub1in build/scenarios/reggae/work.dub1
+expect piece 0
+expect par28 9
+expect par24 8
+expect par116 -1
+expect par18 160
+setin build/scenarios/reggae/set43.dub1
+expect par28 9
+expect par24 8
+expect par116 -1
+expect par18 160
+setin build/scenarios/reggae/plain.dub1
+expect piece 0
+expect par116 100
+# each new value alone makes a 43, back to the piece's own (Density 3, Groove 1, Kick Four, Tempo 140) as before:
+# a 37
+setin build/scenarios/reggae/set43.dub1
+tap ENV
+wait 300
+tap HOME
+tap HOME
+tap HOME
+wait 300
+expect view 18
+spin K1 -20
+wait 300
+expect par18 140
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/no160.dub1
+expect outfmt 43
+tap SEQ
+wait 300
+spin K1 -10
+wait 300
+expect par116 100
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/nodrop.dub1
+expect outfmt 43
+tap LFO
+wait 300
+spin K1 -10
+spin K1 1
+wait 300
+expect par24 1
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/nogroove.dub1
+expect outfmt 43
+tap ENV
+wait 300
+spin K1 -10
+spin K1 2
+wait 300
+expect par28 3
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/none.dub1
+expect outfmt 37
+# Tempo 141 alone: 43; 140: 37
+tap HOME
+tap HOME
+tap HOME
+wait 300
+spin K1 1
+wait 300
+expect par18 141
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/t141.dub1
+expect outfmt 43
+spin K1 -1
+wait 300
+# the Groove's Steppers alone: 43
+tap LFO
+wait 300
+spin K1 5
+wait 300
+expect par24 6
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/steppers.dub1
+expect outfmt 43
+spin K1 -5
+wait 300
+# Drop alone: 43
+tap SEQ
+wait 300
+spin K1 3
+wait 300
+expect par116 -1
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/drop.dub1
+expect outfmt 43
+spin K1 -10
+wait 300
+# Skank alone: 43
+tap ENV
+wait 300
+spin K1 6
+wait 300
+expect par28 9
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/skank.dub1
+expect outfmt 43
+spin K1 -6
+wait 300
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/reggae/back.dub1
+expect outfmt 37

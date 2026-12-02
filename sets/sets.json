@@ -29,6 +29,40 @@
   "about": "The four pieces of the hour-long night video (4 a.m. to 5 a.m.), in its order, as DUB-1 1.5 plays them (the video was 1.1.0's); Endless: change pieces by hand, as the video does."
  },
  {
+  "file": "b-channel.dub1",
+  "name": "B-Channel",
+  "pieces": [
+   "Q-Loop",
+   "Quadrant Dub",
+   "Mo7b",
+   "M05a",
+   "Inversion",
+   "Radiance III",
+   "Phylyps Trak",
+   "Outward"
+  ],
+  "bytes": 5340,
+  "format": 42,
+  "made": "1.6.0",
+  "about": "Eight pieces after Basic Channel and its sister labels' records (Q-Loop and Quadrant Dub I, Maurizio's M-5 and M-7, Cyrus' Inversion, Radiance III, Phylyps Trak, Rhythm & Sound's Outward), each held still as the records are: Set mode, Transition Mix. For DUB-1 1.6 or later."
+ },
+ {
+  "file": "uptown.dub1",
+  "name": "Uptown",
+  "pieces": [
+   "Zion",
+   "In My Empire",
+   "Keep Dubbing",
+   "Verse 1",
+   "Voodoo Curse",
+   "Satta"
+  ],
+  "bytes": 4156,
+  "format": 43,
+  "made": "1.6.0",
+  "about": "Six reggae dub pieces, each after one record (Mad Professor's Zion, Rhythm & Sound's King In My Empire, Augustus Pablo's Keep On Dubbing and Satta, Jah Shaka's Verse 1, Scientist's The Voodoo Curse): the grooves held, the arrangement moving (Groove phrases, Breaks), the records' cut-up mix yours to play by hand. Set mode, Transition Mix. For DUB-1 1.6 or later."
+ },
+ {
   "file": "the-pieces.dub1",
   "name": "The Pieces",
   "pieces": [

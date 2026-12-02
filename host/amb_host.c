@@ -127,6 +127,9 @@
  *                                live in its frame, as a set's on the FM-1); cuelist SLOT: a piece's cues printed;
  *                                cueson 0|1: the Set page's Cues, at once; filmclock: the film's clock from here
  *                                (expect cuen, cuelive, cuedone, cuemoves, cuefx, cuesoff, solo, macN, eparN, slotcuesI)
+ *   (format 38) expect outfmt: the format the last dub1out or setfile wrote (37 while no piece has the drums' own);
+ *                                expect dpitchL_S, dchanceL_S, dsoundL_S: the Pattern page's lane L's step S's own (0-based); edstepL_S
+ *                                its bits as the engine has them; dkitL lane L's sound (a kit, as it plays)
  *   cuetables FILE               (step 7b) the Sets page's cue editor's tables, JSON (tools/gen_cue_tables.py)
  *   cuecheck IN OUT              (step 7b) each cue of IN ("pos op arg val len" a line) checked as the FM-1 checks one
  *                                (cue_ok): 1 or 0 a line of OUT
@@ -138,6 +141,9 @@
  *   (1.5.0: the flash a simulated NOR with the firmware's storage.c on it; expect works / migrated / objseq: WORK's good
  *   versions, META's migrated seq, OBJ_PROJ's seq)
  *   pingmark                     remember the ping loops (expect pingsame 1: they are as they were)
+ *   ringmark                     (format 41) remember the knobs' rings on the screen (expect ringsameI 1: knob I's, 1..4,
+ *                                pixel for pixel as then; gringaP, gringbP, gringnP: a glide's band on knob P's ring, its
+ *                                ends and its dot, the knob's steps x10, -1 none)
  *   projmark                     (the Set page's Store) remember the pieces as they are now (the piece playing kept)
  *   projsame N                   pieces 1..N, the set's Mode, Transition, sirens, Tune and the name as at projmark
  *   splashrun                    the launch screen played out as the device does at power-on (55 ms a frame,
@@ -557,7 +563,7 @@ static void crec_line(const char *what, int a, int v)
             en_tr_cue && ui.cue_from >= 0 ? ui.cue_from : proj.piece, (int)en_song_ph, en_song_b0, en_song_bo, en_song_be,
             (int)en_playing, (int)en_tr_cue, what, a, v);
 }
-static int crec_par_skip(int p) { return (p >= P_CR0 && p <= P_CX7) || p == P_TUNE || p == P_MIDI || p == P_SMODE; }
+static int crec_par_skip(int p) { return (p >= P_CR0 && p <= P_CX7) || p == P_TUNE || p == P_MIDI || p == P_SMODE || p == P_DJF; }   /* (format 39: the filter's MAC 0's) */
 static void crec_snap(void)                      /* the state as it is: no lines */
 {
     int i;
@@ -911,6 +917,17 @@ static void wav_close(void)
 
 /* the ping loops, as a hash (pingmark, expect pingsame) */
 static uint32_t ping_mark;
+#define RING_Y0 (KNB_Y + 24)                     /* (ringmark: the knobs' rings, under their names, to the screen's foot) */
+static uint16_t ring_mark[(240 - RING_Y0) * 240];
+static int ring_same(int i)                      /* knob i's cell (1..4) as at ringmark */
+{
+    int32_t x, y;
+    for (y = RING_Y0; y < 240; y++)
+        for (x = (i - 1) * 60 + 1; x < i * 60; x++)
+            if (fb[y * 240 + x] != ring_mark[(y - RING_Y0) * 240 + x])
+                return 0;
+    return 1;
+}
 static project_t proj_mark;                      /* (projmark, projsame: the Set page's Store) */
 static uint32_t ping_hash(void)
 {
@@ -1121,11 +1138,15 @@ static void tx_sir(int s, int k, int v, char *t) { memset(t, 0, 12); en_sir_text
 static void tx_mac(int a, int unused, int v, char *t)
 {
     const int8_t was = ui.mac[a];
+    const int16_t pw = proj.par[P_DJF];
     (void)unused;
     ui.mac[a] = (int8_t)v;
+    if (!a)                                      /* (format 39: the filter's knob the piece's P_DJF) */
+        proj.par[P_DJF] = (int16_t)v;
     memset(t, 0, 12);
     knob_text(K_FILTER + a, t);
     ui.mac[a] = was;
+    proj.par[P_DJF] = pw;
 }
 static void cue_tables(FILE *f)
 {
@@ -1143,7 +1164,7 @@ static void cue_tables(FILE *f)
         const en_param_t *p = en_param_info(i);
         fprintf(f, "%s{\"i\":%d,\"name\":", i ? ",\n" : "", i);
         js_str(f, p->name);
-        fprintf(f, ",\"lo\":%d,\"hi\":%d,\"def\":%d,\"cue\":%d,\"at\":[", p->lo, p->hi, p->def, !global_par(i));
+        fprintf(f, ",\"lo\":%d,\"hi\":%d,\"def\":%d,\"cue\":%d,\"at\":[", p->lo, p->hi, p->def, !global_par(i) && i != P_DJF);   /* (format 39: the filter a cue's as macro 0, cue_ok) */
         first = 1;
         for (v = 0; v < NVIEWS; v++) {           /* (its pages: each knob it is on; the Mix page gone, a strip's below) */
             if (v == V_MIX || v == V_STRIP)
@@ -1253,6 +1274,7 @@ static void cue_tables(FILE *f)
     fprintf(f, "],\"song\":[%d,%d,%d,%d,%d]}\n", P_SMODE, P_SINTRO, P_SMAIN, P_SOUTRO, P_TEMPO);
 }
 
+static uint32_t out_fmt;                         /* (format 38) the last dub1out's or setfile's format (expect outfmt) */
 static int expect(const char *what, const char *val)
 {
     int got;
@@ -1413,6 +1435,23 @@ static int expect(const char *what, const char *val)
         got = (int)en_song_ph;
     else if (!strcmp(what, "songbo"))             /* the bar its outro starts on (0: none coming) */
         got = (int)en_song_bo;
+    else if (!strcmp(what, "bar"))                /* (format 41) the bar playing (en_bars / 16, from 0) */
+        got = (int)(en_bars / 16u);
+    else if (!strncmp(what, "glidex", 6))         /* (format 41) glidexK: glide K's way across its span, x1000 (0
+                                                   * the chord's, 1 the noise's) */
+        got = (int)(en_glide_x[atoi(what + 6) & 1] * 1000.0f + 0.5f);
+    else if (!strncmp(what, "glidew", 6))         /* glidewK: a Wander's place now, -1000..1000 */
+        got = (int)(en_glide_w[atoi(what + 6) & 1] * 1000.0f + (en_glide_w[atoi(what + 6) & 1] < 0.0f ? -0.5f : 0.5f));
+    else if (!strncmp(what, "glideo", 6))         /* glideoK: what it puts on its target's knob now, x10 (steps) */
+        got = (int)(en_glide_o[atoi(what + 6) & 1] * 10.0f + (en_glide_o[atoi(what + 6) & 1] < 0.0f ? -0.5f : 0.5f));
+    else if (!strncmp(what, "ringsame", 8))       /* ringsameI: knob I's ring (1..4) pixel for pixel as at ringmark */
+        got = ring_same(atoi(what + 8));
+    else if (!strncmp(what, "gring", 5) && (what[5] == 'a' || what[5] == 'b' || what[5] == 'n')) {   /* gringaP, gringbP,
+                                                   * gringnP: a glide's band on knob P's ring and its dot, x10 (-1 none) */
+        float ga, gb, gn;
+        got = glide_on_knob(atoi(what + 6), &ga, &gb, &gn) ? (int)((what[5] == 'a' ? ga : what[5] == 'b' ? gb : gn) * 10.0f + 0.5f)
+                                                           : -1;
+    }
     else if (!strcmp(what, "card"))               /* a nudge's card in the middle: 1 a nudge's, 2 a shake's (0: none) */
         got = card_on(plat_ms()) ? 1 + ui.card_shake : 0;
     else if (!strcmp(what, "lock"))               /* PERFORM's Lock (SEL held) */
@@ -1422,11 +1461,23 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "octring"))            /* the level ring showing: its layer + 1 (0: none) */
         got = oct_ring_on(plat_ms());
     else if (!strcmp(what, "filter"))             /* (1.4.0) the DJ filter (SELECT, PERFORM's KNOB 1): -50 Shut .. +50 Open */
-        got = ui.mac[0];
+        got = knob_get(K_FILTER);                 /* (format 39: the piece's, P_DJF; a cue's ride while it rides) */
     else if (!strcmp(what, "fltring"))            /* the big ring showing the filter (1) or not */
         got = big_on(plat_ms()) && ui.big_k == K_FILTER;
     else if (!strcmp(what, "bigring"))            /* the big ring showing (a knob's: 1) or not (0) */
         got = big_on(plat_ms());
+    else if (!strcmp(what, "bigdrawn")) {         /* (1.5.0) the big ring on the screen, not just up: its ring's
+                                                  * pixels (the track's grey, its colour) round (CX, MAIN_Y + BIG_CY) */
+        int32_t px, py, n = 0;
+        for (py = MAIN_Y + BIG_CY - BIG_R - 4; py <= MAIN_Y + BIG_CY + BIG_R + 4; py++)
+            for (px = CX - BIG_R - 4; px <= CX + BIG_R + 4; px++) {
+                const int32_t dx = px - CX, dy = py - (MAIN_Y + BIG_CY), d2 = dx * dx + dy * dy;
+                if (d2 >= (BIG_R - 4) * (BIG_R - 4) && d2 <= (BIG_R + 4) * (BIG_R + 4) &&
+                    (fb[py * 240 + px] == swap16(K_LINE) || fb[py * 240 + px] == swap16(ui.big_col)))
+                    n++;
+            }
+        got = n > 200;
+    }
     else if (!strcmp(what, "loadset"))            /* (the Set page's Load) the set chosen last (1..8; 0 none) */
         got = ui.ld;
     else if (!strcmp(what, "storeset"))           /* (the Set page's Store) the set it would store into (1..8): the one
@@ -1508,9 +1559,25 @@ static int expect(const char *what, const char *val)
     else if (!strncmp(what, "slotcues", 8))      /* (step 7) slotcuesI: piece I's cues, where they are (read and checked) */
         got = (int)cues_read(&proj.cues[atoi(what + 8) & 7], 0);
     else if (!strncmp(what, "mac", 3))           /* (step 7) macN: master action N (0 the DJ filter), as the knob has it */
-        got = ui.mac[atoi(what + 3) % EN_NMAC];
+        got = knob_get(K_FILTER + atoi(what + 3) % EN_NMAC);
     else if (!strncmp(what, "epar", 4))          /* (step 7) eparN: parameter N as the engine has it (a cue's ride) */
         got = en_par_now(atoi(what + 4));
+    else if (!strncmp(what, "dpitch", 6) || !strncmp(what, "dchance", 7) || !strncmp(what, "dsound", 6) ||
+             !strncmp(what, "edstep", 6)) {   /* (format 38) dpitchL_S, dchanceL_S, dsoundL_S: lane L's step S's own
+                                                  * (0-based; EN_DS_*'s fields; chance and sound 0 the lane's); edstepL_S
+                                                  * its 11 bits as the engine has them */
+        static int16_t ep[P_NPARAMS];
+        const char *n = what + (what[1] == 'c' ? 7 : 6), *u = strchr(n, '_');
+        const int l = atoi(n), st = u ? atoi(u + 1) : 0;
+        int w, f;
+        for (w = 0; w < EN_DSTEP_W; w++)
+            ep[P_DSTEP0 + w] = (int16_t)en_par_now(P_DSTEP0 + w);
+        f = en_dstep(what[0] == 'e' ? ep : proj.par, l, st);
+        got = what[0] == 'e' ? f : what[1] == 'p' ? EN_DS_PITCH(f) : what[1] == 'c' ? EN_DS_CHN(f) : EN_DS_SND(f);
+    } else if (!strcmp(what, "outfmt"))          /* (format 38) the format of the last file dub1out or setfile wrote */
+        got = (int)out_fmt;
+    else if (!strncmp(what, "dkit", 4))        /* (format 38) dkitL: lane L's sound as it plays, a kit (0 Tight .. 4) */
+        got = en_dlane_kit(proj.par, atoi(what + 4));
     else if (!strncmp(what, "recipe", 6))        /* (step 4) recipeI: the recipe slot I came from */
         got = proj.slot[atoi(what + 6) & 7].recipe;
     else if (!strcmp(what, "asking"))            /* (step 4) the set protocol's question up: its op (0 none) */
@@ -2723,7 +2790,7 @@ int main(int argc, char **argv)
             fclose(f);
         } else if (!strcmp(cmd, "setfile")) {    /* (step 6) setfile FILE SLOTS NAME: those pieces as a SET file */
             static uint8_t fb[PLAT_FS_MAX];
-            static const upg_t U = {PROJ_FORMAT, P_NPARAMS, 0};
+            const upg_t *U;
             static project_t t, r;
             int sl[NPIECES], n = 0, i, bad = 0, untouched = 0;
             char f[D1C_NAME], *nm = strstr(line + strlen(cmd), a) + strlen(a), *e;
@@ -2762,11 +2829,13 @@ int main(int argc, char **argv)
                 t.slot[i] = proj.slot[sl[i]], t.cues[i] = proj.cues[sl[i]];   /* ((step 7) and its cues) */
             t.piece = 0, t.setlen = (uint8_t)(n < NPIECES ? n : 0);
             name_take(t.name, f);
+            U = wfmt(&t, (uint32_t)n, 0);       /* (format 38: 37 while none has the drums' own, as the FM-1's Store) */
+            out_fmt = U->fmt;
             d1c_w_init(&w, 0, 0);
-            proj_emit(&w, &t, &U, 0, FS_SET, (uint32_t)n, 1);
+            proj_emit(&w, &t, U, 0, FS_SET, (uint32_t)n, 1);
             total = w.len;
             d1c_w_init(&w, pmem_put, &pm);
-            proj_emit(&w, &t, &U, total, FS_SET, (uint32_t)n, 1);
+            proj_emit(&w, &t, U, total, FS_SET, (uint32_t)n, 1);
             if (w.err || pm.n != total || !(fo = fopen(a, "wb")) || fwrite(fb, 1, total, fo) != total) {
                 printf("line %d: setfile %s failed\n", lineno, a);
                 return 2;
@@ -3145,11 +3214,12 @@ int main(int argc, char **argv)
         } else if (!strcmp(cmd, "dub1out") || !strcmp(cmd, "dub1in")) {   /* (1.5.0) dub1out FILE: the project as a
                                                   * .dub1 file (WORK's bytes); dub1in FILE: one taken as WORK is at a boot */
             static uint8_t fb[PLAT_FS_MAX + 4];
-            static const upg_t U = {PROJ_FORMAT, P_NPARAMS, 0};
             FILE *f;
             uint32_t n;
             if (cmd[4] == 'o') {
-                n = proj_to_mem(&proj, &U, fb, sizeof fb);
+                const upg_t *const U = wfmt(&proj, NPIECES, 1);   /* (format 38: as the FM-1 gives WORK out) */
+                out_fmt = U->fmt;
+                n = proj_to_mem(&proj, U, fb, sizeof fb);
                 if (!n || !(f = fopen(a, "wb")) || fwrite(fb, 1, n, f) != n) {
                     printf("line %d: dub1out %s failed\n", lineno, a);
                     return 2;
@@ -3230,6 +3300,8 @@ int main(int argc, char **argv)
             }
         } else if (!strcmp(cmd, "pingmark")) {
             ping_mark = ping_hash();
+        } else if (!strcmp(cmd, "ringmark")) {
+            memcpy(ring_mark, fb + RING_Y0 * 240, sizeof ring_mark);
         } else if (!strcmp(cmd, "splashrun")) {
             int f;
             ui_off = 1;
@@ -3300,6 +3372,28 @@ int main(int argc, char **argv)
             }
             said_len = 0;
             said_log[0] = 0;
+        } else if (!strcmp(cmd, "pardump")) {     /* pardump FILE: the piece's knobs as en_render's NAME=V words, one a
+                                                  * line (spaces as underscores; the steps' words #N=V; the pool first, pool=N) */
+            FILE *f = fopen(a, "w");
+            int i, k;
+            if (!f) {
+                printf("line %d: pardump %s failed\n", lineno, a);
+                return 2;
+            }
+            fprintf(f, "pool=%u\n", (unsigned)proj.pool);
+            for (i = 0; i < P_NPARAMS; i++) {
+                const char *nm = en_param_info(i)->name;
+                if (i == P_TUNE || i == P_MIDI || !nm || !nm[0])
+                    continue;
+                if (i >= P_DSTEP0 && i < P_DSTEP0 + EN_DSTEP_W) {   /* (the steps' words share a name: by number) */
+                    fprintf(f, "#%d=%d\n", i, proj.par[i]);
+                    continue;
+                }
+                for (k = 0; nm[k]; k++)
+                    fputc(nm[k] == ' ' ? '_' : nm[k], f);
+                fprintf(f, "=%d\n", proj.par[i]);
+            }
+            fclose(f);
         } else if (!strcmp(cmd, "echo"))
             printf("%s", line + 5);
         else {

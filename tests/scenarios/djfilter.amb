@@ -1,0 +1,109 @@
+# (format 39, the user's: "on Q-Loop the filter at about 40 suits the piece") SELECT's DJ filter the piece's own
+# (P_DJF, 226): saved with the piece and set again as it is chosen (PRESETS), loaded from a set or a .dub1, kept over a
+# reboot. Before, a live value no piece kept (the UI's alone, never saved). Written as 39 only while a piece has it set:
+# Off everywhere, the file as before (37, or 38 with the drums' own), so 1.5.0 and 1.5.1-beta1 read it. What they wrote
+# (37, 38) reads with the filter Off. A cue's ride on it (CUE_MACRO 0, as before) the engine's alone: cues.amb
+wait 600
+tap PLAY
+wait 300
+expect playing 0
+expect filter 0
+expect par226 0
+# piece 0's filter shut to -40 (SELECT: the notch at Off holds two clicks)
+spin SELECT -42
+wait 200
+expect filter -40
+expect par226 -40
+expect epar226 -40
+# another piece: its own, Off; back: -40 again
+piece 1
+wait 200
+expect filter 0
+expect epar226 0
+piece 0
+wait 200
+expect filter -40
+expect epar226 -40
+# piece 1's opened to +25
+piece 1
+spin SELECT 27
+wait 200
+expect filter 25
+piece 0
+wait 100
+expect filter -40
+piece 1
+wait 100
+expect filter 25
+expect epar226 25
+# saved (resting, the autosave), rebooted: each piece's as it was left
+piece 0
+wait 100
+dub1out build/scenarios/djfilter/two.dub1
+expect outfmt 39
+wait 60000
+expect dirty 0
+reboot
+wait 300
+workcheck
+expect piece 0
+expect filter -40
+expect epar226 -40
+piece 1
+wait 100
+expect filter 25
+# a .dub1 of the pieces read back (39)
+dub1in build/scenarios/djfilter/two.dub1
+expect piece 0
+expect filter -40
+piece 1
+expect filter 25
+# a set of them (39), and one of pieces with the filter Off (37: nothing new in it)
+setfile build/scenarios/djfilter/set.dub1 0,1 Filters
+expect outfmt 39
+setfile build/scenarios/djfilter/plain.dub1 2,3 Plain
+expect outfmt 37
+setin build/scenarios/djfilter/set.dub1
+expect piece 0
+expect filter -40
+piece 1
+expect filter 25
+setin build/scenarios/djfilter/plain.dub1
+expect piece 0
+expect filter 0
+# what 1.5.0 wrote (37) and 1.5.1-beta1 (38): the filter Off on every piece
+dub1in tests/host/work-1.5.0.dub1
+expect filter 0
+expect par226 0
+piece 3
+expect filter 0
+setin sets/the-pieces.dub1
+expect filter 0
+piece 5
+expect filter 0
+# a 38 file (1.5.1-beta1's: the drums' own, no filter): a step's pitch on piece 2, its filter Off; read with it Off
+piece 2
+tap SEQ
+tap SEQ
+tap SEQ
+tap SEQ
+wait 400
+expect view 16
+key w4 down
+spin K2 -4
+wait 100
+key w4 up
+wait 100
+expect dpitch0_4 -2
+setfile build/scenarios/djfilter/beta.dub1 2 Beta
+expect outfmt 38
+piece 0
+spin SELECT 12
+wait 100
+expect filter 10
+setin build/scenarios/djfilter/beta.dub1
+expect piece 0
+expect dpitch0_4 -2
+expect filter 0
+wait 100
+expect epar226 0

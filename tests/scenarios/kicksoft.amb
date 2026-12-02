@@ -1,0 +1,90 @@
+# (1.6.0, format 42, the user's, 2026-11-26: "the typical dub kick is not snappy") the Kick page's Punch left of -50,
+# its Soft zone: the kick's body swells in over 1 to 40 ms (its value in ms: -51 is 1 ms, -90 40 ms), no click. The
+# ring in two zones (Soft, Punch), the value read as "12 ms", the zone's help. A piece with Punch in it is written as
+# 42; one without as before (41 or older), so the betas still read it, and refuse a 42 whole
+listen
+wait 600
+tap PLAY
+wait 300
+# the Kick page: SEQ twice
+tap SEQ
+tap SEQ
+wait 300
+said Kick page
+# Punch (KNOB 3) to the far left: 40 ms, the Soft zone
+spin K3 -200
+wait 300
+expect par50 -90
+said 40 ms, Soft
+# up to -50: the Punch zone, as before
+spin K3 40
+wait 300
+expect par50 -50
+said Punch -50
+said_none Punch -50, Punch
+# one down: the Soft zone, 1 ms
+spin K3 -1
+wait 300
+expect par50 -51
+said 1 ms, Soft
+# to -62: 12 ms
+spin K3 -11
+wait 300
+expect par50 -62
+said 12 ms
+shot kicksoft_12ms.png
+# the far left again: 40 ms, no further
+spin K3 -40
+wait 300
+expect par50 -90
+spin K3 -5
+wait 300
+expect par50 -90
+# back to -70: 20 ms, a while to play
+spin K3 20
+wait 300
+expect par50 -70
+said 20 ms
+wait 3000
+shot kicksoft_20ms.png
+# saved (GLO held): written as 42 (Punch in its Soft zone); a set of other pieces as before (37)
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/kicksoft/work.dub1
+expect outfmt 42
+setfile build/scenarios/kicksoft/soft.dub1 0,1 Soft
+expect outfmt 42
+setfile build/scenarios/kicksoft/plain.dub1 2,3 Plain
+expect outfmt 37
+# saved, rebooted: kept
+wait 60000
+expect dirty 0
+reboot
+wait 300
+workcheck
+expect par50 -70
+# read back
+dub1in build/scenarios/kicksoft/work.dub1
+expect piece 0
+expect par50 -70
+setin build/scenarios/kicksoft/soft.dub1
+expect par50 -70
+setin build/scenarios/kicksoft/plain.dub1
+expect piece 0
+expect par50 0
+# Punch back to -50 (the Punch zone): the piece written as before (no 42)
+setin build/scenarios/kicksoft/soft.dub1
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+said Kick page
+spin K3 20
+wait 300
+expect par50 -50
+press GLO
+wait 600
+release GLO
+dub1out build/scenarios/kicksoft/back.dub1
+expect outfmt 37

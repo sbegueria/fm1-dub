@@ -26,6 +26,13 @@ run uac sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/uac_test tests/h
 run trs sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/trs_test tests/host/trs_test.c && $OUT/trs_test"
 run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Ifirmware/src/dsp \
     -o $OUT/amb_test tests/host/amb_test.c firmware/src/dsp/amb.c -lm && $OUT/amb_test"
+# (1.6.0, format 43, the user's, 2026-11-29) the reggae study's four: Skank, Steppers and the riffs, Tempo 160, Drop
+run reggae sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Ifirmware/src/dsp \
+    -o $OUT/reggae_test tests/host/reggae_test.c firmware/src/dsp/amb.c -lm && $OUT/reggae_test"
+# (1.5.1, the user's notes from beta6, build/design/AUDITIONS-BETA6.md) Shut and Open with the noise, Shut's key with the
+# kick; the Echo key throwing every part but the kick; a song's outro ending on the key's I
+run moves sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Ifirmware/src/dsp \
+    -o $OUT/moves_test tests/host/moves_test.c firmware/src/dsp/amb.c -lm && $OUT/moves_test"
 run storage sh -c "$CC -O2 -o $OUT/storage_test tests/storage_test.c && $OUT/storage_test"
 # (1.5.0) the container's codec alone, with ASan and UBSan where the compiler has them (its fuzz), and its twins
 run container sh -c "{ $CC -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o $OUT/container_test \

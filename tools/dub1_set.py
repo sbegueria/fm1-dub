@@ -233,7 +233,7 @@ def open_device(port=None):
             continue
         dev = Device(link)
         try:
-            dev.hello(tries=1)
+            dev.hello(tries=3)   # (the user's FM-1 on beta4 missed the first HELLO now and then)
             return dev
         except SetError:
             link.close()
@@ -485,14 +485,27 @@ MODES, TRANS = ("endless", "song", "set"), ("lp", "segue", "mix")
 
 
 def _tables():
-    """(format, P_SMODE) from the page's cue tables (web/dub1cuetables.js: the firmware's), or (0, 0)"""
+    """(format, P_SMODE, npar) from the page's cue tables (web/dub1cuetables.js: the firmware's), or (0, 0, 0)"""
     import re
     try:
         js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "dub1cuetables.js"),
                   encoding="utf-8").read()
-        return int(re.search(r"^  format: (\d+)", js, re.M).group(1)), int(re.search(r"^  song: \[(\d+)", js, re.M).group(1))
+        return int(re.search(r"^  format: (\d+)", js, re.M).group(1)), int(re.search(r"^  song: \[(\d+)", js, re.M).group(1)), \
+            int(re.search(r"^  npar: (\d+)", js, re.M).group(1))
     except (OSError, AttributeError):
-        return 0, 0
+        return 0, 0, 0
+
+
+def _lift(fmt):
+    """(format 38) the formats whose values are today's first ones, their count (the rest 0, as the firmware reads
+    them): 37's 170 (the drums' own came after); (format 39) 38's 226 (the DJ filter after them); (format 40) 39's
+    227, all of today's (40 only new values of them); (format 41) 40's 227 (the glides after them); (format 42) 41's
+    235, all of today's (42 only new values of them: Punch's Soft zone); (format 43) 42's 235, all of today's (43 only
+    new values: the reggae study's Skank, Steppers and riffs, Tempo to 160, Drop). As LIFT in web/dub1makeset.js"""
+    return {37: 170, 38: 226, 39: 227, 40: 227, 41: 235, 42: 235} if fmt == 43 else \
+        {37: 170, 38: 226, 39: 227, 40: 227, 41: 235} if fmt == 42 else \
+        {37: 170, 38: 226, 39: 227, 40: 227} if fmt == 41 else {37: 170, 38: 226, 39: 227} if fmt == 40 else \
+        {37: 170, 38: 226} if fmt == 39 else {37: 170} if fmt == 38 else {}
 
 
 def read_source(data):
@@ -521,10 +534,22 @@ def make_set(pieces, name="", mode=None, trans=None, base=None):
         raise SetError("file", "a set has 1 to 8 pieces (%d chosen)" % n)
     first = pieces[0][0]
     fmt = first["format"]
+    tf, smode, npar = _tables()
+    lift = _lift(tf)
+    near = lambda f: f == tf or f in lift        # (format 38: 37's values where today's are)
     for src, _, _ in pieces:
-        if src["format"] != fmt:
+        if src["format"] != fmt and not (near(fmt) and near(src["format"])):
             raise SetError("file", "pieces made by two DUB-1 versions (formats %d and %d): a set takes pieces of one" % (
                 fmt, src["format"]))
+    if any(src["format"] != fmt for src, _, _ in pieces):
+        fmt = max(src["format"] for src, _, _ in pieces)   # ((format 38) 37's and today's: today's, 37's given the
+        #                                        drums' own as 0; (39) the newest of theirs: 37's and 38's a 38 set)
+    to = npar if fmt == tf else lift.get(fmt, npar)
+
+    def lifted(src, ch):
+        if src["format"] == fmt or not near(src["format"]):
+            return ch
+        return dict(ch, par=list(ch["par"]) + [0] * (to - len(ch["par"])))
 
     def field(text, what):
         if not text:
@@ -534,7 +559,9 @@ def make_set(pieces, name="", mode=None, trans=None, base=None):
         except D.Refused as e:
             raise SetError("file", "%s: %s" % (what, e))
     b = base or next((s for s, _, _ in pieces if s["glob"]), first)
-    glob = b["glob"] if b["glob"] and b["format"] == fmt else next((s["glob"] for s, _, _ in pieces if s["glob"]), None)
+    gsrc = b if b["glob"] and (b["format"] == fmt or (near(b["format"]) and near(fmt))) else \
+        next((s for s, _, _ in pieces if s["glob"]), None)
+    glob = lifted(gsrc, gsrc["glob"]) if gsrc else None
     meta = b["meta"] or first["meta"]
     meta = dict(meta, name=field(name, "the set's name"), source=1) if meta else dict(
         id=b"META", name=field(name, "the set's name"), fw=bytes(16), source=1, migrated=0, saves=0)
@@ -544,8 +571,7 @@ def make_set(pieces, name="", mode=None, trans=None, base=None):
         if trans is not None:
             g["trans"] = trans
         if mode is not None:
-            tf, smode = _tables()
-            if fmt != tf or len(g["par"]) <= smode:
+            if not near(fmt) or len(g["par"]) <= smode:
                 raise SetError("file", "Mode can't be changed in a set of format %d" % fmt)
             g["par"][smode] = mode
         chunks.append(g)
@@ -556,7 +582,8 @@ def make_set(pieces, name="", mode=None, trans=None, base=None):
             raise SetError("file", "no piece %d in that file" % (slot + 1))
         if nm is None:
             nm = text(s["chunk"]["name"])
-        chunks.append(dict(s["chunk"], index=k, name=field(nm, "piece %d's name" % (k + 1))))
+        pc = lifted(src, s["chunk"]) if s["chunk"]["kind"] == D.FULL else s["chunk"]
+        chunks.append(dict(pc, index=k, name=field(nm, "piece %d's name" % (k + 1))))
         if s["cues"]:
             cues.append(dict(s["cues"], index=k))
     data = D.build(dict(header=dict(format=fmt, kind=SET, npieces=n, flags=first["flags"] & 1, rsv=[0, 0]),

@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # (the user's, 2026-11-23) A set stored from the FM-1 itself (the Set page's KNOB 3, Store: tests/scenarios/storeknob.amb)
 # is a set like any other: read by the Python twin (tools/dub1_container.py, the Sets page's dub1container.js's twin),
-# its shape and CRC, kind SET, today's format, its name and pieces as the rules say: with none loaded, all eight and
-# "SET 3"; into the Winter Set loaded, its five, its name, its pieces' names and their cues kept; and re-coded the same.
+# its shape and CRC, kind SET, today's format (format 38: 37 while none of its pieces has the drums' own; 39: nor the DJ filter set), its name
+# and pieces as the rules say: with none loaded, all eight and "SET 3"; into the Winter Set loaded, its five, its
+# name, its pieces' names and their cues kept; and re-coded the same.
 # Needs build/host/amb_host (host/build_host.sh).
 #   sh tests/host/storeset_file_test.sh
 set -e
@@ -32,7 +33,8 @@ for f, (name, pieces, cues0) in want.items():
     cues = {ch["index"]: len(ch["cues"]) for ch in c["chunks"] if ch["id"] == b"CUES"}
     got = (h["kind"], h["format"], h["npieces"], D.name(meta[0]["name"]) if meta else None, [D.name(p["name"]) for p in pc],
            cues.get(0, 0), any(ch["id"] == b"GLOB" for ch in c["chunks"]))
-    exp = (2, fmt, len(pieces), name, pieces, cues0, True)
+    exp = (2, 37 if fmt >= 38 else fmt, len(pieces), name, pieces, cues0, True)   # ((format 38) none of these
+    # pieces has the drums' own: written as 37, as 1.5.0 wrote it, so 1.5.0 reads it; (39) nor the DJ filter set)
     if got != exp:
         print("FAIL %s: %r, not %r" % (f, got, exp))
         bad = 1

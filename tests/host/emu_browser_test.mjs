@@ -27,8 +27,11 @@ const readySets = fs.existsSync("sets/sets.json") ? JSON.parse(fs.readFileSync("
 for (const o of readySets) fs.copyFileSync(path.join("sets", o.file), path.join(site, "sets", o.file));
 if (readySets.length) fs.copyFileSync("sets/sets.json", path.join(site, "sets", "sets.json"));
 const server = spawn("python3", ["-m", "http.server", String(HTTP), "--bind", "127.0.0.1"], { cwd: site, stdio: "ignore" });
+// (--disable-audio-output: the audio rendered to a silent sink of Chrome's own, on its own clock, not to the computer's
+// speakers. Without it Chrome 158's headless audio never ran past its first two quanta (currentTime held at 0.0058 s),
+// so the worklet's firmware never ran: no screen, no SAYs, no saves. Nothing is heard either way.)
 const browser = spawn(chrome, ["--headless=new", `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`,
-  "--autoplay-policy=no-user-gesture-required", "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
+  "--disable-audio-output", "--autoplay-policy=no-user-gesture-required", "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: "ignore" });
 const done = async (code) => {   /* (the browser gone before its profile is removed: it writes into it as it quits) */
   const gone = new Promise((r) => browser.once("exit", r));
   browser.kill();
@@ -99,6 +102,12 @@ try {
   check(await until(`/^Set loaded into the pieces: Winter Set/.test(document.getElementById("status").textContent)`, 20000),
         "switched on (the wasm in its worklet), the set loaded by itself: " + await js(`document.getElementById("status").textContent`));
   check(!/switch on/.test(await js(`document.getElementById("set-info").textContent`)), "the box no longer says it waits");
+  // the audio running (the worklet's clock past a second, the firmware's load shown once a second of audio): else every
+  // check below that needs the firmware fails without saying why
+  check(await until(`node && node.context.currentTime > 1`), "the audio runs: the worklet's clock at " +
+        (await js(`node && node.context.currentTime`) || 0).toFixed(3) + " s");
+  check(await until(`/DUB-1 uses \\d+%/.test(document.getElementById("cpu").textContent)`),
+        "the firmware runs in it: " + await js(`document.getElementById("cpu").textContent`));
   await js(`history.replaceState(null, "", location.pathname)`);
   await js(`document.getElementById("midi-on").click()`);
   check(await until(`document.getElementById("midi-status").textContent.includes("Fake Keys")`), "Connect MIDI finds the input");

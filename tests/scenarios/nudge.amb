@@ -144,7 +144,7 @@ release GLO
 wait 200
 expect card 2
 # HOME held on: a shake of everything (the chord's, the pings', the bass's voices and the kit, the noise's character);
-# the page kept; HOME with SELECT turned is still the tempo
+# the page kept
 tap ENV
 wait 300
 expect view 1
