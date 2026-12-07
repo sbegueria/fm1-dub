@@ -10,7 +10,7 @@ keys as they are pressed, encoded with ffmpeg.
 Layouts: split (1920x1080: the panel on the left, the screen large on the right), panel (1920x1080: the
 panel alone), screen (1080x1080: the screen alone, 4x), vertical (1080x1920, a short: the screen large on top,
 the panel under it), center (1920x1080: the screen alone, 4x, in the middle, a faint glow around it; for the
-long listening videos). --captions FILE.tsv (seconds<TAB>text): a caption in the lower left, each for 8 s,
+long listening videos). FILM_THREADS=n: the encoder's threads (1.6.0). --captions FILE.tsv (seconds<TAB>text): a caption in the lower left, each for 8 s,
 fading in and out. FILM may be a named pipe (amb_host writing to it as it runs: nothing on disk). Each press of a button or key, and each turn of a knob, sends a short teal
 ripple out from it (in the panel framings). Needs Pillow, numpy and ffmpeg."""
 import argparse
@@ -312,6 +312,7 @@ def main():
     ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{W}x{H}", "-r", str(a.fps), "-i", "-"] + (["-i", a.wav] if audio else []) +
                           ["-c:v", "libx264", "-preset", a.preset, "-crf", str(a.crf), "-pix_fmt", "yuv420p"] +
+                          (["-threads", os.environ["FILM_THREADS"]] if os.environ.get("FILM_THREADS") else []) +
                           (["-c:a", "aac", "-b:a", "320k", "-shortest"] if audio else ["-an"]) +
                           ["-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
     angle = {e: 0.0 for e in range(NE)}

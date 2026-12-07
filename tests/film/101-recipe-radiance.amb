@@ -1,0 +1,496 @@
+# DUB-1 1.6.0's recipe short 101: Radiance III = Basic + ... (recipes_bchannel.py; REPORT-recipes-1.6.0.md, B-Channel).
+# The 1.6.0 host. A fresh 1.6.0 boots playing Basic; Basic chosen and back to its recipe off camera; film A the
+# moves, the card's burst off camera (checked against sets/b-channel.dub1's Radiance III), film B live.
+# ======================================================================== the setup, off camera ===
+wait 1500
+expect piece 0
+press GLO
+wait 1700
+release GLO
+wait 500
+expect view 0
+bar 4
+wav radiance-a.wav
+film radiance-a.film
+tlog tlog-a.txt
+at 0 Basic, as it comes: the title "Radiance III = Basic + ..."
+at 5.0 G Minor at 138, swung: HOME x2, the Key page: Swing 40 (58%)
+wait 800
+tap HOME
+wait 600
+tap HOME
+wait 600
+expect view 18
+turn K1 16 113
+wait 350
+expect par18 138
+expect view 18
+turn K2 2 700
+wait 350
+expect par19 7
+expect view 18
+turn K3 -2 700
+wait 350
+expect par20 5
+expect view 18
+turn K4 35 62
+wait 350
+expect par26 40
+at 17.8 Two stabs a bar: ENV: Density 2, Vary Hold
+wait 800
+tap ENV
+wait 600
+expect view 1
+turn K1 -1 700
+wait 350
+expect par28 2
+expect view 1
+turn K4 -52 48
+wait 350
+expect par133 -50
+at 25.7 Gm7 and EbM7, 16 bars each: EDIT: two chords, the rest Empty; Loop; ENV: Change 16 bars
+wait 800
+tap EDIT
+wait 600
+expect view 15
+turn K1 -8 45
+wait 250
+wait 200
+tapkey 2
+wait 600
+expect par64 7
+expect par72 2
+expect par80 2
+turn K1 1 200
+wait 250
+wait 120
+tapkey 10
+wait 600
+turn K2 -1 700
+wait 350
+turn K3 1 700
+wait 350
+expect par65 3
+expect par73 1
+expect par81 3
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par66 0
+expect par74 0
+expect par82 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par67 0
+expect par75 0
+expect par83 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par68 0
+expect par76 0
+expect par84 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par69 0
+expect par77 0
+expect par85 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par70 0
+expect par78 0
+expect par86 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par71 0
+expect par79 0
+expect par87 0
+expect view 15
+turn K4 1 700
+wait 350
+wait 300
+tap EDIT
+wait 600
+expect view 29
+turn K1 -1 700
+wait 350
+wait 300
+expect par88 4
+tap ENV
+wait 600
+expect view 1
+turn K3 -2 700
+wait 350
+expect par6 3
+at 48.4 The deep kit: SEQ: ALGORITHM Deep
+wait 800
+tap SEQ
+wait 600
+expect view 4
+turn ALGO 1 700
+wait 350
+expect par35 1
+at 53.5 No hats; the kick on four, two extras: SEQ x3: Level 0; Pattern: X...|X.x.|X...|X.x.
+wait 800
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+expect view 24
+turn K1 -40 57
+wait 350
+expect par114 0
+tap SEQ
+wait 600
+expect view 16
+tapkey w6
+wait 600
+key b0 down
+wait 600
+tapkey w0
+wait 600
+key b0 up
+wait 600
+key b0 down
+wait 600
+tapkey w4
+wait 600
+key b0 up
+wait 600
+key b0 down
+wait 600
+tapkey w8
+wait 600
+key b0 up
+wait 600
+key b0 down
+wait 600
+tapkey w12
+wait 600
+key b0 up
+wait 600
+tapkey w14
+wait 600
+expect par89 20817
+expect par94 4369
+turn K1 4 395
+wait 350
+wait 400
+tapkey w4
+wait 600
+tapkey w12
+wait 600
+expect par93 0
+expect par98 0
+turn K3 95 45
+wait 350
+expect par103 100
+turn K1 -3 520
+wait 350
+wait 400
+tapkey w3
+wait 600
+expect par90 0
+expect par95 0
+at 80.8 A loud, dark noise bed: SAVE: Density 0; SAVE again: Air 40; white 6 held: Level 90
+wait 800
+tap SAVE
+wait 600
+expect view 19
+turn K1 -56 46
+wait 350
+expect par107 0
+tap SAVE
+wait 600
+expect view 25
+turn K1 -26 77
+wait 350
+expect par108 40
+tap SEL
+wait 600
+expect view 17
+key w5 down
+wait 600
+turn K1 82 45
+wait 350
+wait 200
+key w5 up
+wait 600
+expect par29 90
+at 96.7 Almost no bass: LFO: Groove Drone; SEL, white 3 held: Level 30
+wait 800
+tap LFO
+wait 600
+expect view 3
+turn K1 -1 700
+wait 350
+expect par24 0
+tap SEL
+wait 600
+expect view 17
+key w2 down
+wait 600
+turn K1 -38 59
+wait 350
+wait 200
+key w2 up
+wait 600
+expect par2 30
+at 106.3 The big space: FX: Echo 65, Feedback 68, Reverb 78
+wait 800
+tap FX
+wait 600
+expect view 5
+turn K1 10 170
+wait 350
+expect par8 65
+expect view 5
+turn K3 6 270
+wait 350
+expect par11 68
+expect view 5
+turn K4 43 54
+wait 350
+expect par10 78
+at 117.0 No pump, narrow: SEL: Duck 0, Width 25
+wait 800
+tap SEL
+wait 600
+expect view 17
+turn K4 -50 50
+wait 350
+expect par30 0
+expect view 17
+turn K1 -15 120
+wait 350
+expect par119 25
+at 126.0 The pings out, the loop held: ARP: Density 0; HOME: Vary 5, Motion 3
+wait 800
+tap ARP
+wait 600
+expect view 2
+turn K1 -30 70
+wait 350
+expect par4 0
+tap HOME
+wait 600
+expect view 0
+turn K2 -45 53
+wait 350
+expect par5 5
+expect view 0
+turn K3 -9 186
+wait 350
+expect par15 3
+at 137.8 the moves done: hold
+at 140.3 film A ends: the card
+filmstop
+wait 1000
+wavstop
+tlogstop
+# ======================================================== the burst, behind the card (off camera) ===
+tap ARP
+wait 300
+expect view 2
+spin K2 -52
+wait 120
+expect par135 -50
+tap ENV
+wait 300
+tap ENV
+wait 300
+expect view 8
+spin K2 10
+wait 120
+expect par13 35
+tap ENV
+wait 300
+expect view 31
+spin K1 -10
+wait 120
+expect par139 -8
+expect view 31
+spin K3 -15
+wait 120
+expect par39 -40
+tap LFO
+wait 300
+expect view 3
+spin K2 -52
+wait 120
+expect par136 -50
+expect view 3
+spin K4 -20
+wait 120
+expect par25 0
+tap FX
+wait 300
+tap FX
+wait 300
+expect view 20
+spin K1 -20
+wait 120
+expect par117 5
+expect view 20
+spin K4 8
+wait 120
+expect par32 38
+tap HOME
+wait 300
+expect view 0
+spin K4 -5
+wait 120
+expect par165 45
+tap HOME
+wait 300
+expect view 27
+spin K1 -2
+wait 120
+expect par159 2
+expect view 27
+spin K2 -4
+wait 120
+expect par160 16
+expect view 27
+spin K3 -2
+wait 120
+expect par161 2
+expect view 27
+spin K4 -1
+wait 120
+expect par162 0
+tap SAVE
+wait 300
+expect view 19
+spin K2 -52
+wait 120
+expect par138 -50
+tap SEQ
+wait 300
+expect view 4
+spin K2 -8
+wait 120
+expect par7 0
+expect view 4
+spin K3 -52
+wait 120
+expect par137 -50
+tap SEQ
+wait 300
+expect view 11
+spin K2 17
+wait 120
+expect par49 15
+expect view 11
+spin K4 -11
+wait 120
+expect par126 10
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+expect view 16
+spin K4 1
+wait 120
+expect par105 1
+tap SEL
+wait 300
+expect view 17
+key w0 down
+wait 400
+spin K1 18
+wait 120
+wait 200
+key w0 up
+wait 300
+expect par0 70
+expect view 17
+key w0 down
+wait 400
+spin K2 20
+wait 120
+wait 200
+key w0 up
+wait 300
+expect par140 70
+expect view 17
+key w1 down
+wait 400
+spin K1 -30
+wait 120
+wait 200
+key w1 up
+wait 300
+expect par1 0
+expect view 17
+key w3 down
+wait 400
+spin K1 12
+wait 120
+wait 200
+key w3 up
+wait 300
+expect par153 62
+wait 300
+pardump 101-radiance-burst.txt
+# ========================================================== film B: live, the Arrangement page ===
+expect view 17
+expect mutes 0
+bar 93
+wav radiance-b.wav
+tlog tlog-b.txt
+bar 95 live: the Arrangement page (SEL)
+film radiance-b.film
+bar 95 CHORD THROW, 2 bars: black 1 held
+key b0 down
+bar 97 let go; WAIL held 4 bars: black 8; KNOB 4 its Echo up
+key b0 up
+wait 100
+key b7 down
+wait 400
+turn K4 25 120
+expect sirk3 75
+bar 99 and back
+turn K4 -25 120
+expect sirk3 50
+bar 101 let go; THE NOISE OUT: white 6 tapped
+key b7 up
+wait 100
+tapkey w5
+wait 300
+expect mutes 32
+bar 105 the noise back; FREEZE, 2 bars: white 14 held
+tapkey w5
+wait 300
+expect mutes 0
+key w13 down
+bar 107 let go: the end card
+key w13 up
+bar 109 film B ends
+filmstop
+wavstop
+tlogstop
+wait 300
+pardump 101-radiance-end.txt

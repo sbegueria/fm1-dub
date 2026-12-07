@@ -10,6 +10,8 @@
 #   SIGMA=10 (the blur, at 1080p: done at half size, SIGMA/2), the dim per stem (DIM_ripples=0.8 ..),
 #   ZOOM_ripples=1.4 (the ripples' rings mostly sit behind the screen: blown up, more of them show beside it)
 #   SHADOW=0.85 SHADOW_R=110 (the shadow: its alpha at the screen's edge, its reach in px)
+#   PIECE_RE='[A-Z][A-Z ]+' (1.6.0) the pattern of a song's name in its downbeat cue; names with digits or hyphens
+#   (MO7B, VERSE 1, Q-LOOP) need '[A-Z0-9][A-Z0-9 -]*'.  THREADS=n  the encoder's threads (default: ffmpeg's)
 set -e
 MAIN=$1; STEMS=$2; OUT=$3; CUES=${4:-$(dirname "$MAIN")/cues.txt}
 [ -f "$MAIN" ] && [ -d "$STEMS" ] && [ -n "$OUT" ] || { sed -n 2,12p "$0"; exit 1; }
@@ -26,7 +28,7 @@ echo "the main video: $NF frames"
 # the shadow, and the command (inputs and filter graph) from the downbeats
 "$PY" - "$TMP" "$CUES" "$STEMS" "$MAIN" "$OUT" "$BG" "$XF" "$SIGMA" "${SHADOW:-0.85}" "${SHADOW_R:-110}" \
     "${DIM_ripples:-0.8}" "${DIM_scope:-0.65}" "${DIM_spectrum:-0.45}" "${DIM_tape:-0.6}" "${ZOOM_ripples:-1.4}" "$NF" <<'EOF'
-import re, shlex, sys
+import os, re, shlex, sys
 import numpy as np
 from PIL import Image
 tmp, cues, stems, main, out, bg, xf, sigma, sa, sr, dr, ds, dp, dt, zr, nframes = sys.argv[1:17]
@@ -45,7 +47,7 @@ Image.fromarray(img).save(tmp + "/shadow.png")
 # the downbeats (each song's line, after the first's, less its lag: the chapters' times)
 D = []
 for line in open(cues, encoding="utf-8"):
-    m = re.match(r"@ (\d+):(\d+\.\d)\s+bar \d+\s+(\d) [A-Z][A-Z ]+:", line)
+    m = re.match(r"@ (\d+):(\d+\.\d)\s+bar \d+\s+(\d) (?:%s):" % os.environ.get("PIECE_RE", "[A-Z][A-Z ]+"), line)
     if m and int(m[3]) > 1:
         D.append(int(m[1]) * 60 + float(m[2]) - LAG)
 assert len(D) == len(bg) - 1, (D, bg)
@@ -99,6 +101,6 @@ cat "$TMP/graph"
 set --
 while IFS= read -r a; do set -- "$@" "$a"; done < "$TMP/args"
 ffmpeg -nostats -loglevel error -y "$@" -filter_complex_script "$TMP/graph" -map "[v]" -map 0:a \
-    -c:v libx264 -preset "${PRESET:-slow}" -crf "${CRF:-16}" -pix_fmt yuv420p -r 30 -c:a copy -movflags +faststart \
+    -c:v libx264 ${THREADS:+-threads $THREADS} -preset "${PRESET:-slow}" -crf "${CRF:-16}" -pix_fmt yuv420p -r 30 -c:a copy -movflags +faststart \
     ${DUR:+-t $DUR} "$OUT"
 ls -la "$OUT"

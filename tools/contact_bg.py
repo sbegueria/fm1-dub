@@ -3,15 +3,19 @@
 # background (the song's downbeat from the cue sheet), six frames from 3 s before to 3 s after; and one frame from
 # each song. Each frame 640x360 with its time under it.
 #   contact_bg.py VIDEO CUES OUTDIR [SONG_TIMES (s, comma-separated)]
-import re, subprocess, sys
+#   (1.6.0) PIECE_RE: the pattern of a song's name in its downbeat cue (tools/composite_bg.sh's); NAMES="A|B|.." the
+#   songs' names as shown (else the cue's, title-cased)
+import os, re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 video, cues, outd = sys.argv[1:4]
 F = ImageFont.truetype("assets/fonts/BarlowSemiCondensed-SemiBold.ttf", 24)
 S = []
 for line in open(cues, encoding="utf-8"):
-    m = re.match(r"@ (\d+):(\d+\.\d)\s+bar \d+\s+(\d) ([A-Z][A-Z ]+?):", line)
+    m = re.match(r"@ (\d+):(\d+\.\d)\s+bar \d+\s+(\d) (%s?):" % os.environ.get("PIECE_RE", "[A-Z][A-Z ]+"), line)
     if m:
-        S.append((max(int(m[1]) * 60 + float(m[2]) - 0.6, 0.0), int(m[3]), m[4].title()))   # (the downbeat: 0.6 s before its line)
+        NM = os.environ.get("NAMES", "").split("|")
+        S.append((max(int(m[1]) * 60 + float(m[2]) - 0.6, 0.0), int(m[3]),
+                  NM[int(m[3]) - 1] if len(NM) >= int(m[3]) and NM[0] else m[4].title()))   # (the downbeat: 0.6 s before its line)
 
 def grab(t):
     r = subprocess.run(["nice", "-n", "10", "ffmpeg", "-v", "error", "-ss", "%.3f" % t, "-i", video, "-frames:v", "1",

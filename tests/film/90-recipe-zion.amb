@@ -1,0 +1,527 @@
+# DUB-1 1.6.0's recipe short 90: Zion = Steppers + ... (make_recipes.py; REPORT-recipes-1.6.0.md, Uptown 1).
+# The host built with EN_VERSION "1.6.0". A fresh 1.6.0 boots playing Basic; Steppers chosen and back to its recipe
+# off camera; film A the moves, the card's burst off camera (checked against sets/uptown.dub1's Zion), film B live.
+# ======================================================================== the setup, off camera ===
+wait 1500
+turn PRESET 2 120
+wait 500
+expect piece 2
+press GLO
+wait 1700
+release GLO
+wait 500
+expect par18 126
+expect view 0
+bar 4
+wav zion-a.wav
+film zion-a.film
+tlog tlog-a.txt
+at 0 Steppers, as it comes: the title "Zion = Steppers + ..."
+at 5.0 Tempo 115, Minor, Swing 0: HOME x2, the Key page: the record's straight pulse
+wait 800
+tap HOME
+wait 600
+tap HOME
+wait 600
+expect view 18
+turn K1 -11 156
+wait 400
+expect par18 115
+turn K3 -2 700
+wait 400
+wait 200
+expect par20 5
+turn K4 -45 53
+wait 400
+expect par26 0
+at 16.9 And C#: one note more: a key tapped: D minor with its leading note
+wait 800
+tapkey 8
+wait 1500
+at 22.2 The skank on Keys: ENV: Density Skank, Vary Hold, ALGORITHM Keys
+wait 800
+tap ENV
+wait 600
+expect view 1
+turn K1 7 234
+wait 400
+expect par28 9
+turn K4 -52 48
+wait 400
+expect par133 -50
+turn ALGO 1 700
+wait 400
+wait 300
+expect par22 1
+at 32.9 A short chop, up front: ENV: Decay 19; SEL, white 1 held: Level 88
+wait 800
+tap ENV
+wait 600
+expect view 8
+turn K2 -6 270
+wait 400
+expect par13 19
+tap SEL
+wait 600
+expect view 17
+key w0 down
+wait 600
+turn K1 36 61
+wait 400
+wait 300
+key w0 up
+wait 600
+expect par0 88
+expect mutes 0
+at 44.0 One chord: D minor: EDIT: slot 1 D (Minor), Triad; the rest Empty; Loop; Walk Home
+wait 800
+tap EDIT
+wait 600
+expect view 15
+expect par72 0
+tapkey 9
+wait 600
+expect par72 2
+turn K3 -2 700
+wait 400
+wait 300
+expect par80 0
+turn K1 1 200
+wait 250
+turn K2 -10 45
+wait 250
+wait 120
+turn K1 1 200
+wait 250
+turn K2 -10 45
+wait 250
+wait 120
+turn K1 1 200
+wait 250
+turn K2 -10 45
+wait 250
+wait 120
+turn K1 1 200
+wait 250
+turn K2 -10 45
+wait 250
+wait 120
+turn K1 1 200
+wait 250
+turn K2 -10 45
+wait 250
+wait 120
+turn K1 1 200
+wait 250
+turn K2 -10 45
+wait 250
+wait 120
+turn K1 1 200
+wait 250
+turn K2 -10 45
+wait 250
+wait 120
+wait 200
+turn K4 1 700
+wait 400
+wait 300
+tap EDIT
+wait 600
+expect view 29
+turn K1 -1 700
+wait 400
+wait 300
+expect par64 2
+expect par72 2
+expect par80 0
+expect par65 0
+expect par71 0
+expect par79 0
+expect par88 4
+at 63.6 The riff: Zion: LFO: Groove Zion, Sub, Fifth 0, Vary Hold
+wait 800
+tap LFO
+wait 600
+expect view 3
+turn K1 6 270
+wait 400
+expect par24 8
+turn ALGO -1 700
+wait 400
+wait 300
+expect par34 0
+turn K4 -35 62
+wait 400
+expect par25 0
+turn K2 -52 48
+wait 400
+expect par136 -50
+at 76.9 The pings out: ARP: Density 0 (reggae has none)
+wait 800
+tap ARP
+wait 600
+expect view 2
+turn K1 -35 62
+wait 400
+expect par4 0
+at 83.9 Tight kit, the kick on 1: SEQ: kick x...|....|....|...., open hat off
+wait 800
+tap SEQ
+wait 600
+expect view 4
+turn ALGO -2 700
+wait 400
+wait 300
+expect par35 0
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+expect view 16
+tapkey w4
+wait 600
+tapkey w8
+wait 600
+tapkey w12
+wait 600
+expect par105 1
+expect par89 1
+turn K1 2 700
+wait 400
+wait 400
+tapkey w2
+wait 600
+tapkey w6
+wait 600
+tapkey w10
+wait 600
+tapkey w14
+wait 600
+expect par91 0
+at 98.6 The snare on 3: rim, clap: ....|....|X...|...., Punch; clap 100%
+wait 800
+turn K1 1 700
+wait 400
+wait 400
+key b0 down
+wait 600
+tapkey w8
+wait 600
+key b0 up
+wait 600
+turn ALGO 2 700
+wait 400
+wait 200
+expect par92 256
+expect par97 256
+turn K1 1 700
+wait 400
+wait 400
+tapkey w4
+wait 600
+tapkey w12
+wait 600
+key b0 down
+wait 600
+tapkey w8
+wait 600
+key b0 up
+wait 600
+turn ALGO 2 700
+wait 400
+wait 200
+turn K3 95 45
+wait 400
+wait 400
+expect par93 256
+expect par98 256
+expect par103 100
+expect par170 13824
+at 119.3 The echo: four repeats: FX: Echo 60, Feedback 65; dotted 8th (corchea con puntillo)
+wait 800
+tap FX
+wait 600
+expect view 5
+turn K1 10 170
+wait 400
+expect par8 60
+turn K3 15 120
+wait 400
+expect par11 65
+at 128.0 The arrangement moves: HOME: Vary 30, Motion 95, Drift 70
+wait 800
+tap HOME
+wait 600
+expect view 0
+turn K2 -28 73
+wait 400
+expect par5 30
+turn K3 87 45
+wait 400
+expect par15 95
+turn K4 35 62
+wait 400
+expect par165 70
+at 141.7 the moves done: hold
+at 144.2 film A ends: the card
+filmstop
+wait 1000
+wavstop
+tlogstop
+# ======================================================== the burst, behind the card (off camera) ===
+tap ARP
+wait 200
+expect view 2
+spin K2 -52
+tap OCT-
+wait 80
+tap OCT-
+wait 80
+tap OCT-
+wait 80
+tap OCT-
+wait 80
+tap OCT-
+wait 80
+tap OCT-
+wait 80
+tap OCT-
+wait 80
+expect par1 0
+expect par135 -50
+tap ENV
+wait 200
+expect view 1
+spin K2 -10
+wait 150
+expect par111 60
+tap ENV
+wait 200
+expect view 8
+spin K3 -5
+wait 150
+expect par37 -3
+tap ENV
+wait 200
+expect view 31
+spin K1 12
+wait 150
+expect par139 10
+tap FX
+wait 200
+expect view 5
+spin K4 -10
+wait 150
+expect par10 20
+tap FX
+wait 200
+spin K1 -20
+wait 150
+expect par117 10
+tap HOME
+wait 200
+tap HOME
+wait 200
+expect view 27
+spin K1 -3
+spin K2 -6
+spin K3 -3
+wait 150
+expect par159 1
+expect par160 14
+expect par161 1
+tap SAVE
+wait 200
+expect view 19
+turn ALGO 2 200
+wait 200
+expect par110 2
+spin K1 -42
+wait 150
+expect par107 20
+tap SAVE
+wait 200
+expect view 25
+spin K1 4
+spin K2 17
+spin K4 17
+wait 150
+expect par108 65
+expect par106 22
+expect par121 67
+tap SEQ
+wait 200
+expect view 4
+spin K2 -41
+spin K3 -17
+wait 150
+expect par7 0
+expect par137 -50
+tap OCT+
+wait 80
+tap OCT+
+wait 80
+tap OCT+
+wait 80
+tap OCT+
+wait 80
+tap OCT-
+wait 80
+expect par3 95
+tap SEQ
+wait 200
+expect view 11
+spin K1 -7
+spin K2 16
+spin K3 15
+spin K4 17
+wait 150
+expect par48 -5
+expect par49 14
+expect par50 13
+expect par126 31
+tap SEQ
+wait 200
+expect view 24
+spin K1 -20
+spin K3 -17
+wait 150
+expect par114 40
+expect par124 -15
+tap SEQ
+wait 200
+expect view 16
+spin K2 -17
+wait 150
+expect par104 33
+spin K1 -3
+wait 300
+tapkey w0
+wait 120
+tapkey w1
+wait 120
+tapkey w2
+wait 120
+tapkey w3
+wait 120
+tapkey w4
+wait 120
+tapkey w6
+wait 120
+tapkey w7
+wait 120
+tapkey w10
+wait 120
+tapkey w11
+wait 120
+tapkey w12
+wait 120
+tapkey w14
+wait 120
+tapkey w15
+wait 120
+expect par90 21589
+tap SEL
+wait 200
+expect view 17
+spin K1 7
+spin K4 -31
+wait 150
+expect par119 52
+expect par30 39
+key w0 down
+wait 300
+spin K2 15
+wait 200
+key w0 up
+wait 200
+key w2 down
+wait 300
+spin K1 -14
+wait 200
+key w2 up
+wait 200
+key w3 down
+wait 300
+spin K1 -35
+wait 200
+key w3 up
+wait 200
+key w4 down
+wait 300
+spin K2 -38
+spin K3 -20
+wait 200
+key w4 up
+wait 200
+key w5 down
+wait 300
+spin K1 25
+wait 200
+key w5 up
+wait 200
+expect mutes 0
+expect par140 65
+expect par2 66
+expect par153 15
+expect par146 12
+expect par147 30
+expect par29 30
+spin SELECT -3
+wait 300
+expect par226 -1
+wait 300
+pardump 90-zion-burst.txt
+# ========================================================== film B: live, the Arrangement page ===
+expect view 17
+expect mutes 0
+bar 89
+wav zion-b.wav
+tlog tlog-b.txt
+bar 90 live: the Arrangement page (SEL)
+film zion-b.film
+expect section 0
+bar 90 SKANK THROW, 2 bars: black 1 held
+key b0 down
+bar 92 let go on the bar line
+key b0 up
+bar 92 DROP, 2 bars: white 11 held
+key w10 down
+bar 94 let go on the downbeat
+key w10 up
+bar 94 HI-LO: black 10, a tap
+tapkey b9
+bar 95 THE SKANK OUT: white 1 tapped (the chord muted), back after 2 bars
+tapkey w0
+wait 300
+expect mutes 1
+bar 97 the skank back: white 1
+tapkey w0
+wait 300
+expect mutes 0
+bar 97 THE RIFF INTO THE ECHO: white 3 held, KNOB 2 (its Echo send) up
+key w2 down
+wait 300
+turn K2 60 45
+expect par144 60
+bar 98 and back to 0
+turn K2 -60 45
+expect par144 0
+key w2 up
+wait 200
+expect mutes 0
+bar 99 THE ECHO KEY, 2 bars: white 12 held
+key w11 down
+bar 101 let go
+key w11 up
+expect section 0
+bar 102 the end card
+bar 104 film B ends
+expect section 0
+filmstop
+wavstop
+tlogstop
+wait 300
+pardump 90-zion-end.txt

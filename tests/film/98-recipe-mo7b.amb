@@ -1,0 +1,553 @@
+# DUB-1 1.6.0's recipe short 98: Mo7b = Steppers + ... (recipes_bchannel.py; REPORT-recipes-1.6.0.md, B-Channel).
+# The 1.6.0 host. A fresh 1.6.0 boots playing Basic; Steppers chosen and back to its recipe off camera; film A the
+# moves, the card's burst off camera (checked against sets/b-channel.dub1's Mo7b), film B live.
+# ======================================================================== the setup, off camera ===
+wait 1500
+turn PRESET 2 120
+wait 500
+expect piece 2
+press GLO
+wait 1700
+release GLO
+wait 500
+expect view 0
+bar 4
+wav mo7b-a.wav
+film mo7b-a.film
+tlog tlog-a.txt
+at 0 Steppers, as it comes: the title "Mo7b = Steppers + ..."
+at 5.0 C# Major at 124, Swing 5: HOME x2, the Key page: nearly straight (51%)
+wait 800
+tap HOME
+wait 600
+tap HOME
+wait 600
+expect view 18
+turn K1 -2 700
+wait 350
+expect par18 124
+expect view 18
+turn K2 -1 700
+wait 350
+expect par19 1
+expect view 18
+turn K3 -1 700
+wait 350
+expect par20 0
+expect view 18
+turn K4 -40 57
+wait 350
+expect par26 5
+at 16.1 One stab a bar: ENV: Density 1, Vary Hold (the Saws stay)
+wait 800
+tap ENV
+wait 600
+expect view 1
+turn K1 -1 700
+wait 350
+expect par28 1
+expect view 1
+turn K4 -52 48
+wait 350
+expect par133 -50
+at 24.0 Two chords, 32 bars each: EDIT: C#M7, CM7, rest Empty; Loop, Home; ENV: Change 32
+wait 800
+tap EDIT
+wait 600
+expect view 15
+turn K1 -8 45
+wait 250
+wait 200
+tapkey 8
+wait 600
+expect par64 1
+expect par72 1
+expect par80 3
+turn K1 1 200
+wait 250
+wait 120
+tapkey 7
+wait 600
+turn K3 1 700
+wait 350
+expect par65 0
+expect par73 1
+expect par81 3
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par66 0
+expect par74 0
+expect par82 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par67 0
+expect par75 0
+expect par83 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par68 0
+expect par76 0
+expect par84 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par69 0
+expect par77 0
+expect par85 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par70 0
+expect par78 0
+expect par86 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par71 0
+expect par79 0
+expect par87 0
+expect view 15
+turn K4 1 700
+wait 350
+wait 300
+tap EDIT
+wait 600
+expect view 29
+turn K1 -1 700
+wait 350
+wait 300
+expect par88 4
+tap ENV
+wait 600
+expect view 1
+turn K3 -2 700
+wait 350
+expect par6 4
+at 45.6 A deep bass: LFO: Sub, Fifth 44, OCT+ once; LFO again: Octave -1
+wait 800
+tap LFO
+wait 600
+expect view 3
+turn ALGO -1 700
+wait 350
+expect par34 0
+expect view 3
+turn K4 9 186
+wait 350
+expect par25 44
+expect view 3
+tap OCT+
+wait 600
+expect par2 85
+tap LFO
+wait 600
+expect view 10
+turn K1 -1 700
+wait 350
+expect par23 -1
+at 54.9 The kick leaning on 1 and 3: Pattern: X...|x...|X...|x..., open hat off; Accent 100
+wait 800
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+expect view 16
+key b0 down
+wait 600
+tapkey w0
+wait 600
+key b0 up
+wait 600
+key b0 down
+wait 600
+tapkey w8
+wait 600
+key b0 up
+wait 600
+expect par89 4369
+expect par94 257
+turn K1 2 700
+wait 350
+wait 400
+tapkey w2
+wait 600
+tapkey w6
+wait 600
+tapkey w10
+wait 600
+tapkey w14
+wait 600
+expect par91 0
+expect par96 0
+expect view 16
+turn K2 50 50
+wait 350
+expect par104 100
+at 71.7 Closed hats on the offbeats: shaker ..x.|..x.|..x.|..x., Tight; SEL, white 5 held: Level 90
+wait 800
+expect view 16
+turn K1 -1 700
+wait 350
+wait 400
+tapkey w1
+wait 600
+tapkey w2
+wait 600
+tapkey w3
+wait 600
+tapkey w6
+wait 600
+tapkey w7
+wait 600
+tapkey w10
+wait 600
+tapkey w11
+wait 600
+tapkey w14
+wait 600
+tapkey w15
+wait 600
+expect par90 17476
+expect par95 0
+turn ALGO 3 520
+wait 350
+wait 300
+expect par170 8
+tap SEL
+wait 600
+expect view 17
+key w4 down
+wait 600
+turn K1 30 70
+wait 350
+wait 200
+key w4 up
+wait 600
+expect par114 90
+at 88.6 A softer, longer kick: SEQ again (Kick): Tune -2, Length +6, Punch -28
+wait 800
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+expect view 11
+turn K1 -4 395
+wait 350
+expect par48 -2
+expect view 11
+turn K2 8 207
+wait 350
+expect par49 6
+expect view 11
+turn K3 -30 70
+wait 350
+expect par50 -28
+at 99.6 The echo thrown wide: SEL: Width 100, Duck 8
+wait 800
+tap SEL
+wait 600
+expect view 17
+turn K1 55 47
+wait 350
+expect par119 100
+expect view 17
+turn K4 -62 45
+wait 350
+expect par30 8
+at 109.7 The pings out: ARP: Density 0
+wait 800
+tap ARP
+wait 600
+expect view 2
+turn K1 -35 62
+wait 350
+expect par4 0
+at 116.2 Still: HOME: Vary 5, Motion 3, Drift 30
+wait 800
+tap HOME
+wait 600
+expect view 0
+turn K2 -53 48
+wait 350
+expect par5 5
+expect view 0
+turn K3 -5 320
+wait 350
+expect par15 3
+expect view 0
+turn K4 -5 320
+wait 350
+expect par165 30
+at 127.0 the moves done: hold
+at 129.5 film A ends: the card
+filmstop
+wait 1000
+wavstop
+tlogstop
+# ======================================================== the burst, behind the card (off camera) ===
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+expect view 16
+spin K1 -1
+wait 120
+wait 400
+expect par89 4369
+expect par94 257
+expect par89 4369
+spin K1 1
+wait 120
+wait 400
+expect par90 17476
+expect par95 0
+expect par90 17476
+spin K1 1
+wait 120
+wait 400
+expect par91 0
+expect par96 0
+expect par91 0
+spin K1 1
+wait 120
+wait 400
+expect par92 0
+expect par97 0
+expect par92 0
+spin K1 1
+wait 120
+wait 400
+tapkey w4
+wait 120
+tapkey w12
+wait 120
+expect par93 0
+expect par98 0
+spin K3 95
+wait 120
+expect par103 100
+expect par93 0
+tap ARP
+wait 300
+expect view 2
+spin K2 -52
+wait 120
+expect par135 -50
+tap ENV
+wait 300
+expect view 1
+spin K2 -10
+wait 120
+expect par111 60
+tap ENV
+wait 300
+expect view 8
+spin K2 5
+wait 120
+expect par13 30
+tap ENV
+wait 300
+expect view 31
+spin K1 14
+wait 120
+expect par139 12
+expect view 31
+spin K2 18
+wait 120
+expect par38 16
+tap ENV
+wait 300
+tap ENV
+wait 300
+expect view 22
+spin K1 16
+wait 120
+expect par166 27
+tap LFO
+wait 300
+expect view 3
+spin K2 -52
+wait 120
+expect par136 -50
+tap FX
+wait 300
+expect view 5
+spin K1 5
+wait 120
+expect par8 55
+tap FX
+wait 300
+expect view 20
+spin K1 -20
+wait 120
+expect par117 10
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+spin K1 -3
+wait 120
+expect par159 1
+expect view 27
+spin K2 6
+wait 120
+expect par160 26
+expect view 27
+spin K3 -3
+wait 120
+expect par161 1
+tap SAVE
+wait 300
+expect view 19
+spin ALGO 1
+wait 120
+expect par110 1
+expect view 19
+spin K1 -62
+wait 120
+expect par107 0
+expect view 19
+spin K2 -52
+wait 120
+expect par138 -50
+tap SEQ
+wait 300
+expect view 4
+spin K2 -41
+wait 120
+expect par7 0
+expect view 4
+spin K3 -17
+wait 120
+expect par137 -50
+tap SEQ
+wait 300
+expect view 11
+spin K4 3
+wait 120
+expect par126 17
+tap SEQ
+wait 300
+expect view 24
+spin K2 12
+wait 120
+expect par51 10
+tap SEQ
+wait 300
+expect view 16
+spin K4 1
+wait 120
+expect par105 1
+tap SEL
+wait 300
+expect view 17
+key w0 down
+wait 400
+spin K1 13
+wait 120
+wait 200
+key w0 up
+wait 300
+expect par0 65
+expect view 17
+key w1 down
+wait 400
+spin K1 -35
+wait 120
+wait 200
+key w1 up
+wait 300
+expect par1 0
+expect view 17
+key w3 down
+wait 400
+spin K1 -2
+wait 120
+wait 200
+key w3 up
+wait 300
+expect par153 48
+expect view 17
+key w5 down
+wait 400
+spin K1 20
+wait 120
+wait 200
+key w5 up
+wait 300
+expect par29 25
+spin SELECT -3
+wait 300
+expect par226 -1
+wait 300
+pardump 98-mo7b-burst.txt
+# ========================================================== film B: live, the Arrangement page ===
+expect view 17
+expect mutes 0
+bar 82
+wav mo7b-b.wav
+tlog tlog-b.txt
+bar 84 live: the Arrangement page (SEL)
+film mo7b-b.film
+bar 84 CHORD THROW, 2 bars: black 1 held
+key b0 down
+bar 86 let go; THE BASS AND THE KICK SOLOED: black 3 and black 5
+key b0 up
+wait 100
+tapkey b2
+wait 100
+tapkey b4
+bar 88 the solos off; THE ECHO KEY with TIME x2, 2 bars: white 12, white 13
+tapkey b2
+wait 100
+tapkey b4
+wait 200
+expect mutes 0
+key w11 down
+key w12 down
+bar 90 let go; THE DJ FILTER opened over 3 bars: SELECT right
+key w11 up
+key w12 up
+wait 100
+turn SELECT 27 200
+expect filter 24
+bar 93 and back over 3 bars
+turn SELECT -27 205
+expect filter -1
+bar 96 the end card
+bar 98 film B ends
+filmstop
+wavstop
+tlogstop
+wait 300
+pardump 98-mo7b-end.txt

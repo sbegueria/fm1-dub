@@ -1,0 +1,218 @@
+# DUB-1 1.6.0's short 81: The skank (the shorts' recipe: make_takes.py; the host built with EN_VERSION "1.6.0", drumpitch at
+# the 1.6.0 release). A fresh 1.6.0 boots playing Basic; the piece set off camera; the film and the WAV from a bar line.
+# ---- Night Drive turned reggae dub, off camera (the release video's cut 3, its steps as they are there)
+wait 1500
+turn PRESET 5 120
+wait 500
+expect piece 5
+turn K3 -28 70
+expect par15 0
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 18
+turn K1 16 150
+turn K4 -13 100
+expect par18 136
+expect par26 0
+tap ARP
+wait 300
+press OCT-
+wait 60
+press OCT+
+wait 250
+release OCT+
+wait 20
+release OCT-
+wait 300
+expect mutes 2
+tap SEQ
+wait 300
+turn K1 3 450
+expect par116 -1
+wait 2200
+tap SEQ
+wait 250
+tap SEQ
+wait 250
+tap SEQ
+wait 300
+expect view 16
+key b0 down
+wait 200
+tapkey w8
+wait 200
+key b0 up
+wait 300
+expect par89 4369
+tapkey w0
+wait 230
+tapkey w4
+wait 230
+tapkey w12
+wait 230
+expect par89 256
+spin K1 1
+wait 300
+tapkey w3
+wait 150
+tapkey w7
+wait 150
+tapkey w11
+wait 150
+tapkey w15
+wait 150
+tapkey w0
+wait 150
+tapkey w2
+wait 150
+tapkey w4
+wait 150
+tapkey w6
+wait 150
+tapkey w8
+wait 150
+tapkey w10
+wait 150
+tapkey w12
+wait 150
+tapkey w14
+wait 150
+expect par90 21845
+spin K1 1
+wait 300
+tapkey w2
+wait 150
+tapkey w10
+wait 150
+expect par91 0
+spin K1 1
+wait 300
+key b0 down
+wait 200
+tapkey w8
+wait 200
+key b0 up
+wait 300
+expect par92 256
+spin K1 1
+wait 300
+tapkey w4
+wait 150
+tapkey w12
+wait 150
+expect par93 0
+spin K1 -4
+wait 300
+tap EDIT
+wait 300
+spin K4 1
+wait 200
+spin K1 -10
+tapkey 5
+wait 200
+spin K2 10
+spin K2 -4
+spin K3 -10
+wait 200
+spin K1 1
+tapkey 10
+wait 200
+spin K2 10
+spin K2 -4
+spin K3 -10
+wait 200
+spin K1 1
+spin K2 -10
+wait 100
+spin K1 1
+spin K2 -10
+wait 100
+spin K1 1
+spin K2 -10
+wait 100
+spin K1 1
+spin K2 -10
+wait 100
+spin K1 1
+spin K2 -10
+wait 100
+spin K1 1
+spin K2 -10
+wait 100
+expect par64 10
+expect par65 3
+expect par72 2
+expect par73 2
+expect par74 0
+expect par79 0
+tap ENV
+wait 300
+turn K3 -4 300
+expect par6 0
+tap OCT+
+wait 120
+tap OCT+
+wait 120
+tap OCT+
+wait 120
+tap OCT+
+wait 120
+tap OCT+
+wait 120
+tap OCT+
+wait 120
+expect par0 78
+tap ENV
+wait 300
+expect view 8
+tap LFO
+wait 300
+expect view 3
+turn K1 7 320
+expect par24 8
+tap OCT+
+wait 150
+tap OCT+
+wait 300
+expect par2 78
+tap SEL
+wait 300
+turn K4 -20 100
+expect par30 30
+turn K1 -35 70
+expect par119 50
+tap FX
+wait 300
+turn K2 -2 500
+expect par9 1
+tap HOME
+wait 300
+expect view 0
+tap ENV
+wait 300
+expect view 1
+bar 40 FILM: 81-short-skank starts
+wav 81-short-skank.wav
+film 81-short-skank.film
+tlog tlog.txt
+bar 41 the chord as Night Drive plays it: two stabs a bar, long
+bar 44 KNOB 1: Density past 6, the figures, to Skank: ....|x...|....|x...
+turn K1 7 320
+expect par28 9
+bar 50 ENV: the Chord voice; KNOB 2: Decay 40 -> 10: the chop
+tap ENV
+wait 300
+expect view 8
+turn K2 -30 70
+expect par13 10
+bar 53 the skank: Bbm, Ebm, the chop on 2 and 4
+bar 59 HOME: the Form page
+tap HOME
+wait 300
+bar 62 the end labels
+bar 65 the end
+filmstop
+wavstop
+tlogstop

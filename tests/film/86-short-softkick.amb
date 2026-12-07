@@ -1,0 +1,35 @@
+# DUB-1 1.6.0's short 86: The soft dub kick (the shorts' recipe: make_takes.py; the host built with EN_VERSION "1.6.0", drumpitch at
+# the 1.6.0 release). A fresh 1.6.0 boots playing Basic; the piece set off camera; the film and the WAV from a bar line.
+# ---- Basic, as it boots
+wait 1500
+tap SEL
+wait 300
+expect view 17
+bar 8 FILM: 86-short-softkick starts
+wav 86-short-softkick.wav
+film 86-short-softkick.film
+tlog tlog.txt
+bar 9 SEL: the kick soloed (black 5 tapped): Basic's kick, its click
+tapkey b4
+bar 13 SEQ, SEQ: the Kick page; KNOB 3: Punch 0 -> past -50, the Soft zone: -80 (about 30 ms)
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+expect view 11
+turn K3 -82 60
+expect par50 -80
+bar 17 KNOB 2: Length -8: the soft dub kick, swelling in, no click
+turn K2 -10 150
+expect par49 -8
+bar 23 SEL: the solo off (black 5): everything back, with the soft kick
+tap SEL
+wait 300
+expect view 17
+tapkey b4
+bar 24 the whole
+bar 29 the end labels
+bar 32 the end
+filmstop
+wavstop
+tlogstop

@@ -51,12 +51,12 @@ into DUB-1.
 up: the update keeps its pieces), DUB-1 1.5 or later with its full version (and whether it's a test build or the
 release) and a link to the Sets page to back it up first, or another firmware.
 
-**Or from the command line:** download `dub-1.6.0.fwsc` from the
+**Or from the command line:** download `dub-1.6.1.fwsc` from the
 [releases](https://github.com/sbegueria/fm1-dub/releases), install Python 3 with
 `pip3 install mido python-rtmidi`, and run, in a checkout of the source:
 
 ```
-python3 tools/fm1_install.py dub-1.6.0.fwsc
+python3 tools/fm1_install.py dub-1.6.1.fwsc
 ```
 
 (More in [DUB-1's command-line tools](https://github.com/sbegueria/fm1-dub/blob/main/docs/TOOLS.md).)
@@ -95,7 +95,7 @@ puts the stock firmware back. To go back to an older DUB-1, install its `.fwsc` 
 **FM-1s with the newer flash chip** (the UC25HQ80, on units sold since autumn 2026): DUB-1 saves on
 them from 1.4.4. On 1.4.3 they showed "NOT SAVED · FLASH ERROR" and refused another install over
 DUB-1. To get such a unit off 1.4.3, use [M-Flasher](https://github.com/jvitkauskas/m-flasher):
-`download-mode`, then `firmware dub-1.6.0.fwsc` (it backs up first and keeps the bootloader).
+`download-mode`, then `firmware dub-1.6.1.fwsc` (it backs up first and keeps the bootloader).
 
 > Installing other firmware is at your own risk. If the FM-1 ever won't start, see
 > [Recovering an FM-1 that won't start](#recovering-an-fm-1-that-won-t-start).
@@ -963,6 +963,9 @@ these (rhythms in sixteen semicorcheas (16ths), a beat between bars `|`, `x` a h
 - **The bass:** the Bass page's Groove on a riff, **Nile**, **Zion** or **Satta** (see [LFO: Bass](#lfo-bass)),
   Density 100, Gate as it is (the notes short, as the records' are); the bass Vary on Hold for no octave notes.
   Nile and Satta rest on the one: `....|x...|x.x.|....` and `....|...x|.x.x|.x..`.
+- **The pings out:** they are dub techno's, not reggae's. Mute them (on the Pings page OCT− and OCT+ together,
+  or white 2 on the Arrangement page), or bring their level down to a faint touch. A mute stays when you change
+  piece; the level, stored with the piece, doesn't.
 - **The space:** Echo time **1/8.** (a corchea con puntillo (dotted 8th), the records' echo at their tempo),
   Feedback up for three or four repeats; the throws, mutes and sirens on the Arrangement page and PERFORM do the
   dub by hand.
@@ -1146,6 +1149,9 @@ The lane under it is the layer's, as on its page.
   the record's. It's a balance: what leaves one side goes to the other, the mono sum keeps the noise (about 1.3 dB
   lower at the sides, so the swing doesn't jump out). The LFO page's path shows L and R at its ends; the noise's
   echo and plate stay where they were. Back on another Target, the noise returns to the middle.
+  **How far it swings is also the Noise voice's Width** (1.6.1): at Width 50 the reach above; below 50 less, and at
+  Width 0 none (the noise stays in the middle); above 50 more, and at 100 the sides on every round (its shape kept).
+  In 1.6.0 only a Width glide did this; the Width knob alone left the swing as it was.
 
 ![The Noise LFO page, ALGORITHM turned: the big ring, DESTINATION over it, Air in it, What the LFO moves under it; TO AIR on the rule](img/screen-noise-lfo-dest.png "The Noise LFO page: the Destination")
 
@@ -1211,18 +1217,16 @@ Target first brings the old one home, then moves the new one.
 ![The Noise glide page on Width, Rise, Amount 100, half way through a song's main: the noise's Width from 10 at the main's start to 100 at its end, NOW 55](img/screen-noise-glide-width.png "The Noise glide on Width")
 
 **Width, the noise from the middle out** (the user's: "from mid to sides, the soundscape's amplitude changing
-gradually"). Width moves the Noise voice page's Width (how far its rings spread, the third to the left and the fifth
-to the right) and, when the Noise LFO's Target is Pan, how far its ping-pong reaches, together, as one spread: at
-Width 0 the noise sits in the middle and the ping-pong stops; at the piece's own Width the ping-pong is the Noise
-LFO page's own; at Width 100 it reaches the sides on every round (its shape kept: a smooth swing stays smooth,
-never squarer). In between it scales in a straight line. The glide moves the rest of the noise too, which the
-Width knob alone doesn't: past the piece's own Width the hiss (the Air) splits into two, a left one and a right one
-that are no longer alike, and the dry clicks scatter further out, so even a noise without hits (Density 0, the hiss
-alone) opens out clearly; below the piece's own they gather in, and at Width 0 the whole noise is in the middle.
-The ping-pong's middle drift (the wander, Wave below 100) is never widened. Rise: the noise and its ping-pong open
-out across the piece; Fall: they gather into the middle. The noise stays as loud in each ear (within a dB) and
-balanced: what leaves one side goes to the other, never to one side only (in mono, the hiss is about 3 dB lower at
-Width 100, as two separate noises are).
+gradually"). The glide turns the Noise voice page's Width knob for you: the noise sounds exactly as it would with
+the knob at that value (see [the Noise voice](#save-noise)'s Width: its spread, and, when the Noise LFO's
+Target is Pan, how far its ping-pong reaches). So a Rise from Width 0 starts with the noise in one point in the
+middle, dry, and opens it out to two separate noises left and right at 100, the ping-pong reaching the sides on
+every round; a Fall from 100 gathers it back into the middle. Amount and Span set how far and how fast, as for every
+glide (a Rise from the piece's own Width, say 66, goes from 66 to 100: start lower for the whole way). The noise's
+place stays balanced, never on one side only, and about as loud throughout (within 2 dB; in mono the hiss is about
+3 dB lower at Width 100, as two separate noises are). The ping-pong's middle drift (the wander, Wave below 100) is
+never widened. (1.6.0's glide moved the noise only around the piece's own Width, so from a Width 0 it started
+already spread; 1.6.1 fixed it.)
 
 ![The Noise glide page on Wander: TO TONE, TARGET Tone, AMOUNT 40, DIRECTION Wander, PERIOD 16 bars; the picture: three Periods across, the band from -40 to +40, the way it went bright, where it's going dim, NOW +2](img/screen-noise-glide-wander.png "The Noise glide on Wander")
 
@@ -1306,7 +1310,7 @@ it.
 | Bass voice | **Octave**: −1, 0, +1 | **Shape**: up, towards a square; down, towards a pure sine | **Gate**: how long each note holds, against its groove's (Drone's to the whole bar at +50) | **Glide**: how long it slides to the next note, ~1 ms to ~250 ms |
 | Kick | **Tune**: semitones from the key's note, −12 to +12 | **Length**: how long it booms | **Punch**: the kick's start pitch and its click; left of −50, **Soft**: the kick swells in over 1 to 40 ms, no click | **Rumble**: a dark roar under the kick, none at 0 |
 | Hats (SEQ a third time) | **Level**: against the kick | **Tone**: dark to bright | **Length**: how long they ring | — |
-| Noise voice | **Air**: the hiss under it | **Tone**: the rings darker or brighter | **Decay**: how long each hit rings | **Width**: the rings mono to wide |
+| Noise voice | **Air**: the hiss under it | **Tone**: the rings darker or brighter | **Decay**: how long each hit rings | **Width**: the whole noise, mono and dry (0) to two noises, left and right (100); the Pan ping-pong's reach |
 
 The chord's Decay is the voice's length times its own: an Organ or a Pad rings longer than Saws at
 the same Decay. Each stab opens the filter and closes it again, bright at the strike and darker
@@ -1566,8 +1570,16 @@ SAVE again, the **Noise voice**: Air runs from nothing at 0; Tone is around the 
 - **Tone:** the band-pass, the rings darker (about 250 Hz) or brighter (up to about 2 kHz). The
   arrangement's sweep moves it too.
 - **Decay:** how long each hit rings on the chord, from a knock (about 70 ms) to a hum (over a second).
-- **Width:** the rings mono (0) to wide (100): the third further left, the fifth further right; 50
-  as the pieces have it. (From the Noise space page, gone in 1.4.0's channel strips.)
+- **Width:** the whole noise, from one point in the middle (0) to two separate noises, left and right (100); 50
+  as the pieces have it, and as every Width sounded before 1.6.1. Below 50 the rings, the hiss and the clicks
+  gather into the middle and the noise's share of the plate and the echo gets smaller (at 0 about a quarter: the
+  plate itself is always wide, so a mono noise has to be a drier one); at 0 the noise is mono and dry. Above 50
+  the rings spread (the third left, the fifth right, and the root on each side rung apart), the hiss splits into a
+  left one and a right one that aren't alike, the clicks and Dust's bursts land further out; at 100 the two sides
+  have almost nothing in common. Every character answers, Dust too (it has no rings). With the Noise LFO on Pan,
+  Width also sets how far the ping-pong swings: none at 0, the LFO page's own at 50, the sides at 100. (Until
+  1.6.0 the knob only spread the rings, so Dust didn't change and Width 0 wasn't mono. From the Noise space page,
+  gone in 1.4.0's channel strips.)
 - The **level** is on OCT− / OCT+, as the layers' are, 5 a press; both together mute the noise, its
   level kept.
 - **ALGORITHM:** (here and on the Noise page; on the Noise LFO page it is the LFO's Destination) the noise's character, the same machine set otherwise: **Vinyl** (the default: the
@@ -2237,13 +2249,13 @@ The defaults are Basic's; each piece has its own.
 | Noise voice | Air | 0–100 (the hiss: none – the loudest) | the piece's |
 | Noise voice | Tone | −50 – +50 | 0 |
 | Noise voice | Decay | 0–100 (about 70 ms – over a second) | 50 |
-| Noise voice | Width | 0–100 (50: as the pieces have it) | 50 |
+| Noise voice | Width | 0–100 (0 mono and dry, 50 as the pieces have it, 100 two noises; the Pan ping-pong's reach) | 50 |
 | Noise pages | Character (ALGORITHM) | Vinyl, Tape, Dust, Room, Machine | Vinyl |
 | Noise LFO | Drift | Still, −49 – 0 – +50 (on Drift: none – as Drift – twice) | +5 |
 | Noise LFO | Wave | 0–100 (0 the wander alone, 50 half each, 100 the wave alone, a sine) | 56 |
 | Noise LFO | Rate | 1/4, 1/2 (a negra's or a blanca's round), 1, 2, 4, 8, 16, 32 bars | 4 bars |
 | Noise LFO | Target | Filter (on the whole noise, closing up to 3.5 octaves), Tone, Air, Pan (left and right) | Filter |
-| Noise glide | Target | Filter (the Noise strip's), Tone, Air, Level, Width (its spread, and the Pan ping-pong's reach) | Filter |
+| Noise glide | Target | Filter (the Noise strip's), Tone, Air, Level, Width (the Noise voice's: its spread, and the Pan ping-pong's reach) | Filter |
 | Noise glide | Amount | 0–100 (how much of the way to the knob's end by the Span's end: none – all of it; Wander: how far either way, in the knob's steps) | 0 |
 | Noise glide | Direction | Fall, Rise (Song and Set only), Wander (Endless too) | Fall |
 | Noise glide | Span / Period | Main, To end (the main and the outro), 1st half, 2nd half (of the main); Wander: 8, 16, 32, 64 bars | Main / 8 bars |

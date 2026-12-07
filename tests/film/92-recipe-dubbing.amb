@@ -1,0 +1,625 @@
+# DUB-1 1.6.0's recipe short 92: Keep Dubbing = Steppers + ... (recipes_uptown.py; REPORT-recipes-1.6.0.md, Uptown).
+# The 1.6.0 host. A fresh 1.6.0 boots playing Basic; Steppers chosen and back to its recipe off camera; film A the
+# moves, the card's burst off camera (checked against sets/uptown.dub1's Keep Dubbing), film B live.
+# ======================================================================== the setup, off camera ===
+wait 1500
+turn PRESET 2 120
+wait 500
+expect piece 2
+press GLO
+wait 1700
+release GLO
+wait 500
+expect par18 126
+expect view 0
+bar 4
+wav dubbing-a.wav
+film dubbing-a.film
+tlog tlog-a.txt
+at 0 Steppers, as it comes: the title "Keep Dubbing = Steppers + ..."
+at 5.0 A Minor at 136, Swing 20: HOME x2, the Key page: faster; a light shuffle (54%)
+wait 800
+tap HOME
+wait 600
+tap HOME
+wait 600
+expect view 18
+turn K1 10 170
+wait 400
+expect par18 136
+expect view 18
+turn K2 7 234
+wait 400
+expect par19 9
+expect view 18
+turn K3 -2 700
+wait 400
+expect par20 5
+expect view 18
+turn K4 -25 80
+wait 400
+expect par26 20
+at 18.3 The skank on Keys: ENV: Density Skank, Vary Hold, ALGORITHM Keys
+wait 800
+tap ENV
+wait 600
+expect view 1
+turn K1 7 234
+wait 400
+expect par28 9
+expect view 1
+turn K4 -52 48
+wait 400
+expect par133 -50
+expect view 1
+turn ALGO 1 700
+wait 400
+expect par22 1
+at 28.7 Four chords: Am Dm G Am: EDIT: slots 1-4, 5-8 Empty; Loop, Home; ENV: Change 4 bars
+wait 800
+tap EDIT
+wait 600
+expect view 15
+turn K1 -8 45
+wait 250
+wait 200
+tapkey 4
+wait 600
+turn K3 -2 700
+wait 400
+expect par64 9
+expect par72 2
+expect par80 0
+turn K1 1 200
+wait 250
+wait 120
+tapkey 9
+wait 600
+turn K2 1 700
+wait 400
+turn K3 -3 520
+wait 400
+expect par65 2
+expect par73 2
+expect par81 0
+turn K1 1 200
+wait 250
+wait 120
+tapkey 2
+wait 600
+turn K2 -1 700
+wait 400
+turn K3 -2 700
+wait 400
+expect par66 7
+expect par74 1
+expect par82 0
+turn K1 1 200
+wait 250
+wait 120
+tapkey 4
+wait 600
+turn K3 -2 700
+wait 400
+expect par67 9
+expect par75 2
+expect par83 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par68 0
+expect par76 0
+expect par84 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par69 0
+expect par77 0
+expect par85 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par70 0
+expect par78 0
+expect par86 0
+turn K1 1 200
+wait 250
+wait 120
+turn K2 -10 45
+wait 250
+wait 120
+expect par71 0
+expect par79 0
+expect par87 0
+expect view 15
+turn K4 1 700
+wait 400
+wait 300
+tap EDIT
+wait 600
+expect view 29
+turn K1 -1 700
+wait 400
+wait 300
+expect par88 4
+tap ENV
+wait 600
+expect view 1
+turn K3 -5 320
+wait 400
+expect par6 1
+at 59.1 The bass: Quadrant, short: LFO: Quadrant, Fifth 40, Sub, Vary Hold; Gate -35
+wait 800
+tap LFO
+wait 600
+expect view 3
+turn K1 3 520
+wait 400
+expect par24 5
+expect view 3
+turn K4 5 320
+wait 400
+expect par25 40
+expect view 3
+turn ALGO -1 700
+wait 400
+expect par34 0
+expect view 3
+turn K2 -52 48
+wait 400
+expect par136 -50
+tap LFO
+wait 600
+expect view 10
+turn K3 -37 60
+wait 400
+expect par46 -35
+at 74.7 The pings out: ARP: Density 0 (reggae has none)
+wait 800
+tap ARP
+wait 600
+expect view 2
+turn K1 -35 62
+wait 400
+expect par4 0
+at 81.7 The deep kit: SEQ: ALGORITHM Deep
+wait 800
+tap SEQ
+wait 600
+expect view 4
+turn ALGO -1 700
+wait 400
+expect par35 1
+at 87.2 The one drop; a kick on 1 at times: Pattern: x...|....|X...|....; step 1 at 33%
+wait 800
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+tap SEQ
+wait 600
+expect view 16
+tapkey w4
+wait 600
+key b0 down
+wait 600
+tapkey w8
+wait 600
+key b0 up
+wait 600
+tapkey w12
+wait 600
+expect par89 257
+expect par94 256
+key w0 down
+wait 600
+turn K3 3 520
+wait 400
+wait 200
+key w0 up
+wait 600
+expect par171 96
+turn K1 2 700
+wait 400
+wait 400
+tapkey w2
+wait 600
+tapkey w6
+wait 600
+tapkey w10
+wait 600
+tapkey w14
+wait 600
+expect par91 0
+expect par96 0
+at 103.8 The snare on 3: rim, clap: ....|....|X...|...., Tight; clap 100%
+wait 800
+expect view 16
+turn K1 1 700
+wait 400
+wait 400
+key b0 down
+wait 600
+tapkey w8
+wait 600
+key b0 up
+wait 600
+expect par92 256
+expect par97 256
+turn ALGO 4 395
+wait 400
+wait 300
+expect par170 512
+turn K1 1 700
+wait 400
+wait 400
+tapkey w4
+wait 600
+key b0 down
+wait 600
+tapkey w8
+wait 600
+key b0 up
+wait 600
+tapkey w12
+wait 600
+expect par93 256
+expect par98 256
+turn K3 95 45
+wait 400
+expect par103 100
+turn ALGO 4 395
+wait 400
+wait 300
+expect par170 4608
+at 124.6 No pump: SEL: Duck 5 (the records don't pump)
+wait 800
+tap SEL
+wait 600
+expect view 17
+turn K4 -65 45
+wait 400
+expect par30 5
+at 132.3 King Tubby's arrangement: HOME: Vary 30, Motion 90, Drift 65
+wait 800
+tap HOME
+wait 600
+expect view 0
+turn K2 -28 73
+wait 400
+expect par5 30
+expect view 0
+turn K3 82 45
+wait 400
+expect par15 90
+expect view 0
+turn K4 30 70
+wait 400
+expect par165 65
+at 145.7 the moves done: hold
+at 148.2 film A ends: the card
+filmstop
+wait 1000
+wavstop
+tlogstop
+# ======================================================== the burst, behind the card (off camera) ===
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+expect view 16
+spin K1 -4
+wait 120
+wait 400
+expect par89 257
+expect par94 256
+spin K1 1
+wait 120
+wait 400
+tapkey w0
+wait 120
+tapkey w1
+wait 120
+tapkey w3
+wait 120
+tapkey w4
+wait 120
+tapkey w7
+wait 120
+tapkey w11
+wait 120
+tapkey w12
+wait 120
+tapkey w15
+wait 120
+expect par90 4113
+expect par95 0
+spin K1 1
+wait 120
+wait 400
+expect par91 0
+expect par96 0
+spin K1 1
+wait 120
+wait 400
+expect par92 256
+expect par97 256
+spin K1 1
+wait 120
+wait 400
+expect par93 256
+expect par98 256
+tap ARP
+wait 300
+expect view 2
+spin K2 -52
+wait 120
+expect par135 -50
+tap ENV
+wait 300
+expect view 1
+spin K2 -15
+wait 120
+expect par111 55
+tap ENV
+wait 300
+expect view 8
+spin K2 -11
+wait 120
+expect par13 14
+tap ENV
+wait 300
+expect view 31
+spin K1 12
+wait 120
+expect par139 10
+tap FX
+wait 300
+expect view 5
+spin K1 5
+wait 120
+expect par8 55
+expect view 5
+spin K3 -5
+wait 120
+expect par11 45
+expect view 5
+spin K4 -10
+wait 120
+expect par10 20
+tap FX
+wait 300
+expect view 20
+spin K1 -20
+wait 120
+expect par117 10
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+spin K1 -3
+wait 120
+expect par159 1
+expect view 27
+spin K2 -6
+wait 120
+expect par160 14
+expect view 27
+spin K3 -3
+wait 120
+expect par161 1
+tap SAVE
+wait 300
+expect view 19
+spin K1 -52
+wait 120
+expect par107 10
+expect view 19
+spin K2 -52
+wait 120
+expect par138 -50
+tap SAVE
+wait 300
+expect view 25
+spin K1 -1
+wait 120
+expect par108 60
+expect view 25
+spin K3 50
+wait 120
+expect par120 100
+expect view 25
+spin K4 22
+wait 120
+expect par121 72
+tap SEQ
+wait 300
+expect view 4
+spin K2 -41
+wait 120
+expect par7 0
+expect view 4
+spin K3 -17
+wait 120
+expect par137 -50
+expect view 4
+tap OCT+
+wait 80
+tap OCT+
+wait 80
+tap OCT+
+wait 80
+tap OCT+
+wait 80
+tap OCT-
+wait 80
+expect par3 95
+tap SEQ
+wait 300
+tap SEQ
+wait 300
+expect view 24
+spin K1 35
+wait 120
+expect par114 95
+tap SEQ
+wait 300
+expect view 16
+spin K2 10
+wait 120
+expect par104 60
+expect view 16
+spin K4 1
+wait 120
+expect par105 1
+tap SEL
+wait 300
+expect view 17
+spin K1 -5
+wait 120
+expect par119 40
+expect view 17
+key w0 down
+wait 400
+spin K1 36
+wait 120
+wait 200
+key w0 up
+wait 300
+expect par0 88
+expect view 17
+key w0 down
+wait 400
+spin K2 10
+wait 120
+wait 200
+key w0 up
+wait 300
+expect par140 60
+expect view 17
+key w1 down
+wait 400
+spin K1 -35
+wait 120
+wait 200
+key w1 up
+wait 300
+expect par1 0
+expect view 17
+key w2 down
+wait 400
+spin K1 -6
+wait 120
+wait 200
+key w2 up
+wait 300
+expect par2 74
+expect view 17
+key w3 down
+wait 400
+spin K1 -20
+wait 120
+wait 200
+key w3 up
+wait 300
+expect par153 30
+expect view 17
+key w4 down
+wait 400
+spin K2 -38
+wait 120
+wait 200
+key w4 up
+wait 300
+expect par146 12
+expect view 17
+key w4 down
+wait 400
+spin K3 -20
+wait 120
+wait 200
+key w4 up
+wait 300
+expect par147 30
+expect view 17
+key w5 down
+wait 400
+spin K1 25
+wait 120
+wait 200
+key w5 up
+wait 300
+expect par29 30
+wait 300
+pardump 92-dubbing-burst.txt
+# ========================================================== film B: live, the Arrangement page ===
+expect view 17
+expect mutes 0
+bar 113
+wav dubbing-b.wav
+tlog tlog-b.txt
+bar 115 live: the Arrangement page (SEL)
+film dubbing-b.film
+bar 115 SKANK THROW, 1 bar: black 1 held
+key b0 down
+bar 116 let go; DROP, 2 bars: white 11 held
+key b0 up
+wait 100
+key w10 down
+bar 118 let go; THE SKANK OUT: white 1 tapped
+key w10 up
+wait 200
+tapkey w0
+wait 300
+expect mutes 1
+bar 120 the skank back; THE BASS SOLOED: black 3 tapped
+tapkey w0
+wait 300
+expect mutes 0
+tapkey b2
+bar 122 the solo off; TIME x2, 2 bars: white 13 held
+tapkey b2
+wait 300
+expect mutes 0
+key w12 down
+bar 123 and the ECHO key joining: white 12 held
+key w11 down
+bar 124 let go of both; THE SNARE INTO THE ECHO: white 5 held, KNOB 2 up
+key w12 up
+key w11 up
+wait 200
+key w4 down
+wait 300
+turn K2 36 45
+expect par146 48
+bar 125 and back down
+turn K2 -36 45
+expect par146 12
+wait 200
+key w4 up
+wait 200
+expect mutes 0
+bar 126 TAPE STOP: white 15 held, the last bar
+key w14 down
+bar 127 let go: the end card
+key w14 up
+bar 129 film B ends
+filmstop
+wavstop
+tlogstop
+wait 300
+pardump 92-dubbing-end.txt

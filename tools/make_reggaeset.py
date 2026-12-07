@@ -183,8 +183,9 @@ PIECES = [
     # bars; the bass D2 (F#1-G2) on x...|..x.|....|x... (G2 E2 D2 F#1, two bars), 157 ms; a long echo (1533 ms, nearly
     # a bar), two audible repeats; a little swing (24% triplet); the most cut-up mix measured, 17.8 changes a minute,
     # the drums out 3.9 times a minute
-    # (Tempo 143 now that it goes to 160; the bass Sync, x..x|..x.|x..x|..x., whose 1, 4, 7 and 9 are the record's
-    # 71, 38, 55 and 44%; the echo a bar; Motion and Drift the set's most, Throws 80)
+    # (Tempo 143 now that it goes to 160; the bass Sync, x...|...x|..x.|.... (the firmware's 0x0481; corrected
+    # 2026-12-05 from x..x|..x.|x..x|..x., which is Roller); the record's bass on 1, 4, 7 and 9 at 71, 38, 55 and 44%;
+    # the echo a bar; Motion and Drift the set's most, Throws 80)
     dict(name="Voodoo Curse", base=2, key=("D", "Major"), chords=[("D", "Major", "Triad"), ("G", "Major", "Triad")],
          lanes=dict(Kick="x...|....|X...|....", Shaker="....|x...|....|x...", Rim="....|....|X...|....",
                     Clap="....|....|X...|....",

@@ -240,7 +240,7 @@ stems() {
 echo "== pass 2: the picture, through a pipe"
 rm -f "$WORK/p2/$N.film"
 mkfifo "$WORK/p2/$N.film"
-nice -n 19 "$PY" tools/film.py "$WORK/p2/$N.film" - "$WORK/video.mp4" --layout center --captions "$WORK/captions.tsv" \
+FILM_THREADS=2 nice -n 19 "$PY" tools/film.py "$WORK/p2/$N.film" - "$WORK/video.mp4" --layout center --captions "$WORK/captions.tsv" \
     --crf 16 --preset slow &
 FP=$!
 nice -n 19 build/host/amb_host "$SCRIPT" "$WORK/p2" > "$WORK/cues2.log" || true

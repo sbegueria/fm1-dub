@@ -1,0 +1,236 @@
+# DUB-1 1.6.0's short 87: A glide (the shorts' recipe: make_takes.py; the host built with EN_VERSION "1.6.0", drumpitch at
+# the 1.6.0 release). A fresh 1.6.0 boots playing Basic; the piece set off camera; the film and the WAV from a bar line.
+# ---- Haze, off camera (v2, the owner: room for the stabs and the noise, the glides exaggerated): Song mode, Intro 8,
+# Main 32 (its least), Outro 8 bars; Tempo 116 -> 128 (the glides' 16 bars in 30 s); the pings muted; the bass 15 down
+# (58 -> 43), the drums 10 down (55 -> 45); the chord 30 up (45 -> 75); the Chord glide: Level, Fall, Amount 100, the
+# main's first half; the noise (v3) Tape, louder than Haze's Dust (ALGORITHM on the Noise page), from near silence
+# (Crackle 20 -> 10), its glide on Level, Rise, Amount 100, the first half (its Width, tried first in v2, made no
+# measurable difference to the noise's stereo here); (v4) the noise's Density 0: no hits, no Tape clicks; (v5, the
+# owner: the stabs heard, with punch) the chord on Keys (Pad before), Attack 0, Decay 80 -> 12, Density 1 -> 4 stabs a
+# bar, Throws 70 -> 20, level 100 (OCT+ x11); its strip's Echo and Plate 50 -> 15; Feedback 70 -> 45; then played
+# from its intro
+wait 1500
+turn PRESET 7 120
+wait 500
+expect piece 7
+tap PLAY
+wait 500
+expect playing 0
+tap GLO
+wait 300
+tap GLO
+wait 300
+expect view 28
+spin K1 1
+wait 300
+expect par158 1
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect view 27
+spin K1 -10
+spin K1 1
+spin K2 -80
+spin K3 -10
+spin K3 1
+wait 300
+expect par159 1
+expect par160 4
+expect par161 1
+tap HOME
+wait 300
+expect view 18
+spin K1 12
+wait 300
+expect par18 128
+tap ARP
+wait 300
+expect view 2
+press OCT-
+wait 60
+press OCT+
+wait 250
+release OCT+
+wait 20
+release OCT-
+wait 300
+expect mutes 2
+tap LFO
+wait 300
+expect view 3
+tap OCT-
+wait 150
+tap OCT-
+wait 150
+tap OCT-
+wait 150
+expect par2 43
+tap SEQ
+wait 300
+expect view 4
+tap OCT-
+wait 150
+tap OCT-
+wait 150
+expect par3 45
+tap ENV
+wait 300
+expect view 1
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+tap OCT+
+wait 150
+expect par0 100
+spin K1 3
+spin K2 -50
+wait 300
+expect par28 4
+expect par111 20
+turn ALGO -2 300
+wait 500
+expect par22 1
+tap ENV
+wait 300
+expect view 8
+spin K2 -68
+wait 300
+expect par13 12
+expect par36 0
+tap FX
+wait 300
+expect view 5
+spin K3 -25
+wait 300
+expect par11 45
+tap SEL
+wait 300
+expect view 17
+key w0 down
+wait 300
+spin K2 -35
+spin K3 -35
+wait 300
+key w0 up
+wait 300
+expect par140 15
+expect par141 15
+expect mutes 2
+tap SAVE
+wait 300
+expect view 19
+turn ALGO -1 300
+wait 500
+expect par110 1
+spin K1 -100
+wait 300
+expect par107 0
+tap OCT-
+wait 150
+tap OCT-
+wait 150
+expect par29 10
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 300
+expect view 33
+spin K1 4
+spin K2 100
+spin K3 -2
+spin K4 -3
+spin K4 2
+wait 300
+expect par227 4
+expect par228 100
+expect par229 0
+expect par230 2
+tap SAVE
+wait 250
+tap SAVE
+wait 250
+tap SAVE
+wait 250
+tap SAVE
+wait 300
+expect view 34
+spin K1 3
+spin K2 100
+spin K3 -2
+spin K3 1
+spin K4 -3
+spin K4 2
+wait 300
+expect par231 3
+expect par232 100
+expect par233 1
+expect par234 2
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 250
+tap ENV
+wait 300
+expect view 33
+tap PLAY
+wait 300
+expect playing 1
+expect song 1
+bar 7 FILM: 87-short-glide starts
+wav 87-short-glide.wav
+film 87-short-glide.film
+tlog tlog.txt
+bar 8 the main: the Chord glide: Level, Fall: the stabs to ghosts over the main's first half
+wait 300
+expect song 2
+bar 16 SAVE x4: the Noise glide: Level, Rise: the tape hiss coming up from near silence
+tap SAVE
+wait 250
+tap SAVE
+wait 250
+tap SAVE
+wait 250
+tap SAVE
+wait 300
+expect view 34
+bar 21 HOME: the Form page
+tap HOME
+wait 300
+bar 24 the glides at their end: the stabs ghosts, the noise up (the main's second half holds them)
+bar 25 the end labels
+bar 28 the end
+filmstop
+wavstop
+tlogstop

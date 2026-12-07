@@ -1118,7 +1118,9 @@ int main(void)
                            "%.1f; the ping-pong's reach bar 2 %.2f, 31 %.2f; the balance at most %+.2f; the level %+.1f "
                            "dB at the end\n", (double)q[0], (double)q[1], (double)q[2], (double)q[3], (double)q[4],
                            (double)bp[1], (double)bp[30], (double)bal, (double)(lv[4] - lv[0]));
-                    CHECK(mono && q[4] > q[0] + 10.0f && bp[1] < 0.5f && bp[30] > 0.95f && bal < 0.2f &&
+                    /* (1.6.1: the reach from the Width as heard alone, the page's own at 50: at bar 31, Width ~97, 0.94 of the
+                     * way; before, anchored at the piece's own 10, 0.97) */
+                    CHECK(mono && q[4] > q[0] + 10.0f && bp[1] < 0.5f && bp[30] > 0.9f && bal < 0.2f &&
                           fabsf(lv[3] - lv[0]) < 2.0f, "Width, Rise: from the middle out, the ping-pong to the sides, "
                           "balanced, as loud (%.1f -> %.1f dB; reach %.2f -> %.2f; balance %.2f; %+.1f dB)", (double)q[0],
                           (double)q[4], (double)bp[1], (double)bp[30], (double)bal, (double)(lv[3] - lv[0]));

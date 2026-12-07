@@ -6219,9 +6219,9 @@ static float cr_lp, cr_lp2, cr_hp, cr_cl, cr_cr, cr_fl, cr_fr, cr_cc = 0.3f, cr_
 static float cr_dv[CR_ND] = {1.0f, 1.0f, 1.0f, 1.0f}, cr_dt[CR_ND] = {1.0f, 1.0f, 1.0f, 1.0f};
 static const float CR_DRANGE[CR_ND] = {0.66f, 0.7f, 2.0f, 0.5f};   /* (octaves of each drift's span) */
 #define NZ_L 280                                /* a comb's line, at the quarter rate (E1: 269 samples) */
-static int16_t nz_buf[3 * NZ_L];
+static int16_t nz_buf[4 * NZ_L];               /* (the root, the third, the fifth; 1.6.1: the right's root, past 50) */
 static int nz_w, nz_ph;
-static float nz_D[3] = {200.0f, 160.0f, 133.0f}, nz_lp[3], nz_acc, nz_b[4], nz_p[2], nz_c[2];
+static float nz_D[3] = {200.0f, 160.0f, 133.0f}, nz_lp[4], nz_acc, nz_b[4], nz_p[2], nz_c[2];
 static uint32_t nz_pat;                         /* this phrase's hits, 32 sixteenths (two bars) */
 static uint8_t nz_vel[32];
 static float nz_pv = 1.0f;                      /* (format 32) Density's last hit, faded in: its level (1: whole) */
@@ -6447,12 +6447,15 @@ EN_COLD static void noise_step(int s)
 }
 static float nzl_s[4];                           /* (the strip's Low cut's state: the rings', the clicks') */
 static float nzf_s[2];                           /* (the noise's LFO filter's state: the rings', l and r) */
+static float nz_accr;                            /* (1.6.1) the right's own strike, past 50 (render_crackle) */
+static uint8_t nz_r3;                            /* (its comb, the fourth, running: past 50) */
 static inline float svf_lp(const float *c, float *s, float x, float *bp);
-/* (1.6.0, format 41, the user's: "from mid to sides, the soundscape's amplitude changing gradually") a glide on the
- * noise's Width moves its ping-pong's reach with it: the swing's furthest (k, as heard lately: nz_ppk) scaled from none
- * at Width 0, through the piece's own at its Width, to the sides at 100, in a straight line either side; so the pan's
- * multiplier, the piece's Width w0 and the Width as heard w. The swing's shape kept (a sine stays a sine); past the
- * piece's own only as far as the sides */
+/* (1.6.0, format 41, the user's: "from mid to sides, the soundscape's amplitude changing gradually") the noise's Width
+ * moves its ping-pong's reach with it: the swing's furthest (k, as heard lately: nz_ppk) scaled from none at Width 0,
+ * through the page's own at w0, to the sides at 100, in a straight line either side; so the pan's multiplier, w the
+ * Width as heard. The swing's shape kept (a sine stays a sine); past the page's own only as far as the sides. (1.6.1:
+ * w0 is 50 always, the Width as heard the knob's and its glide's together: before, a glide's alone, around the piece's
+ * own Width) */
 static float nz_ppk;                             /* (the ping-pong's furthest lately, either way: a slow follower) */
 EN_COLD static float nz_wreach(float w0, float w, float k)
 {
@@ -6462,58 +6465,45 @@ EN_COLD static float nz_wreach(float w0, float w, float k)
         return 1.0f;
     return (k + (1.0f - k) * (w - w0) / fm_maxf(100.0f - w0, 1.0f)) / k;
 }
-/* (beta4) the second hiss, for a Width glide past the piece's own: its own noise through the same Air filters (the
- * chunk's lpc), into the left and, turned over, the right (L = a h + b h2, R = hr (a h - b h2): two noises, not one
- * spread and delayed, so nothing phasey), and the plate as the first's. g its level (b x the Air's), d
- * the duck's. In the flash: it runs only while the glide widens */
+/* (beta4) the second hiss, for a Width past 50 (1.6.1: the knob's or its glide's; before, a glide's past the piece's
+ * own): its own noise through the same Air filters (the chunk's lpc), into the left and, turned over, the right
+ * (L = a h + b h2, R = hr (a h - b h2): two noises, not one spread and delayed, so nothing phasey), and the plate as
+ * the first's (the plate mono in, wide out: the two hisses' share of it as one hiss's). Its state; render_crackle
+ * runs it (1.6.1: in its loop, with the right's own strike; nz_hiss2 before) */
 static float h2_lp, h2_lp2, h2_hp;
 static uint32_t h2_n = 0x2545F491u;
-EN_COLD static void nz_hiss2(uint32_t n, float lpc, float g, float hr, float d)
+/* (beta4; 1.6.1, the noise's Width fixed) the Width's numbers for the whole noise (render_crackle's wk), from the
+ * Width as heard wd (the knob's, and its glide's when one runs), 50 as 1.6.0 had every Width (so not called at 50):
+ * k[0] the way past 50 to 100 (0..1), k[1] and k[2] the dry clicks' spread and its start (0.4 and 0.3 at 50:
+ * 0.3..0.7; 0..1 at 100; none at 0, in the middle), k[3] the hiss's right (0.9 at 50, 1 at 0: the same both sides),
+ * k[4] the second hiss's share and k[5] the first's (their powers summing to 1: at 100 two noises, nothing alike),
+ * k[6] the noise's sends under 50 (the plate's and the echo's, x0.25 at 0: the plate is one for every part, mono in,
+ * wide out, so the noise's share of it can't be narrowed, only lessened; at 0 the noise dry and in the middle, x1
+ * from 50 up) */
+EN_COLD static void nz_wset(float wd, float *k)
 {
-    uint32_t j, cn = h2_n;
-    float lp1 = h2_lp, lp2 = h2_lp2, hp1 = h2_hp;
-    const float gl = g * d, gr = hr * g * d;
-    for (j = 0; j < n; j++) {
-        float h;
-        cn = cn * 1664525u + 1013904223u;
-        lp1 += lpc * ((float)(int32_t)cn * (1.0f / 2147483648.0f) - lp1);
-        lp2 += lpc * (lp1 - lp2);
-        hp1 += 0.15f * (lp2 - hp1);
-        h = lp2 - hp1;
-        crl[j] += gl * h;
-        crr[j] -= gr * h;
-        rsend[j] += h * g * 0.4f;
-    }
-    h2_n = cn, h2_lp = fm_flush(lp1), h2_lp2 = fm_flush(lp2), h2_hp = fm_flush(hp1);
-}
-/* (beta4) the Width glide's numbers for the rest of the noise (render_crackle's wk), from the piece's Width w0 and the
- * Width as heard wd: k[0] the way past the piece's own to 100 (0..1), k[1] and k[2] the dry clicks' spread and its
- * start (0.4 and 0.3 as ever: 0.3..0.7; to 0..1 at 100; none at 0), k[3] the hiss's right (0.9 as ever, 1 at 0: the
- * same both sides), k[4] the second hiss's share and k[5] the first's (their powers summing to 1) */
-EN_COLD static void nz_wset(float w0, float wd, float *k)
-{
-    const float ws = wd > w0 ? (wd - w0) / fm_maxf(100.0f - w0, 1.0f) : 0.0f,
-                wc = wd < w0 && w0 > 0.0f ? wd / w0 : 1.0f;
+    const float ws = wd > 50.0f ? (wd - 50.0f) * 0.02f : 0.0f, wc = wd < 50.0f ? wd * 0.02f : 1.0f;
     k[0] = ws;
     k[1] = 0.4f * wc * (1.0f + 1.5f * ws);
     k[2] = 0.5f - 0.5f * k[1];
     k[3] = 1.0f - 0.1f * wc;
     k[4] = fm_sqrtf(0.5f * ws);
     k[5] = fm_sqrtf(1.0f - 0.5f * ws);
+    k[6] = 0.25f + 0.75f * wc;
 }
 /* (format 40, 41; beta4, the user's) the noise's place now, -1..1: the wave's ping-pong (NL_PAN of its share of the
- * reach, the sides at 1), the wander a little drift of its middle (NL_PANW at most); with a Width glide (gw), the
- * ping-pong's reach with the Width (nz_wreach: none at 0, the page's own at the piece's Width, the sides at 100), the
- * middle's drift gathered in under the piece's own Width, never widened. At Wave 100 as before 1.6.0-beta5. The
+ * reach, the sides at 1), the wander a little drift of its middle (NL_PANW at most); the ping-pong's reach with the
+ * Width as heard wd (nz_wreach: none at 0, the page's own at 50, the sides at 100; 1.6.1: the knob's too, not a
+ * glide's alone), the middle's drift gathered in under 50, never widened. At Wave 100 as before 1.6.0-beta5. The
  * ping-pong's furthest followed (nz_ppk), the drift's lean not taken for a swing */
-EN_COLD static float nz_place(float gw, float w0, float wd)
+EN_COLD static float nz_place(float wd)
 {
     const int pan = par[P_NLDEST] == EN_NLD_PAN;
     const float pw = pan ? fm_clampf(NL_PAN * lfo_nwv, -1.0f, 1.0f) : 0.0f,
                 pd = pan ? NL_PANW * fm_clampf(lfo_nwd, -1.0f, 1.0f) : 0.0f,
                 p0 = fm_clampf(pw + pd, -1.0f, 1.0f),
-                p1 = gw != 0.0f && p0 != 0.0f ? fm_clampf(pw * nz_wreach(w0, wd, nz_ppk) + pd * (wd < w0 ? wd / w0 : 1.0f),
-                                                          -1.0f, 1.0f) : p0;
+                p1 = wd != 50.0f && p0 != 0.0f ? fm_clampf(pw * nz_wreach(50.0f, wd, nz_ppk) +
+                                                           pd * (wd < 50.0f ? wd * 0.02f : 1.0f), -1.0f, 1.0f) : p0;
     nz_ppk = fm_maxf(fm_fabsf(pw), nz_ppk * 0.9995f);   /* (-8% a second: held across a round at 1/4, 1/2) */
     return p1;
 }
@@ -6530,6 +6520,7 @@ static void render_crackle(uint32_t n)
     if (g <= 0.0f) {
         for (j = 0; j < n; j++)
             crl[j] = crr[j] = 0.0f;
+        nz_r3 = 0;                               /* (1.6.1: the right's root comb off, started afresh) */
         return;
     }
     {   /* (1.4.0, the user's: the noise LFO's Destination) its Tone or its Air moved, within their knobs' ranges, a
@@ -6620,23 +6611,46 @@ static void render_crackle(uint32_t n)
                     wd = gw != 0.0f ? fm_clampf(w0 + gw, 0.0f, 100.0f) : w0,
                     wv = wd * 0.02f, wa = 0.6f + 0.25f * wv, wb = 0.6f - 0.25f * wv,
                     wm = (float)mac[EN_MAC_DUB] * (1.0f / 50.0f), nw = fm_exp2f(-wm),
-                    np = (float)par[P_NPLATE] * 0.02f * fm_exp2f(wm) * mx_p[5], ne = (float)par[P_NECHO] * 0.02f * fm_exp2f(wm) * (1.0f + 3.0f * song_nthr) * mx_e[5];
-        /* (beta4, the user's: "Width much less noticeable than Level, Tone or Air") a Width glide moves the whole
-         * noise, not only its rings: past the piece's own Width (ws, 0..1 of the way to 100) the hiss turns to two,
-         * the left's and the right's apart (a second hiss of its own, nz_hiss2: at 100 nothing alike; each side as
-         * loud, the hiss's mono sum 3 dB lower, as any two noises), the dry clicks scatter to the very sides; under it (wc, 1..0) the clicks and the hiss gather into the
-         * middle, at 0 the noise mono. Without the glide, or at the piece's own Width, as ever (0.3, 0.4, 0.9) */
-        float wk[6] = {0.0f, 0.4f, 0.3f, 0.9f, 0.0f, 1.0f};   /* (ws, the clicks' spread and start, the hiss's right,
-                                                  * the second hiss's share, the first's) */
+                    np1 = (float)par[P_NPLATE] * 0.02f * fm_exp2f(wm) * mx_p[5], ne1 = (float)par[P_NECHO] * 0.02f * fm_exp2f(wm) * (1.0f + 3.0f * song_nthr) * mx_e[5];
+        /* (beta4, the user's: "Width much less noticeable than Level, Tone or Air"; 1.6.1, the owner's: one Width,
+         * the knob's moved by its glide, wd) the Width moves the whole noise, not only its rings: past 50 (ws, 0..1 of
+         * the way to 100) the hiss turns to two, the left's and the right's apart (a second hiss of its own, h2:
+         * at 100 nothing alike; each side as loud, the hiss's mono sum 3 dB lower, as any two noises), the dry clicks
+         * scatter to the very sides, the root rings on each side apart (the right's own comb) and Dust's bursts too;
+         * under it (wc, 1..0) the clicks and the hiss gather into the middle, the sends lessen (the plate's wide
+         * return), at 0 the noise mono and dry. At 50 as 1.6.0 had every Width (0.3, 0.4, 0.9). Before 1.6.1 only a
+         * glide did this, around the piece's own Width; the knob alone spread the rings */
+        float wk[7] = {0.0f, 0.4f, 0.3f, 0.9f, 0.0f, 1.0f, 1.0f};   /* (ws, the clicks' spread and start, the hiss's
+                                                  * right, the second hiss's share, the first's, the sends under 50) */
         const float gh0 = gh;
         int ph = nz_ph, w = nz_w;
-        if (gw != 0.0f)
-            nz_wset(w0, wd, wk);
-        const float ws = wk[0], kr = wk[1], kc = wk[2], hr = wk[3], hb = wk[4];
+        if (wd != 50.0f)                         /* (1.6.1: the Width as heard, the knob's and a glide's; 50 as 1.6.0's
+                                                  * every Width, to the bit) */
+            nz_wset(wd, wk);
+        const float ws = wk[0], kr = wk[1], kc = wk[2], hr = wk[3], hb = wk[4], np = np1 * wk[6], ne = ne1 * wk[6],
+                    ghs = gh * wk[5] * wk[6];    /* (the hiss into the plate: x1 at 50 and up, to the bit) */
+        /* (1.6.1) past 50 the right's own root: a fourth comb on the root's tuning, struck by the right's own
+         * noise (the burst's and Tape's hiss: the second hiss, h2), kq of the first's and ks of its own (their powers
+         * summing to 1), so at 100 the root rings twice, left and right, nothing alike; Dust's dry bursts the same
+         * (no rings: the right's burst its own). The rest of what strikes the combs (the clicks) the same both
+         * sides. Started from the root comb's state (a copy: no step), run only past 50 */
+        const float ks = fm_sqrtf(ws), kq1 = fm_sqrtf(1.0f - ws) - 1.0f, g2l = hb * gh0 * dn, g2r = hr * g2l,
+                    g2p = hb * gh0 * wk[6] * 0.4f;
+        uint32_t c2 = h2_n;
+        float q1 = h2_lp, q2 = h2_lp2, q3 = h2_hp, accr = nz_accr;
+        if (ws > 0.0f && !nz_r3) {
+            for (i = 0; i < NZ_L; i++)
+                nz_buf[3 * NZ_L + i] = nz_buf[i];
+            nz_lp[3] = nz_lp[0], accr = acc, nz_r3 = 1;
+        }
+        const int r3 = nz_r3;
+        /* (back to 50 or under: the right's root and burst eased back into the left's over this chunk, then off) */
+        const float fdd = r3 && ws <= 0.0f ? 4.0f / (float)n : 0.0f;
+        float fd = 1.0f;
         gh *= wk[5];
 #define CRU() (cn = cn * 1664525u + 1013904223u, (float)(cn >> 8) * (1.0f / 16777216.0f))
         for (j = 0; j < n; j++) {
-            float wn, h, x, l, r, f;
+            float wn, h, h2, e0, x, l, r, f;
             cn = cn * 1664525u + 1013904223u;
             wn = (float)(int32_t)cn * (1.0f / 2147483648.0f);
             lp1 += lpc * (wn - lp1);             /* the Air */
@@ -6671,17 +6685,31 @@ static void render_crackle(uint32_t n)
             }
             cl *= 0.55f;
             cr *= 0.55f;
-            x = wn * ex + h * sw + 0.3f * (fl + fr);   /* what rings the combs: the hit's burst (no crack), the hiss
-                                                         * (Tape), the clicks */
+            e0 = wn * ex + h * sw;
+            x = e0 + 0.3f * (fl + fr);           /* what rings the combs: the hit's burst (no crack), the hiss (Tape),
+                                                  * the clicks */
+            h2 = 0.0f;
+            if (r3) {                            /* (past 50: the second hiss, and the right's own strike) */
+                float w2;
+                c2 = c2 * 1664525u + 1013904223u;
+                w2 = (float)(int32_t)c2 * (1.0f / 2147483648.0f);
+                q1 += lpc * (w2 - q1);
+                q2 += lpc * (q1 - q2);
+                q3 += 0.15f * (q2 - q3);
+                h2 = q2 - q3;
+                accr += x + kq1 * e0 + ks * (w2 * ex + h2 * sw);
+            }
             ck = 0.0f;
             ex *= exd;
             acc += x;
             if (++ph >= 4) {                     /* the combs and the band-pass, a quarter of the time */
-                float y[3], o[3], m, sl, sr2;
+                float y[3], o[3], m, mr, o3 = 0.0f, sl, sr2;
                 int q;
                 ph = 0;
                 m = acc * 0.25f;
                 acc = 0.0f;
+                mr = accr * 0.25f;               /* (the right's, past 50) */
+                accr = 0.0f;
                 if (dry >= 1.0f || rest)         /* (Dust: no resonance, the combs not run; shedding, rings quiet) */
                     o[0] = o[1] = o[2] = 0.0f;
                 else
@@ -6699,11 +6727,33 @@ static void render_crackle(uint32_t n)
                     y[q] = m + o[q];
                     nz_buf[q * NZ_L + w] = s16(y[q]);
                 }
+                if (r3 && dry < 1.0f && !rest) {   /* (past 50: the right's root, its own comb) */
+                    float d = nz_D[0], rd = (float)w - d, a, fb;
+                    int i0, i1;
+                    int16_t *cb = nz_buf + 3 * NZ_L;
+                    if (rd < 0.0f)
+                        rd += (float)NZ_L;
+                    i0 = (int)rd;
+                    i1 = i0 + 1 < NZ_L ? i0 + 1 : 0;
+                    a = rd - (float)i0;
+                    fb = ((float)cb[i0] + a * (float)(cb[i1] - cb[i0])) * (1.0f / 12000.0f);
+                    nz_lp[3] += lpk * (fb - nz_lp[3]);
+                    o3 = cg * nz_lp[3];
+                    cb[w] = s16(mr + o3);
+                }
                 if (++w >= NZ_L)
                     w = 0;
                 sl = o[0] + wa * o[1] + wb * o[2] + dry * m;   /* (the root in the middle, the third left, the fifth
                                                                   * right: Width) */
-                sr2 = o[0] + wb * o[1] + wa * o[2] + dry * m;
+                if (r3) {                        /* (past 50: the right's root and Dust's burst its own) */
+                    if (fdd > 0.0f) {
+                        fd = fm_maxf(fd - fdd, 0.0f);
+                        o3 = o[0] + fd * (o3 - o[0]);
+                        mr = m + fd * (mr - m);
+                    }
+                    sr2 = o3 + wb * o[1] + wa * o[2] + dry * mr;
+                } else
+                    sr2 = o[0] + wb * o[1] + wa * o[2] + dry * m;
                 b1 += bf * (sl - b0 - 0.9f * b1);    /* (Chamberlin band-passes, Q ~1.1: b1 the band, b0 the low) */
                 b0 += bf * b1;
                 b3 += bf * (sr2 - b2 - 0.9f * b3);
@@ -6723,7 +6773,7 @@ static void render_crackle(uint32_t n)
             l = (pl + (ql - pl) * f) * dnr;
             r = (pr + (qr - pr) * f) * dnr;
             esend[j] += (l + r) * (0.15f * ne + 0.8f * st_throw);   /* (a little into the echo, Echo; a throw, more) */
-            rsend[j] += (l + r) * 0.3f * np + h * gh * 0.4f;   /* (the plate, Plate) */
+            rsend[j] += (l + r) * 0.3f * np + h * ghs * 0.4f;   /* (the plate, Plate) */
             l *= 0.75f * nw;                     /* (the dry -2.5 dB, less into the plate than before: further back,
                                                   * its breathing heard, not smoothed into the plate's wash; PERFORM's
                                                   * Wet: the dry down as it turns up) */
@@ -6740,12 +6790,19 @@ static void render_crackle(uint32_t n)
                 l += (h * gh + vg * fl) * dn;
                 r += (hr * h * gh + vg * fr) * dn;
             }
+            if (r3) {                         /* (past 50: the second hiss, the left's and, turned over, the
+                                                  * right's: nz_hiss2's, here) */
+                l += g2l * h2;
+                r -= g2r * h2;
+                rsend[j] += h2 * g2p;
+            }
             crl[j] = l;
             crr[j] = r;
         }
 #undef CRU
-        if (hb > 0.0f)
-            nz_hiss2(n, lpc, hb * gh0, hr, dn);
+        h2_n = c2, h2_lp = fm_flush(q1), h2_lp2 = fm_flush(q2), h2_hp = fm_flush(q3), nz_accr = accr;
+        if (fdd > 0.0f)
+            nz_r3 = 0;
         if (par[P_NLDEST] == EN_NLD_PAN || nz_pan != 0.0f) {   /* (1.6.0, format 40, the user's: Quadrant Dub I's noise
                                                   * panned left and right, a round a negra) the LFO and the drift on the
                                                   * noise's place: NL_PAN of the reach either way, the sides at 1 (past
@@ -6754,7 +6811,7 @@ static void render_crackle(uint32_t n)
                                                   * a little lower at the sides (-1.4 dB: the noise much alike left and
                                                   * right); glided across the chunk. Back to the middle when another
                                                   * target is chosen */
-            const float p1 = nz_place(gw, w0, wd), dp = (p1 - nz_pan) / (float)n,
+            const float p1 = nz_place(wd), dp = (p1 - nz_pan) / (float)n,
                         kd = 0.15f * (1.0f - ws);   /* (the sides' dip: none once the glide has made the two sides
                                                   * apart, nothing alike left to jump out) */
             float pp = nz_pan;

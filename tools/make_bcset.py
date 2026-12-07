@@ -14,6 +14,8 @@ and tools/make_sets.sh (ONLY=bc) to make sets/b-channel.dub1 from (build/design/
                                         (the user's tuning, 2026-12-01: the B-Channel set as stored on the FM-1 after
                                         tuning, from a backup holding it, dub1-backup-20261201-0946.dub1, taken whole
                                         as the WORK; the drafts below are where it started)
+  tools/make_bcset.py --retune [WORK]   (1.6.1, the owner's beta1 test, 2026-12-07: RETUNE's values into the WORK, in
+                                        place; --tuned applies them too)
 
 The values are the parameters' own (firmware/src/dsp/amb.h, en_param_info: the names `pardump` writes); a comment says
 what the knob shows. Rhythms beat-separated, x a hit, X an accent. Needs build/host/amb_host (host/build_host.sh).
@@ -35,6 +37,10 @@ P_DSTEP0 = 171                                   # (the drum steps' 55 words: 11
                                                  # 11 (16d + s))
 TRANS_MIX = 2                                    # (EN_TRANS_NAME: LP, Segue, Mix)
 SET_MODE = 2                                     # (EN_SMODE_NAME: Endless, Song, Set)
+P_DECAY, P_NWIDTH = 13, 121
+# (1.6.1) the owner's values after the noise's Width fix (BETA1-1.6.1-HOWTO): Q-Loop's noise from near the middle (its
+# glide Rise 100 opening it out) and its chords' Decay up so that the Decay glide is heard; Quadrant Dub's ping-pong wider
+RETUNE = {"Q-Loop": {P_NWIDTH: 10, P_DECAY: 60}, "Quadrant Dub": {P_NWIDTH: 40}}
 LANES = ("Kick", "Shaker", "Open", "Rim", "Clap")
 
 
@@ -256,6 +262,30 @@ def main(backup, out):
     print("make_bcset: %s (%d B): %s" % (out, len(data), ", ".join(D.name(p["name"]) for p in new)))
 
 
+def retune(chunks):
+    """RETUNE's values into the pieces named, and into the GLOB's live values when that piece is the chosen one"""
+    pieces = [ch for ch in chunks if ch["id"] == b"PIEC"]
+    out = []
+    for ch in chunks:
+        if ch["id"] in (b"PIEC", b"GLOB"):
+            name = D.name(ch["name"] if ch["id"] == b"PIEC" else pieces[ch["piece"]]["name"])
+            if name in RETUNE:
+                par = list(ch["par"])
+                for k, v in RETUNE[name].items():
+                    par[k] = v
+                ch = dict(ch, par=par)
+        out.append(ch)
+    return out
+
+
+def retune_file(path):
+    c = D.parse(Path(path).read_bytes())
+    data = D.build(dict(header=c["header"], chunks=retune(c["chunks"])))
+    D.parse(data)
+    Path(path).write_bytes(data)
+    print("make_bcset: %s retuned: %s" % (path, "; ".join("%s %s" % (n, v) for n, v in RETUNE.items())))
+
+
 def tuned(backup, out):
     """the B-Channel set as the user stored it on the FM-1 (a set in the backup), as a WORK: its own chunks whole"""
     objs = D.unbundle(Path(backup).read_bytes())
@@ -269,7 +299,7 @@ def tuned(backup, out):
     gp = list(first["par"])
     gp[P_TUNE], gp[P_MIDI], gp[P_SMODE] = g["par"][P_TUNE], g["par"][P_MIDI], g["par"][P_SMODE]
     g = dict(g, piece=0, screen=0, pool=first["pool"], par=gp)
-    chunks = [g if ch["id"] == b"GLOB" else ch for ch in c["chunks"]]
+    chunks = retune([g if ch["id"] == b"GLOB" else ch for ch in c["chunks"]])
     data = D.build(dict(header=dict(work["header"], npieces=c["header"]["npieces"], format=c["header"]["format"]),
                         chunks=chunks))
     D.parse(data)
@@ -280,6 +310,9 @@ def tuned(backup, out):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--retune":
+        retune_file(sys.argv[2] if len(sys.argv) > 2 else str(ROOT / "build/bcset/bcset-work.dub1"))
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "--tuned":
         tuned(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else str(ROOT / "build/bcset/bcset-work.dub1"))
         sys.exit(0)

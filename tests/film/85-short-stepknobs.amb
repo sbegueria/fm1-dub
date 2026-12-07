@@ -1,0 +1,107 @@
+# DUB-1 1.6.0's short 85: A step's own knobs (the shorts' recipe: make_takes.py; the host built with EN_VERSION "1.6.0", drumpitch at
+# the 1.6.0 release). A fresh 1.6.0 boots playing Basic; the piece set off camera; the film and the WAV from a bar line.
+# ---- Concrete, off camera: PRESETS; room for the kick (the owner, v2, v3): the pings and the noise muted (the Pings
+# and Noise pages' OCT- + OCT+), the bass 15 down (OCT- x3, 70 -> 55); (v3) the chord's voice Noise -> Pad (ALGORITHM
+# on the Chord page: its short bright noise stabs were the cracks heard) and 15 down (58 -> 43); the hats muted (the
+# Arrangement page's white 5: the shaker, the open hat, the rim and the clap); then the Pattern page
+wait 1500
+turn PRESET 4 120
+wait 500
+expect piece 4
+tap ARP
+wait 300
+expect view 2
+press OCT-
+wait 60
+press OCT+
+wait 250
+release OCT+
+wait 20
+release OCT-
+wait 300
+expect mutes 2
+tap SAVE
+wait 300
+expect view 19
+press OCT-
+wait 60
+press OCT+
+wait 250
+release OCT+
+wait 20
+release OCT-
+wait 300
+expect mutes 34
+tap LFO
+wait 300
+expect view 3
+expect par2 70
+tap OCT-
+wait 150
+tap OCT-
+wait 150
+tap OCT-
+wait 300
+expect par2 55
+tap ENV
+wait 300
+expect view 1
+expect par22 6
+turn ALGO -3 300
+wait 500
+expect par22 3
+tap OCT-
+wait 150
+tap OCT-
+wait 150
+tap OCT-
+wait 300
+expect par0 43
+tap SEL
+wait 300
+expect view 17
+tapkey w4
+wait 300
+expect mutes 50
+tap SEQ
+wait 250
+tap SEQ
+wait 250
+tap SEQ
+wait 250
+tap SEQ
+wait 300
+expect view 16
+expect par105 0
+bar 16 FILM: 85-short-stepknobs starts
+wav 85-short-stepknobs.wav
+film 85-short-stepknobs.film
+tlog tlog.txt
+bar 17 the Pattern page: Concrete's kick on four, Auto
+bar 20 steps 3 and 11 on (white 3, white 11): x.x.|x...|x.x.|x...
+tapkey w2
+wait 700
+tapkey w10
+wait 300
+expect par105 1
+expect par89 5397
+bar 24 white 5 held: the step's own knobs; KNOB 2 Pitch -2 (a tone down)
+key w4 down
+wait 500
+turn K2 -4 350
+expect view 32
+key w4 up
+wait 300
+bar 27 white 13 held: Pitch -2: the kick walks, the hits on 2 and 4 a tone lower
+key w12 down
+wait 500
+turn K2 -4 350
+key w12 up
+wait 300
+expect view 16
+bar 30 the tuned kick walking
+bar 39 the end labels
+bar 42 the end
+filmstop
+wavstop
+tlogstop
