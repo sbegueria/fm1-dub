@@ -44,7 +44,17 @@
   "bytes": 5340,
   "format": 42,
   "made": "1.6.0",
-  "about": "Eight pieces after Basic Channel and its sister labels' records (Q-Loop and Quadrant Dub I, Maurizio's M-5 and M-7, Cyrus' Inversion, Radiance III, Phylyps Trak, Rhythm & Sound's Outward), each held still as the records are: Set mode, Transition Mix. For DUB-1 1.6 or later."
+  "about": "Eight pieces after Basic Channel and its sister labels' records (Q-Loop and Quadrant Dub I, Maurizio's M-5 and M-7, Cyrus' Inversion, Radiance III, Phylyps Trak, Rhythm & Sound's Outward), each held still as the records are: Set mode, Transition Mix. For DUB-1 1.6 or later.",
+  "sheets": [
+   "cheatsheets/recipes/b-channel-1-q-loop.pdf",
+   "cheatsheets/recipes/b-channel-2-quadrant-dub.pdf",
+   "cheatsheets/recipes/b-channel-3-mo7b.pdf",
+   "cheatsheets/recipes/b-channel-4-m05a.pdf",
+   "cheatsheets/recipes/b-channel-5-inversion.pdf",
+   "cheatsheets/recipes/b-channel-6-radiance-iii.pdf",
+   "cheatsheets/recipes/b-channel-7-phylyps-trak.pdf",
+   "cheatsheets/recipes/b-channel-8-outward.pdf"
+  ]
  },
  {
   "file": "uptown.dub1",
@@ -60,7 +70,15 @@
   "bytes": 4156,
   "format": 43,
   "made": "1.6.0",
-  "about": "Six reggae dub pieces, each after one record (Mad Professor's Zion, Rhythm & Sound's King In My Empire, Augustus Pablo's Keep On Dubbing and Satta, Jah Shaka's Verse 1, Scientist's The Voodoo Curse): the grooves held, the arrangement moving (Groove phrases, Breaks), the records' cut-up mix yours to play by hand. Set mode, Transition Mix. For DUB-1 1.6 or later."
+  "about": "Six reggae dub pieces, each after one record (Mad Professor's Zion, Rhythm & Sound's King In My Empire, Augustus Pablo's Keep On Dubbing and Satta, Jah Shaka's Verse 1, Scientist's The Voodoo Curse): the grooves held, the arrangement moving (Groove phrases, Breaks), the records' cut-up mix yours to play by hand. Set mode, Transition Mix. For DUB-1 1.6 or later.",
+  "sheets": [
+   "cheatsheets/recipes/uptown-1-zion.pdf",
+   "cheatsheets/recipes/uptown-2-in-my-empire.pdf",
+   "cheatsheets/recipes/uptown-3-keep-dubbing.pdf",
+   "cheatsheets/recipes/uptown-4-verse-1.pdf",
+   "cheatsheets/recipes/uptown-5-voodoo-curse.pdf",
+   "cheatsheets/recipes/uptown-6-satta.pdf"
+  ]
  },
  {
   "file": "the-pieces.dub1",

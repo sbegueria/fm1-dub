@@ -298,8 +298,10 @@ const TEXT = {
     askhow: "Answer on the FM-1: <kbd>GLO</kbd> says yes. Any other button, key or knob says no.",
     cancel: "Cancel", progress: "Progress",
     hready: "Ready-made sets",
-    readynote: "Sets made from DUB-1's videos, a set after Basic Channel's records (B-Channel), a reggae dub set after six records (Uptown; both for DUB-1 1.6 or later), and DUB-1's own eight pieces as a new FM-1 has them (The Pieces: load it to get the originals back), to download, hear in the <a href=\"../emu/\">emulator</a> first, or send to the FM-1. Their pieces replace yours when you load one: back up first.",
+    readynote: "Sets made from DUB-1's videos, a set after Basic Channel's records (B-Channel), a reggae dub set after six records (Uptown; both for DUB-1 1.6 or later), and DUB-1's own eight pieces as a new FM-1 has them (The Pieces: load it to get the originals back), to download, hear in the <a href=\"../emu/\">emulator</a> first, or send to the FM-1. Their pieces replace yours when you load one: back up first. Each piece of Uptown and B-Channel has its recipe sheet: one A4 page (a PDF) on making it by hand from DUB-1's own pieces, as its recipe video shows.",
     readyPieces: (o) => `${plural(o.pieces.length, "piece")}: ${o.pieces.join(", ")}.`,
+    readyPiecesHead: (o) => `${plural(o.pieces.length, "piece")}: `, readySep: ", ", readyEnd: ".", readyRecipe: "recipe",
+    readyRecipeAria: (n) => `${n}: its recipe sheet, PDF`,
     readyDl: "Download", readyDlAria: (o) => `Download ${o.name}, ${o.file}`, readySend: "Send to the FM-1",
     readySendAria: (o) => `Send ${o.name} to the FM-1: into the form below`, readyConnect: "Connect first to send it.",
     hcarries: "What a set carries",
@@ -447,8 +449,10 @@ const TEXT = {
     askhow: "FM-1 で答えてください: <kbd>GLO</kbd> で「はい」。ほかのボタン・鍵盤・ノブは「いいえ」です。",
     cancel: "キャンセル", progress: "進み具合",
     hready: "用意されたセット",
-    readynote: "DUB-1 の動画から作ったセット、Basic Channel のレコードにならったセット（B-Channel）、6 曲のレコードにならったレゲエ・ダブのセット（Uptown。どちらも DUB-1 1.6 以降）と、新しい FM-1 に入っている DUB-1 の 8 つのピース（The Pieces：読み込むと元のピースに戻ります）です。ダウンロードして、まず<a href=\"../emu/\">エミュレーター</a>で聴くことも、FM-1 に送ることもできます。読み込むと今のピースが置き換わります。先にバックアップしてください。",
+    readynote: "DUB-1 の動画から作ったセット、Basic Channel のレコードにならったセット（B-Channel）、6 曲のレコードにならったレゲエ・ダブのセット（Uptown。どちらも DUB-1 1.6 以降）と、新しい FM-1 に入っている DUB-1 の 8 つのピース（The Pieces：読み込むと元のピースに戻ります）です。ダウンロードして、まず<a href=\"../emu/\">エミュレーター</a>で聴くことも、FM-1 に送ることもできます。読み込むと今のピースが置き換わります。先にバックアップしてください。Uptown と B-Channel の各ピースには、DUB-1 のピースから手で作る方法をレシピ動画のとおりにまとめたレシピシート（A4 1 ページの PDF）があります。",
     readyPieces: (o) => `ピース ${o.pieces.length} 個: ${o.pieces.join("、")}。`,
+    readyPiecesHead: (o) => `ピース ${o.pieces.length} 個: `, readySep: "、", readyEnd: "。", readyRecipe: "レシピ",
+    readyRecipeAria: (n) => `${n}: レシピシート（PDF）`,
     readyDl: "ダウンロード", readyDlAria: (o) => `${o.name}（${o.file}）をダウンロード`, readySend: "FM-1 に送る",
     readySendAria: (o) => `${o.name} を FM-1 に送る（下の送信欄へ）`, readyConnect: "送るには、先に接続してください。",
     hcarries: "セットに入るもの",
@@ -688,7 +692,21 @@ function readyList() {
     const li = document.createElement("li"), b = document.createElement("b"), a = document.createElement("a");
     const bt = document.createElement("button"), p = document.createElement("span");
     b.textContent = o.name;
-    p.textContent = ` ${t("readyPieces", o)} ${o.about || ""} `;
+    if (Array.isArray(o.sheets)) {     /* (1.6.0's recipes) each piece's name with its recipe sheet (the PDF, the site's
+                                          cheatsheets/recipes/: sets.json's paths from the site's root) */
+      p.append(` ${t("readyPiecesHead", o)}`);
+      o.pieces.forEach((n, i) => {
+        p.append(i ? t("readySep") + n : n);
+        if (o.sheets[i]) {
+          const r = document.createElement("a");
+          r.href = "../" + o.sheets[i]; r.textContent = t("readyRecipe"); r.setAttribute("aria-label", t("readyRecipeAria", n));
+          p.append(" (", r, ")");
+        }
+      });
+      p.append(`${t("readyEnd")} ${o.about || ""} `);
+    } else {
+      p.textContent = ` ${t("readyPieces", o)} ${o.about || ""} `;
+    }
     a.href = o.file; a.download = o.file; a.textContent = t("readyDl"); a.setAttribute("aria-label", t("readyDlAria", o));
     bt.type = "button"; bt.className = "small"; bt.textContent = t("readySend"); bt.setAttribute("aria-label", t("readySendAria", o));
     bt.addEventListener("click", () => readySend(o));

@@ -13,7 +13,9 @@
   sets/*.dub1, sets.json      (1.5.0, step 6) the ready-made sets (sets/, tools/make_sets.sh) to download, send or hear:
                               their list for the Sets page and the emulator's "Hear a set"; README.txt (sets/README.md)
   manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md)
-  cheatsheets/                the printable cheat sheets (docs/cheatsheets: each page and its PDF), and their list
+  cheatsheets/                the printable cheat sheets (docs/cheatsheets: each page and its PDF), and their list;
+                              (1.6.0's recipes) recipes/: a sheet for each piece of Uptown and B-Channel (sets.json's
+                              "sheets"), a "Recipes" group in the list
   firmware/dub-VERSION.fwsc   the package the installer writes; also the download
 
   tools/make_pages.py build/dub-1.1.0.fwsc 1.1.0 OUT_DIR
@@ -165,7 +167,7 @@ __STYLE__
 <nav class="ways" aria-label="The cheat sheets">
 __LIST__
 </nav>
-<p class="small">The manual has the details: <a href="../manual/">the manual</a>.</p>
+__RECIPES__<p class="small">The manual has the details: <a href="../manual/">the manual</a>.</p>
 </main>
 </body>
 </html>
@@ -183,13 +185,35 @@ def cheatsheets(version, out):
                 raise SystemExit(f"no docs/cheatsheets/{name}.{ext}: run tools/make_cheatsheets.sh")
         rows.append(f'  <a href="{name}.html"><strong>{html.escape(title)}</strong><span>{html.escape(line)}'
                     f'</span></a><a class="pdf" href="{name}.pdf" aria-label="{html.escape(title)}, PDF">PDF</a>')
+    # (1.6.0's recipes) the recipe sheets, as sets/sets.json lists them (tools/make_sets.sh: each set's "sheets", in its
+    # pieces' order; tools/make_recipe_sheets.py and make_cheatsheets.sh made them)
+    recipes = []
+    for o in json.loads((SRC / "sets" / "sets.json").read_text(encoding="utf-8")):
+        for i, (piece, sheet) in enumerate(zip(o["pieces"], o.get("sheets") or [])):
+            if not sheet:
+                continue
+            page = sheet[:-len(".pdf")] + ".html"
+            for p in (page, sheet):
+                if not (SRC / "docs" / p).exists():
+                    raise SystemExit(f"no docs/{p}: run tools/make_recipe_sheets.py and tools/make_cheatsheets.sh recipes")
+            rel = sheet[len("cheatsheets/"):]
+            line = f"{o['name']}, piece {i + 1}: how to make it by hand, as its recipe video shows."
+            recipes.append(f'  <a href="{html.escape(rel[:-4])}.html"><strong>{html.escape(piece)}</strong><span>'
+                           f'{html.escape(line)}</span></a><a class="pdf" href="{html.escape(rel)}" '
+                           f'aria-label="{html.escape(piece)}, recipe, PDF">PDF</a>')
+    rec = ""
+    if recipes:
+        rec = ('<h2>Recipes</h2>\n<p class="small">One A4 page for each piece of the Uptown and B-Channel sets: the '
+               'moves from DUB-1\'s own pieces, the rhythms and every value. The sets are on the '
+               '<a href="../sets/">Sets page</a>.</p>\n<nav class="ways" aria-label="The recipe sheets">\n' +
+               "\n".join(recipes) + "\n</nav>\n")
     style = re.search(r"<style>.*?</style>", LANDING, re.S).group(0).replace(
         "</style>", ".ways { grid-template-columns: minmax(0, 1fr) auto; }\n.ways a.pdf { display: flex; align-items: center; "
         "background: var(--card); border-color: var(--rule); }\n.ways a:first-child { background: var(--card); "
         "border-color: var(--rule); }\nh1.sheets { font-size: 2.2rem; letter-spacing: .04em; margin: 0 0 1rem; }\n"
         ".sub a { color: var(--teal); }\n</style>")
     (out / "index.html").write_text(CHEATS.replace("__STYLE__", style).replace("__VERSION__", html.escape(version))
-                                    .replace("__LIST__", "\n".join(rows)), encoding="utf-8")
+                                    .replace("__LIST__", "\n".join(rows)).replace("__RECIPES__", rec), encoding="utf-8")
 
 
 def ready_sets(out):

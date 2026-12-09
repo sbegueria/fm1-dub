@@ -51,12 +51,12 @@ into DUB-1.
 up: the update keeps its pieces), DUB-1 1.5 or later with its full version (and whether it's a test build or the
 release) and a link to the Sets page to back it up first, or another firmware.
 
-**Or from the command line:** download `dub-1.6.1.fwsc` from the
+**Or from the command line:** download `dub-1.6.2.fwsc` from the
 [releases](https://github.com/sbegueria/fm1-dub/releases), install Python 3 with
 `pip3 install mido python-rtmidi`, and run, in a checkout of the source:
 
 ```
-python3 tools/fm1_install.py dub-1.6.1.fwsc
+python3 tools/fm1_install.py dub-1.6.2.fwsc
 ```
 
 (More in [DUB-1's command-line tools](https://github.com/sbegueria/fm1-dub/blob/main/docs/TOOLS.md).)
@@ -95,7 +95,7 @@ puts the stock firmware back. To go back to an older DUB-1, install its `.fwsc` 
 **FM-1s with the newer flash chip** (the UC25HQ80, on units sold since autumn 2026): DUB-1 saves on
 them from 1.4.4. On 1.4.3 they showed "NOT SAVED · FLASH ERROR" and refused another install over
 DUB-1. To get such a unit off 1.4.3, use [M-Flasher](https://github.com/jvitkauskas/m-flasher):
-`download-mode`, then `firmware dub-1.6.1.fwsc` (it backs up first and keeps the bootloader).
+`download-mode`, then `firmware dub-1.6.2.fwsc` (it backs up first and keeps the bootloader).
 
 > Installing other firmware is at your own risk. If the FM-1 ever won't start, see
 > [Recovering an FM-1 that won't start](#recovering-an-fm-1-that-won-t-start).

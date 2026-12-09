@@ -3394,6 +3394,23 @@ int main(int argc, char **argv)
                 fprintf(f, "=%d\n", proj.par[i]);
             }
             fclose(f);
+        } else if (!strcmp(cmd, "partext")) {     /* partext FILE: every parameter as INDEX<tab>NAME<tab>VALUE<tab>TEXT
+                                                  * (the text as the screen shows it, en_param_text); the pool first,
+                                                  * pool<tab>N (tools/make_recipe_sheets.py: the recipe sheets) */
+            FILE *f = fopen(a, "w");
+            int i;
+            char t[16];
+            if (!f) {
+                printf("line %d: partext %s failed\n", lineno, a);
+                return 2;
+            }
+            fprintf(f, "pool\t%u\n", (unsigned)proj.pool);
+            for (i = 0; i < P_NPARAMS; i++) {
+                const char *nm = en_param_info(i)->name;
+                en_param_text(i, proj.par[i], t);
+                fprintf(f, "%d\t%s\t%d\t%s\n", i, nm ? nm : "", proj.par[i], t);
+            }
+            fclose(f);
         } else if (!strcmp(cmd, "echo"))
             printf("%s", line + 5);
         else {

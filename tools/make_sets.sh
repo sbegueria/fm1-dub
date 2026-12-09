@@ -195,7 +195,7 @@ make bc b-channel.dub1 tests/film/40-bcset.amb 0,1,2,3,4,5,6,7 "B-Channel" \
     "Q-Loop|Quadrant Dub|Mo7b|M05a|Inversion|Radiance III|Phylyps Trak|Outward"
 
 "$PY" - <<'EOF'
-import json, sys
+import glob, json, sys
 sys.path.insert(0, "tools")
 import dub1_container as D
 SETS = [   # (file, what it is): the pages' list, in this order
@@ -220,8 +220,15 @@ for f, blurb in SETS:
     c = D.parse(open("sets/" + f, "rb").read())
     meta = next(ch for ch in c["chunks"] if ch["id"] == b"META")
     pieces = [D.name(ch["name"]) for ch in c["chunks"] if ch["id"] == b"PIEC"]
-    out.append(dict(file=f, name=D.name(meta["name"]), pieces=pieces, bytes=c["header"]["total"],
-                    format=c["header"]["format"], made=D.name(meta["fw"]), about=blurb))
+    o = dict(file=f, name=D.name(meta["name"]), pieces=pieces, bytes=c["header"]["total"],
+             format=c["header"]["format"], made=D.name(meta["fw"]), about=blurb)
+    # (1.6.0's recipes) each piece's recipe sheet, where it has one (tools/make_recipe_sheets.py, printed by
+    # tools/make_cheatsheets.sh): its PDF's path from the site's root, in the pieces' order (the Sets page links them)
+    stem = f[:-len(".dub1")]
+    sheets = [sorted(glob.glob("docs/cheatsheets/recipes/%s-%d-*.pdf" % (stem, i + 1))) for i in range(len(pieces))]
+    if any(sheets):
+        o["sheets"] = [s[0][len("docs/"):] if s else None for s in sheets]
+    out.append(o)
 open("sets/sets.json", "w").write(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 print("sets/sets.json: " + ", ".join("%s (%s)" % (o["file"], o["name"]) for o in out))
 EOF

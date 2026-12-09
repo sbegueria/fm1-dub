@@ -18,11 +18,13 @@
  * fm1_input_scan() runs one full frame (11 columns, ~0.6 ms) and calls
  * FM1_INPUT_IDLE() while it waits.
  * Keys/buttons: integrating debounce of FM1_DEBOUNCE frames.
- * Encoders: quadrature decoder (2-sample filter, + = clockwise) with detent
- * counting: states an encoder rests in for >= FM1_REST_FRAMES are learned, and
- * a step is emitted only on reaching a rest state after >= 2 net transitions.
- * One click = one step at any speed, whether a detent is a half or a full
- * quadrature cycle. fm1_enc_take() returns the steps.
+ * Encoders: quadrature decoder (+ = clockwise) with detent counting: the
+ * states an encoder rests in are learned, and a step is emitted only on
+ * reaching a rest state after >= 2 net transitions. One click = one step at
+ * any speed, whether a detent is a half or a full quadrature cycle. The first
+ * rest is learned after FM1_REST_FRAMES still; changing it, or adding its
+ * complement, takes FM1_RELEARN_FRAMES still (about 1 s; see there).
+ * fm1_enc_take() returns the steps.
  * LEDs: set fm1_led[col] (packed row bits, bit1 PA5..bit4 PA8); they are lit
  * while that column is selected. fm1_led_key/btn helpers address them by id.
  * fm1_led_dim[col] / fm1_led_dim_div: the same, dim (see there).
@@ -40,7 +42,14 @@
 #endif
 #define FM1_DEBOUNCE 8u           /* frames (~0.6 ms each) */
 #define FM1_SETTLE_US 10u
-#define FM1_REST_FRAMES 40u       /* ~25 ms still = a detent position */
+#define FM1_REST_FRAMES 40u       /* still this long = a detent position: ~44 ms at the tick's ~900 frames/s */
+/* (1.6.2) still this long to change a learned rest or add its complement: ~1 s at ~900 frames/s. A knob
+ * whose click is a full quadrature cycle sits on the complement halfway through a click; a slow turn
+ * that paused there for FM1_REST_FRAMES learned it as a second rest, and then every click counted two
+ * steps (PRESETS jumping two pieces, PLAN-encoder-1.6.2) until a pause on a quarter state reset it. That
+ * halfway point is mechanically unstable, so a knob doesn't sit there for a second; a half-cycle knob
+ * rests on both states indefinitely and learns its pair in its first second at the other one. */
+#define FM1_RELEARN_FRAMES 900u
 #define FM1_NCOL 11u
 #define FM1_NKEY 41u              /* ids: 0..13 buttons, 14..40 note keys */
 #define FM1_NENC 7u
@@ -73,7 +82,8 @@ static volatile struct {
     uint8_t cnt[FM1_NKEY];
     uint8_t enc_prev[FM1_NENC], enc_last[FM1_NENC];
     uint8_t enc_rest[FM1_NENC];  /* learned rest (detent) states, bit per state */
-    uint8_t enc_still[FM1_NENC]; /* frames since the last state change */
+    uint8_t enc_learnt[FM1_NENC]; /* 1: the first rest has been learned (FM1_REST_FRAMES still) */
+    uint16_t enc_still[FM1_NENC]; /* frames since the last state change (saturates) */
     int8_t enc_sub[FM1_NENC];    /* net transitions since the last rest state */
     int8_t enc_dir[FM1_NENC];    /* the last valid transition: +1 / -1 (0: none yet) */
     int16_t enc_steps[FM1_NENC]; /* + = clockwise */
@@ -230,14 +240,23 @@ static void fm1__frame(void)
         if (fm1_in.enc_prev[e] == 0xFF) {          /* first frame: the knob rests here */
             fm1_in.enc_prev[e] = (uint8_t)cur;
             fm1_in.enc_rest[e] = (uint8_t)(1u << cur);
+            fm1_in.enc_learnt[e] = 0;              /* to be confirmed after FM1_REST_FRAMES */
         }
-        if (fm1_in.enc_still[e] < 255u && ++fm1_in.enc_still[e] == FM1_REST_FRAMES) {
+        if (fm1_in.enc_still[e] < 0xFFFFu) {
             /* learn detent states: one state, or a complementary pair (00/11 or
              * 01/10). Anything else restarts the set; with 3-4 rest states every
-             * arrival would look like a detent with |sub| < 2. */
-            uint32_t r = fm1_in.enc_rest[e], bit = 1u << cur, comp = 1u << (cur ^ 3u);
-            if (!(r & bit))
-                fm1_in.enc_rest[e] = (uint8_t)(r == comp ? (r | bit) : bit);
+             * arrival would look like a detent with |sub| < 2. The first rest (the
+             * boot seed confirmed or replaced) after FM1_REST_FRAMES; any change to
+             * a learned rest only after FM1_RELEARN_FRAMES (see there). */
+            uint32_t n = ++fm1_in.enc_still[e];
+            if (n == FM1_REST_FRAMES && !fm1_in.enc_learnt[e]) {
+                fm1_in.enc_rest[e] = (uint8_t)(1u << cur);
+                fm1_in.enc_learnt[e] = 1;
+            } else if (n == FM1_RELEARN_FRAMES) {
+                uint32_t r = fm1_in.enc_rest[e], bit = 1u << cur, comp = 1u << (cur ^ 3u);
+                if (!(r & bit))
+                    fm1_in.enc_rest[e] = (uint8_t)(r == comp ? (r | bit) : bit);
+            }
         }
         if (cur == fm1_in.enc_prev[e])
             continue;
