@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUB-1 Recipe: M05a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../sheet.css">
+<style>
+/* a recipe sheet (build/design/REPORT-recipes-1.6.0.md, 4.1): the moves on the left, the rhythms and every value on
+   the right */
+.sheet { padding-top: 8mm; }
+header { margin-bottom: 8px; flex-wrap: wrap; row-gap: 3px; }
+.sub { margin-left: 4px; }
+.cols { gap: 10px; }
+.cl { flex: 1.12 1 0; }
+.cr { flex: 1 1 0; }
+.card { padding: 6px 9px 4px; }
+.card p { margin: 3px 0 3px; font-size: 9.6px; }
+.card p.note { font-size: 8.3px; color: var(--grey); }
+.m { font-family: "IBM Plex Mono", monospace; font-size: 8.4px; letter-spacing: -.01em; }
+/* the moves */
+.mv { display: flex; gap: 6px; border-top: 1px solid var(--rule); padding: 2.5px 0 2.5px; }
+.card h2 + .mv { margin-top: 3px; }
+.mv .no { flex: 0 0 15px; height: 15px; border-radius: 50%; background: var(--teal); color: #fff; text-align: center;
+          font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 10.5px; line-height: 15px;
+          margin-top: 1px; }
+.mvb { flex: 1 1 0; min-width: 0; }
+.mt { font-weight: 600; font-size: 10.2px; line-height: 1.25; }
+.mvv { font-size: 9px; line-height: 1.32; }
+.mvv .pl { font-family: "IBM Plex Mono", monospace; font-size: 8.3px; color: var(--teal); }
+.mvv .fr { color: var(--grey); }
+.mvv .ar { color: var(--teal); padding: 0 2px; font-weight: 600; }
+.mvv .sh { color: #a0522d; }
+.how { font-size: 8.7px; color: var(--grey); line-height: 1.28; }
+.how.nt { color: #a0522d; }
+/* the live part */
+.lv { display: grid; grid-template-columns: 46px 1fr; column-gap: 6px; border-top: 1px solid var(--rule);
+      padding: 2.5px 0; font-size: 9.4px; line-height: 1.3; }
+.lv .lb { font-family: "Barlow Condensed", sans-serif; font-weight: 600; color: var(--teal); font-size: 10px;
+          text-transform: uppercase; }
+.key { display: inline-block; min-width: 12px; padding: 0 2px; height: 11px; line-height: 10px; border-radius: 2px;
+       font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 8.5px; text-align: center;
+       vertical-align: 0; margin: 0 1px; }
+.key.kw { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+.key.kb { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+/* the rhythms */
+.rr { display: flex; align-items: center; gap: 6px; padding: 1.5px 0; border-top: 1px solid var(--rule); }
+.rr .rn { flex: 0 0 34px; font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 10px; color: var(--teal);
+          text-transform: uppercase; }
+.rr svg { flex: 0 0 auto; display: block; }
+.rr .m { flex: 0 0 auto; color: var(--ink); }
+.rr .rx { font-size: 7.8px; color: var(--grey); line-height: 1.2; }
+.rh { font-size: 9.2px; margin: 5px 0 1px; line-height: 1.3; }
+.rk { font-size: 8.2px; color: var(--grey); margin: 2px 0 1px; }
+/* every value */
+.ev { display: grid; grid-template-columns: 30px 1fr; column-gap: 5px; border-top: 1px solid var(--rule);
+      padding: 2.5px 0; font-size: 8.6px; line-height: 1.32; }
+.evb { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 9.5px; color: var(--teal); }
+.evd b { font-weight: 600; }
+.evd sup { color: #fff; background: var(--teal); border-radius: 6px; padding: 0 2.5px; font-size: 6.5px; font-weight: 700;
+           vertical-align: 2px; line-height: 1; }
+.evd .pg { font-family: "IBM Plex Mono", monospace; font-size: 7.4px; color: var(--grey); }
+.foot { margin-top: 6px; }
+.box { font-size: 8.4px; padding: 5px 10px 5px; }
+</style>
+</head>
+<body>
+<!-- A recipe sheet (build/design/REPORT-recipes-1.6.0.md, section 4), made by tools/make_recipe_sheets.py from
+     sets/b-channel.dub1 at 10b388d; build/cheatsheets/src/recipes.json; tools/make_recipe_sheets.py: every value read from the set file by the host simulator; edit the json or the template, not this page. -->
+<div class="sheet">
+<header><span class="badge">DUB-1</span><h1>M05a</h1>
+<span class="sub">B-Channel, piece 4 · after Maurizio, “M05a” (M-5, 1995) · E minor · 127 BPM · DUB-1 1.6 or later</span></header>
+
+<div class="cols">
+<div class="col cl">
+
+<div class="card">
+<h2>Start <span class="where">PRESETS · GLO</span></h2>
+<p><b>PRESETS</b> to <b>Steppers</b> (piece 3). <b>GLO held 1.5 s</b>: back to its recipe (the hidden values and the knobs as new). Then the moves, in order.</p><p class="note">Or load the whole set: the Sets page, B-Channel (sbegueria.github.io/fm1-dub/sets/). The moves make the piece's sound; "plus small tweaks" (every value, right) make it exact.</p>
+</div>
+
+<div class="card">
+<h2>The moves <span class="where">as in the short</span></h2>
+<div class="mv"><span class="no">1</span><div class="mvb"><div class="mt">E Minor at 127, swung</div><div class="mvv"><span class="pl">HOME x3 (Key)</span> Tempo <span class="fr">126</span><span class="ar">&#8250;</span><b>127</b>, Root <span class="fr">D</span><span class="ar">&#8250;</span><b>E</b>, Mode <span class="fr">Dorian</span><span class="ar">&#8250;</span><b>Minor</b>, Swing <span class="fr">59%</span><span class="ar">&#8250;</span><b>61%</b></div><div class="how">Swing 55 (61%): the swung hats.</div></div></div>
+<div class="mv"><span class="no">2</span><div class="mvb"><div class="mt">Three tiny stabs</div><div class="mvv"><span class="pl">ENV (Chord)</span> Density <span class="fr">2</span><span class="ar">&#8250;</span><b>3</b>, Vary <span class="fr">0</span><span class="ar">&#8250;</span><b>Hold</b></div><div class="mvv"><span class="pl">ENV x2 (Chord voice)</span> Decay <span class="fr">25</span><span class="ar">&#8250;</span><b>8</b></div><div class="how">ENV: Density 3, Vary Hold; ENV again: Decay 8, near a click.</div></div></div>
+<div class="mv"><span class="no">3</span><div class="mvb"><div class="mt">One chord: E minor 7</div><div class="mvv"><span class="pl">EDIT (Chords)</span> Play <span class="fr">Endless, Walk Wander</span><span class="ar">&#8250;</span><b>Loop, Walk Home</b></div><div class="mvv"><span class="pl">EDIT (Chords)</span> slots 1 Em7, 2-8 Empty</div><div class="how">EDIT: slot 1, the E key, Minor, type 7; the rest Empty; Loop; Walk Home.</div></div></div>
+<div class="mv"><span class="no">4</span><div class="mvb"><div class="mt">One long repeat</div><div class="mvv"><span class="pl">FX (Dub)</span> Echo time <span class="fr">1/8.</span><span class="ar">&#8250;</span><b>1/4.</b>, Echo <span class="fr">50</span><span class="ar">&#8250;</span><b>45</b>, Feedback <span class="fr">4.8 s</span><span class="ar">&#8250;</span><b>3.4 s</b></div><div class="how">FX: Echo time 1/4., a dotted quarter (negra con puntillo); Echo 45, Feedback 35.</div></div></div>
+<div class="mv"><span class="no">5</span><div class="mvb"><div class="mt">A bass that comes and goes</div><div class="mvv"><span class="pl">LFO (Bass)</span> Groove <span class="fr">Dotted</span><span class="ar">&#8250;</span><b>Offbeat</b>, Density <span class="fr">100</span><span class="ar">&#8250;</span><b>50</b>, Fifth <span class="fr">35</span><span class="ar">&#8250;</span><b>0</b></div><div class="mvv"><span class="pl">SEL, white 3 held (Bass strip)</span> Level <span class="fr">80</span><span class="ar">&#8250;</span><b>50</b></div><div class="how">LFO: Groove Offbeat, Density 50 (half its notes, at random), Fifth 0; SEL, <span class="key kw" title="white 3">3</span> held: Level 50.</div></div></div>
+<div class="mv"><span class="no">6</span><div class="mvb"><div class="mt">The kick leaning on 1 and 3</div><div class="mvv"><span class="pl">SEQ x4 (Pattern)</span> Play <span class="fr">Auto</span><span class="ar">&#8250;</span><b>Pattern</b>, Accent <span class="fr">50</span><span class="ar">&#8250;</span><b>100</b></div><div class="mvv"><span class="pl">Kick</span> <span class="m">x...|x...|x...|x...</span><span class="ar">&#8250;</span><span class="m"><b>X...|x...|X...|x...</b></span></div><div class="mvv"><span class="pl">Open</span> <span class="m">..x.|..x.|..x.|..x.</span><span class="ar">&#8250;</span><span class="m"><b>....|....|....|....</b></span></div><div class="how">The Pattern page: 1 and 3 accented, the open hat cleared; KNOB 2 Accent 100.</div></div></div>
+<div class="mv"><span class="no">7</span><div class="mvb"><div class="mt">Closed hats on the offbeats</div><div class="mvv"><span class="pl">Shaker</span> <span class="m">.x.x|...x|...x|...x</span><span class="ar">&#8250;</span><span class="m"><b>..x.|..x.|..x.|..x.</b></span>; sound Tight</div><div class="how">The shaker on the four “ands”, its sound Tight.</div></div></div>
+<div class="mv"><span class="no">8</span><div class="mvb"><div class="mt">Wide, a little pump</div><div class="mvv"><span class="pl">SEL (Arrangement)</span> Width <span class="fr">45</span><span class="ar">&#8250;</span><b>80</b>, Duck <span class="fr">70</span><span class="ar">&#8250;</span><b>38</b></div><div class="how">SEL: Width 80, Duck 38.</div></div></div>
+<div class="mv"><span class="no">9</span><div class="mvb"><div class="mt">The crackle bed</div><div class="mvv"><span class="pl">SAVE (Noise)</span> Density <span class="fr">62</span><span class="ar">&#8250;</span><b>0</b></div><div class="mvv"><span class="pl">SEL, white 6 held (Noise strip)</span> Level <span class="fr">5</span><span class="ar">&#8250;</span><b>85</b></div><div class="how">SAVE: Density 0 (no hits); SEL, <span class="key kw" title="white 6">6</span> held: Level 85.</div></div></div>
+<div class="mv"><span class="no">10</span><div class="mvb"><div class="mt">The pings out; nothing moves</div><div class="mvv"><span class="pl">ARP (Pings)</span> Density <span class="fr">35</span><span class="ar">&#8250;</span><b>0</b></div><div class="mvv"><span class="pl">HOME (Form)</span> Vary <span class="fr">58</span><span class="ar">&#8250;</span><b>0</b>, Motion <span class="fr">8</span><span class="ar">&#8250;</span><b>0</b>, Drift <span class="fr">35</span><span class="ar">&#8250;</span><b>25</b></div><div class="how">ARP: Density 0; HOME: Vary 0, Motion 0, Drift 25.</div></div></div>
+</div>
+
+<div class="card">
+<h2>Play it <span class="where">SEL: the Arrangement page</span></h2>
+<p class="note">The short's live part, from a bar line. White keys 1-6 mute a part (held: its strip), black 1-5 throw it (tapped: solo); white 9-16 the moves; black 8-11 the sirens.</p>
+<div class="lv"><span class="lb">bars 1-2</span><span class="ld">THE KICK OUT: <span class="key kw" title="white 4">4</span> tapped, and again</span></div>
+<div class="lv"><span class="lb">bars 3-6</span><span class="ld">THE CHORD'S ECHO SEND: <span class="key kw" title="white 1">1</span> held, KNOB 2 up over 2 bars, held</span></div>
+<div class="lv"><span class="lb">bars 7-8</span><span class="ld">and back over 2 bars</span></div>
+<div class="lv"><span class="lb">bars 9-10</span><span class="ld">OPEN: <span class="key kw" title="white 9">9</span> held</span></div>
+<div class="lv"><span class="lb">bars 11-12</span><span class="ld">FREEZE: <span class="key kw" title="white 14">14</span> held</span></div>
+</div>
+
+</div>
+<div class="col cr">
+
+<div class="card">
+<h2>The rhythms <span class="where">x a hit, X accented, | a beat</span></h2>
+<div class="rr"><span class="rn">Kick</span><svg viewBox="0 0 180.0 12.0" width="37.8mm" role="img" aria-hidden="true"><rect x="0.0" y="0.0" width="9.0" height="11.5" rx="1.2" fill="var(--ink)"/><rect x="10.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="21.6" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="32.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="46.4" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="57.4" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="67.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="78.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="92.8" y="0.0" width="9.0" height="11.5" rx="1.2" fill="var(--ink)"/><rect x="103.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="114.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="124.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="139.2" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="150.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="160.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="171.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/></svg><span class="m">X...|x...|X...|x...</span><span class="rx"></span></div>
+<div class="rr"><span class="rn">Shaker</span><svg viewBox="0 0 180.0 12.0" width="37.8mm" role="img" aria-hidden="true"><rect x="0.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="10.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="21.2" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="32.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="46.8" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="57.4" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="67.6" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="78.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="93.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="103.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="114.0" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="124.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="139.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="150.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="160.4" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="171.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/></svg><span class="m">..x.|..x.|..x.|..x.</span><span class="rx">on Tight</span></div>
+<div class="rr"><span class="rn">Open</span><svg viewBox="0 0 180.0 12.0" width="37.8mm" role="img" aria-hidden="true"><rect x="0.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="10.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="21.6" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="32.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="46.8" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="57.4" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="67.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="78.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="93.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="103.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="114.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="124.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="139.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="150.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="160.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="171.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/></svg><span class="m">....|....|....|....</span><span class="rx"></span></div>
+<div class="rr"><span class="rn">Rim</span><svg viewBox="0 0 180.0 12.0" width="37.8mm" role="img" aria-hidden="true"><rect x="0.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="10.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="21.6" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="32.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="46.8" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="57.4" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="67.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="78.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="93.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="103.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="114.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="124.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="139.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="150.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="160.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="171.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/></svg><span class="m">....|....|....|....</span><span class="rx"></span></div>
+<div class="rr"><span class="rn">Clap</span><svg viewBox="0 0 180.0 12.0" width="37.8mm" role="img" aria-hidden="true"><rect x="0.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="10.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="21.6" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="32.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="46.8" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="57.4" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="67.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="78.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="93.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="103.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="114.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="124.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="139.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="150.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="160.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="171.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/></svg><span class="m">....|....|....|....</span><span class="rx"></span></div>
+<div class="rk">Kit Punch; the drums on the Pattern page (Play: Pattern), Accent 100.</div>
+<div class="rh">The bass: Offbeat. </div>
+<div class="rr"><span class="rn">Bass</span><svg viewBox="0 0 180.0 12.0" width="37.8mm" role="img" aria-hidden="true"><rect x="0.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="10.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="21.2" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="32.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="46.8" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="57.4" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="67.6" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="78.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="93.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="103.7" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="114.0" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="124.9" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="139.5" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="150.1" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/><rect x="160.4" y="2.5" width="9.0" height="9.0" rx="1.2" fill="var(--ink)"/><rect x="171.3" y="2.5" width="8.3" height="8.3" rx="1.2" fill="none" stroke="#c4cdcd" stroke-width=".7"/></svg><span class="m">..x.|..x.|..x.|..x.</span></div>
+<div class="rh">The chord: Density 3, 3 stabs a bar (where they fall, the piece's). Saws, near a click (Decay 8).</div>
+<div class="rh">The echo: 1/4., dotted quarter (negra con puntillo).</div>
+</div>
+
+<div class="card">
+<h2>Every value <span class="where">57 differ from Steppers</span></h2>
+<p class="note">Bold, with its number: set in a move. The rest is the short's "plus small tweaks".</p>
+<div class="ev"><span class="evb">HOME</span><span class="evd"><b>Vary 58&#8250;0</b> <sup>10</sup>, <b>Motion 8&#8250;0</b> <sup>10</sup>, <b>Drift 35&#8250;25</b> <sup>10</sup>; <span class="pg">Key</span> <b>Tempo 126&#8250;127</b> <sup>1</sup>, <b>Root D&#8250;E</b> <sup>1</sup>, <b>Mode Dorian&#8250;Minor</b> <sup>1</sup>, <b>Swing 59%&#8250;61%</b> <sup>1</sup>; <span class="pg">Song</span> Intro 32 bars&#8250;8 bars, Main 160 bars&#8250;224 bars, Outro 32 bars&#8250;8 bars</span></div>
+<div class="ev"><span class="evb">ENV</span><span class="evd"><span class="pg">Chord voice</span> <b>Decay 25&#8250;8</b> <sup>2</sup>; <b>Density 2&#8250;3</b> <sup>2</sup>, Throws 70&#8250;50, <b>Vary 0&#8250;Hold</b> <sup>2</sup>; <span class="pg">Chord filter</span> Cutoff 0&#8250;-12; <span class="pg">Chord LFO</span> Drift 11&#8250;-20</span></div>
+<div class="ev"><span class="evb">EDIT</span><span class="evd"><b>Play Endless, Walk Wander&#8250;Loop, Walk Home</b> <sup>3</sup>, <b>slots 1 Em7, 2-8 Empty</b> <sup>3</sup></span></div>
+<div class="ev"><span class="evb">ARP</span><span class="evd"><b>Density 35&#8250;0</b> <sup>10</sup>, Vary 0&#8250;Hold</span></div>
+<div class="ev"><span class="evb">LFO</span><span class="evd"><b>Groove Dotted&#8250;Offbeat</b> <sup>5</sup>, <b>Fifth 35&#8250;0</b> <sup>5</sup>, <b>Density 100&#8250;50</b> <sup>5</sup>, Vary 0&#8250;Hold</span></div>
+<div class="ev"><span class="evb">SEQ</span><span class="evd">Hits 41&#8250;0, Vary -33&#8250;Hold; <span class="pg">Hats</span> Tone 0&#8250;+10, Level 60&#8250;65; <span class="pg">Pattern</span> <b>Accent 50&#8250;100</b> <sup>6</sup>, <b>Play Auto&#8250;Pattern</b> <sup>6</sup>, <b>lanes as drawn (The rhythms)</b> <sup>6,7</sup></span></div>
+<div class="ev"><span class="evb">SAVE</span><span class="evd"><b>Density 62&#8250;0</b> <sup>9</sup>, Vary 0&#8250;Hold</span></div>
+<div class="ev"><span class="evb">FX</span><span class="evd"><b>Echo 50&#8250;45</b> <sup>4</sup>, <b>Echo time 1/8.&#8250;1/4.</b> <sup>4</sup>, <b>Feedback 4.8 s&#8250;3.4 s</b> <sup>4</sup>; <span class="pg">Echo</span> Blur 30&#8250;20</span></div>
+<div class="ev"><span class="evb">SEL</span><span class="evd"><span class="pg">Chord strip</span> Level 52&#8250;45; <span class="pg">Pings strip</span> Level 35&#8250;0; <span class="pg">Bass strip</span> <b>Level 80&#8250;50</b> <sup>5</sup>; <span class="pg">Noise strip</span> <b>Level 5&#8250;85</b> <sup>9</sup>; <b>Duck 70&#8250;38</b> <sup>8</sup>, <b>Width 45&#8250;80</b> <sup>8</sup>; <span class="pg">Kick strip</span> Level 50&#8250;70</span></div>
+</div>
+
+</div>
+</div>
+
+<div class="foot">
+<div class="box">Everything else as Steppers. Every value read from sets/b-channel.dub1 (10b388d) by the host simulator, as the FM-1 loads the set; 57 values differ from Steppers. Note values: 8th (corchea), dotted 8th (corchea con puntillo), quarter (negra), dotted quarter (negra con puntillo). The recipe short: "How to build a dub techno piece: M05a", DUB-1 Recipes on YouTube. Its moves are numbered as here.</div>
+</div>
+</div>
+</body>
+</html>
